@@ -1,0 +1,199 @@
+import { createServerFn } from "@tanstack/react-start";
+
+export type PublicStats = {
+  totalPredictions: number;
+  winRate: number;
+  roi: number;
+  wins: number;
+  losses: number;
+  voids: number;
+};
+
+export type PublicPick = {
+  sport_title: string;
+  home_team: string;
+  away_team: string;
+  commence_time: string;
+  selection: string;
+  line: number;
+  odds: number;
+  market: string;
+};
+
+export type DayResult = {
+  date: string;
+  status: "won" | "lost" | "void" | "pending" | null;
+};
+
+/**
+ * Get public statistics (no auth required - safe for landing page)
+ * Only exposes aggregate numbers, no sensitive data
+ */
+export const getPublicStats = createServerFn({ method: "GET" }).handler(async (): Promise<PublicStats> => {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    
+    // Fetch all settled picks for stats calculation
+    const { data: picks, error } = await supabaseAdmin
+      .from("daily_picks")
+      .select("status, stake, profit")
+      .in("status", ["won", "lost", "push", "void"]);
+
+    if (error) {
+      console.error("[PUBLIC_STATS] Database error:", error);
+      // Return safe defaults instead of exposing error
+      return {
+        totalPredictions: 0,
+        winRate: 0,
+        roi: 0,
+        wins: 0,
+        losses: 0,
+        voids: 0,
+      };
+    }
+
+    const settled = picks || [];
+    const wins = settled.filter((p) => p.status === "won").length;
+    const losses = settled.filter((p) => p.status === "lost").length;
+    const voids = settled.filter((p) => p.status === "push" || p.status === "void").length;
+    const decided = wins + losses;
+    
+    const profit = settled.reduce((sum, p) => sum + Number(p.profit ?? 0), 0);
+    const staked = settled.reduce((sum, p) => sum + Number(p.stake ?? 0), 0);
+
+    return {
+      totalPredictions: settled.length,
+      winRate: decided ? (wins / decided) * 100 : 0,
+      roi: staked ? (profit / staked) * 100 : 0,
+      wins,
+      losses,
+      voids,
+    };
+  } catch (error) {
+    console.error("[PUBLIC_STATS] Fatal error:", error);
+    // Never expose errors to public - return safe defaults
+    return {
+      totalPredictions: 0,
+      winRate: 0,
+      roi: 0,
+      wins: 0,
+      losses: 0,
+      voids: 0,
+    };
+  }
+});
+
+/**
+ * Get today's pick preview (no sensitive data)
+ * Only shows basic info - no analysis/reasoning
+ */
+export const getTodayPickPreview = createServerFn({ method: "GET" }).handler(async (): Promise<PublicPick | null> => {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    
+    // Get today's date in local timezone
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const today = `${year}-${month}-${day}`;
+    
+    // Fetch today's pick (only basic fields, no reasoning)
+    const { data: pick, error } = await supabaseAdmin
+      .from("daily_picks")
+      .select("sport_title, home_team, away_team, commence_time, selection, line, odds")
+      .eq("pick_date", today)
+      .maybeSingle();
+
+    if (error || !pick) {
+      return null;
+    }
+
+    // Determine market from selection
+    let market = "Totals";
+    if (pick.selection.toLowerCase().includes("spread")) {
+      market = "Spread";
+    } else if (pick.selection.toLowerCase().includes("moneyline")) {
+      market = "Moneyline";
+    }
+
+    return {
+      sport_title: pick.sport_title,
+      home_team: pick.home_team,
+      away_team: pick.away_team,
+      commence_time: pick.commence_time,
+      selection: pick.selection,
+      line: Number(pick.line),
+      odds: Number(pick.odds),
+      market,
+    };
+  } catch (error) {
+    console.error("[TODAY_PICK_PREVIEW] Fatal error:", error);
+    return null;
+  }
+});
+
+/**
+ * Get last 14 days of results (calendar view)
+ * Only status per day, no detailed pick info
+ */
+export const getLast14Days = createServerFn({ method: "GET" }).handler(async (): Promise<DayResult[]> => {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    
+    // Generate last 14 dates
+    const results: DayResult[] = [];
+    const today = new Date();
+    
+    for (let i = 13; i >= 0; i--) {
+      const date = new Date(today);
+      date.setDate(date.getDate() - i);
+      
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      const dateKey = `${year}-${month}-${day}`;
+      
+      results.push({
+        date: dateKey,
+        status: null, // Will be filled from database
+      });
+    }
+    
+    // Fetch picks for these dates
+    const dateKeys = results.map(r => r.date);
+    const { data: picks, error } = await supabaseAdmin
+      .from("daily_picks")
+      .select("pick_date, status")
+      .in("pick_date", dateKeys);
+
+    if (error) {
+      console.error("[LAST_14_DAYS] Database error:", error);
+      return results; // Return empty statuses
+    }
+
+    // Map picks to results
+    const pickMap = new Map(picks?.map(p => [p.pick_date, p.status]) || []);
+    
+    for (const result of results) {
+      const status = pickMap.get(result.date);
+      if (status) {
+        result.status = status as any;
+      }
+    }
+
+    return results;
+  } catch (error) {
+    console.error("[LAST_14_DAYS] Fatal error:", error);
+    // Return empty 14 days
+    const results: DayResult[] = [];
+    const today = new Date();
+    for (let i = 13; i >= 0; i--) {
+      const date = new Date(today);
+      date.setDate(date.getDate() - i);
+      const dateKey = date.toISOString().slice(0, 10);
+      results.push({ date: dateKey, status: null });
+    }
+    return results;
+  }
+});
