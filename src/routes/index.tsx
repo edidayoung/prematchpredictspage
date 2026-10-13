@@ -29,13 +29,19 @@ import pitch from '@/assets/pitch.png';
 import { getPublicStats, getTodayPickPreview, getLast14Days, getAccSlatePreview, getLast14DaysAcc } from '@/lib/landing.functions';
 
 export const Route = createFileRoute('/')({
- head: () => ({ meta: [
-  { title: 'PrematchPredicts — Your edge before the game' },
-  { name: 'description', content: 'AI and calculation-driven predictions across sports. Explore transparent results, personal trackers, and Premium and Pro plans with a seven-day trial.' },
-  { property: 'og:title', content: 'PrematchPredicts — Your edge before the game' },
-  { property: 'og:description', content: 'Less guesswork. More game intelligence. Explore all-sports predictions and a smarter way to track your performance.' },
-  { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' },
- ] }),
+ head: () => ({ 
+  meta: [
+    { title: 'PrematchPredicts — Your edge before the game' },
+    { name: 'description', content: 'AI and calculation-driven predictions across sports. Explore transparent results, personal trackers, and Premium and Pro plans with a seven-day trial.' },
+    { property: 'og:title', content: 'PrematchPredicts — Your edge before the game' },
+    { property: 'og:description', content: 'Less guesswork. More game intelligence. Explore all-sports predictions and a smarter way to track your performance.' },
+    { property: 'og:type', content: 'website' }, 
+    { name: 'twitter:card', content: 'summary_large_image' },
+  ],
+  links: [
+    { rel: 'preload', as: 'image', href: '/src/assets/stadium.jpg', fetchpriority: 'high' },
+  ]
+}),
  loader: async () => {
    const [stats, todayPick, last14Days, accSlate, last14DaysAcc] = await Promise.all([
      getPublicStats(),
@@ -73,13 +79,21 @@ const sports = [
 // Fixed global launch date - everyone sees the same countdown
 const GLOBAL_LAUNCH_DATE = '2026-12-02T00:00:00.000Z'; // Set your actual launch date here
 
-// Hero carousel images - randomly cycles through all sports
-const heroImages = [
-  { src: wwe, alt: 'WWE wrestling ring' },
-  { src: boxing, alt: 'Boxing ring' },
+// Priority hero images - loaded first for better performance
+const priorityHeroImages = [
   { src: stadium, alt: 'Football stadium with floodlights' },
   { src: basketball, alt: 'Basketball court' },
   { src: tennis, alt: 'Tennis court' },
+  { src: boxing, alt: 'Boxing ring' },
+];
+
+// All hero carousel images - loaded progressively
+const allHeroImages = [
+  { src: stadium, alt: 'Football stadium with floodlights' },
+  { src: basketball, alt: 'Basketball court' },
+  { src: tennis, alt: 'Tennis court' },
+  { src: boxing, alt: 'Boxing ring' },
+  { src: wwe, alt: 'WWE wrestling ring' },
   { src: americanFootball, alt: 'American football field' },
   { src: rugby, alt: 'Rugby field' },
   { src: cricket, alt: 'Cricket pitch' },
@@ -100,6 +114,10 @@ function Index() {
  const [menu, setMenu] = useState(false);
  const [legal, setLegal] = useState<string|null>(null);
  const [openFaq, setOpenFaq] = useState<number | null>(null);
+ 
+ // Progressive image loading - start with priority images, load all after page is ready
+ const [heroImages, setHeroImages] = useState(priorityHeroImages);
+ const [imagesFullyLoaded, setImagesFullyLoaded] = useState(false);
  
  const [countdown, setCountdown] = useState(() => {
    if (typeof window === 'undefined') {
@@ -171,14 +189,47 @@ function Index() {
    return () => clearInterval(interval);
  }, []);
  
+ // Progressive image loading - load all images after initial render
+ useEffect(() => {
+   if (typeof window === 'undefined') return;
+   
+   // Wait for page to be interactive before loading remaining images
+   const loadRemainingImages = () => {
+     if (!imagesFullyLoaded) {
+       setHeroImages(allHeroImages);
+       setImagesFullyLoaded(true);
+     }
+   };
+   
+   // Load after 1 second to prioritize critical content
+   const timer = setTimeout(loadRemainingImages, 1000);
+   
+   return () => clearTimeout(timer);
+ }, [imagesFullyLoaded]);
+ 
  // Auto-rotate hero images every 5 seconds
  useEffect(() => {
+   // Preload next image before switching
+   const preloadNextImage = (nextIndex: number) => {
+     const img = new Image();
+     img.src = heroImages[nextIndex].src;
+   };
+   
    const interval = setInterval(() => {
-     setCurrentHeroImage((prev) => (prev + 1) % heroImages.length);
+     setCurrentHeroImage((prev) => {
+       const next = (prev + 1) % heroImages.length;
+       // Preload the image after next for smooth transitions
+       const afterNext = (next + 1) % heroImages.length;
+       preloadNextImage(afterNext);
+       return next;
+     });
    }, 5000);
    
+   // Preload the next image on mount
+   preloadNextImage((currentHeroImage + 1) % heroImages.length);
+   
    return () => clearInterval(interval);
- }, []);
+ }, [currentHeroImage]);
  
  return <>
   <header className="site-header"><Brand /><nav className="nav-links" aria-label="Main navigation">{nav}</nav><div className="header-actions"><Button variant="ghost" className="header-signin text-xs" onClick={() => openAuth('signin')}>Sign in</Button><Button variant="hero" className="text-xs" onClick={() => openAuth('signup')}>Get started<ArrowUpRight /></Button><Button variant="ghost" size="icon" className="mobile-menu" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu(!menu)}>{menu ? <X/> : <Menu/>}</Button></div></header>
@@ -207,6 +258,7 @@ function Index() {
        width={1920} 
        height={1024} 
        fetchPriority="high"
+       loading="eager"
        initial={{ opacity: 0 }}
        animate={{ opacity: 1 }}
        exit={{ opacity: 0 }}
