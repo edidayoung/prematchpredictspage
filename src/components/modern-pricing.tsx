@@ -1,7 +1,30 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useState } from "react";
-import { Check } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Check, ChevronDown } from "lucide-react";
 import { Button } from "./ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
+
+const currencies = [
+  { code: "USD", symbol: "$", name: "US Dollar" },
+  { code: "EUR", symbol: "€", name: "Euro" },
+  { code: "GBP", symbol: "£", name: "British Pound" },
+  { code: "NGN", symbol: "₦", name: "Nigerian Naira" },
+  { code: "INR", symbol: "₹", name: "Indian Rupee" },
+];
+
+// Default fallback rates (used if API fails)
+const fallbackRates: Record<string, number> = {
+  USD: 1,
+  EUR: 0.92,
+  GBP: 0.79,
+  NGN: 1630,
+  INR: 83,
+};
 
 const plans = [
   {
@@ -12,9 +35,9 @@ const plans = [
     yearlyPrice: 0,
     lifetimePrice: 0,
     features: [
-      "Daily single pick",
+      "Daily rollover pick",
       "Public results calendar",
-      "Basic performance stats",
+      "Basic stats",
       "All sports coverage",
     ],
   },
@@ -22,30 +45,16 @@ const plans = [
     id: "pro",
     name: "Pro",
     description: "most popular",
-    monthlyPrice: 5000,
-    yearlyPrice: 48000, // 20% off (5000 × 12 × 0.8)
-    lifetimePrice: 120000, // 2.5 years value
+    monthlyPrice: 2.99, // USD base
+    yearlyPrice: 24.99, // USD base (30% off)
+    lifetimePrice: 49.99, // USD base
     features: [
       "Everything in Free",
+      "Full dashboard access",
       "Detailed prediction analysis",
-      "2 personal trackers",
+      "Unlimited personal trackers",
       "Advanced analytics",
       "New-pick alerts",
-    ],
-  },
-  {
-    id: "proplus",
-    name: "Pro Plus",
-    description: "unlimited power",
-    monthlyPrice: 14000,
-    yearlyPrice: 134400, // 20% off (14000 × 12 × 0.8)
-    lifetimePrice: 336000, // 2.5 years value
-    features: [
-      "Everything in Pro",
-      "Unlimited personal trackers",
-      "Unlimited rollover trackers",
-      "Unlimited Edidangle trackers",
-      "Complete performance history",
     ],
   },
 ];
@@ -57,18 +66,61 @@ const TRANSITION = {
   mass: 0.8,
 };
 
-function formatNGN(amount: number): string {
-  return new Intl.NumberFormat("en-NG", {
+function formatPrice(amount: number, currencyCode: string, rates: Record<string, number>): string {
+  if (amount === 0) {
+    return "Free";
+  }
+
+  const currency = currencies.find(c => c.code === currencyCode);
+  if (!currency) return amount.toString();
+
+  // Convert from USD base to target currency
+  const rate = rates[currencyCode] ?? 1; // Fallback to 1 if rate not found
+  const converted = amount * rate;
+
+  // For NGN, manually format to avoid "NGN" prefix issue
+  if (currencyCode === "NGN") {
+    return `₦${Math.round(converted).toLocaleString()}`;
+  }
+
+  return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: "NGN",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount);
+    currency: currencyCode,
+    minimumFractionDigits: currencyCode === "USD" || currencyCode === "EUR" || currencyCode === "GBP" ? 2 : 0,
+    maximumFractionDigits: currencyCode === "USD" || currencyCode === "EUR" || currencyCode === "GBP" ? 2 : 0,
+  }).format(converted);
+}
+
+// Fetch live exchange rates from exchangerate-api.com (free tier)
+async function fetchExchangeRates(): Promise<Record<string, number>> {
+  try {
+    const response = await fetch('https://api.exchangerate-api.com/v4/latest/USD');
+    if (!response.ok) throw new Error('Failed to fetch rates');
+    
+    const data = await response.json();
+    return {
+      USD: 1,
+      EUR: data.rates.EUR,
+      GBP: data.rates.GBP,
+      NGN: data.rates.NGN,
+      INR: data.rates.INR,
+    };
+  } catch (error) {
+    console.warn('[PRICING] Using fallback exchange rates:', error);
+    return fallbackRates;
+  }
 }
 
 export function ModernPricing({ onStart }: { onStart: () => void }) {
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly" | "lifetime">("monthly");
   const [selectedPlan, setSelectedPlan] = useState("pro");
+  const [currency, setCurrency] = useState("USD");
+  const [exchangeRates, setExchangeRates] = useState(fallbackRates);
+
+  // Fetch live exchange rates on mount
+  useEffect(() => {
+    fetchExchangeRates().then(rates => setExchangeRates(rates));
+  }, []);
 
   return (
     <section id="pricing" className="section">
@@ -80,9 +132,37 @@ export function ModernPricing({ onStart }: { onStart: () => void }) {
 
       <div className="w-full max-w-[450px] mx-auto flex flex-col gap-6 p-6 rounded-2xl border border-border bg-card shadow-sm mt-8">
         <div className="flex flex-col gap-4">
-          <h3 className="text-xl font-semibold text-foreground tracking-tight">
-            Select a Plan
-          </h3>
+          <div className="flex items-center justify-between">
+            <h3 className="text-xl font-semibold text-foreground tracking-tight">
+              Select a Plan
+            </h3>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-background hover:bg-secondary transition-colors text-sm font-medium">
+                  <span>{currencies.find(c => c.code === currency)?.symbol}</span>
+                  <span>{currency}</span>
+                  <ChevronDown className="w-4 h-4 opacity-50" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-[180px]">
+                {currencies.map((curr) => (
+                  <DropdownMenuItem
+                    key={curr.code}
+                    onClick={() => setCurrency(curr.code)}
+                    className="flex items-center justify-between cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="text-base">{curr.symbol}</span>
+                      <span className="text-sm font-medium">{curr.code}</span>
+                    </div>
+                    {currency === curr.code && (
+                      <Check className="w-4 h-4 text-primary" />
+                    )}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
           <div className="bg-secondary p-1 h-10 w-full rounded-xl ring-1 ring-border grid grid-cols-3">
             <button
               onClick={() => setBillingCycle("monthly")}
@@ -203,7 +283,7 @@ export function ModernPricing({ onStart }: { onStart: () => void }) {
                       </div>
                       <div className="text-right">
                         <div className="text-xl font-semibold text-foreground whitespace-nowrap">
-                          {formatNGN(price)}
+                          {formatPrice(price, currency, exchangeRates)}
                         </div>
                         <div className="text-xs text-muted-foreground/60 flex items-center justify-end gap-1">
                           {billingCycle === "monthly" ? "/month" : billingCycle === "yearly" ? "/year" : "one-time"}
@@ -246,10 +326,19 @@ export function ModernPricing({ onStart }: { onStart: () => void }) {
                               className="w-full h-11 mt-2"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                onStart();
+                                if (plan.id === "free") {
+                                  // Scroll to features section for free users
+                                  document.getElementById('features')?.scrollIntoView({ 
+                                    behavior: 'smooth',
+                                    block: 'start'
+                                  });
+                                } else {
+                                  // Open auth for Pro plan
+                                  onStart();
+                                }
                               }}
                             >
-                              {plan.id === "free" ? "Get Started Free" : "Start 7-Day Free Trial"}
+                              {plan.id === "free" ? "View Free Features" : "Start 7-Day Free Trial"}
                             </Button>
                           </div>
                         </motion.div>
