@@ -89,11 +89,48 @@
 /* Feature Header with Inline Tabs */
 .feature-header { position:relative; }
 
-/* Pick Tabs - Sleek inline pills */
-.pick-tabs-inline { position:absolute; left:90px; top:-2.5px; display:flex; gap:6px; background:var(--secondary); padding:4px; border-radius:8px; border:1px solid var(--border); } 
-.pick-tabs-inline button { padding:6px 14px; border:none; border-radius:6px; background:transparent; color:var(--muted-foreground); font-size:10px; font-weight:600; cursor:pointer; transition:all 0.2s; white-space:nowrap; } 
-.pick-tabs-inline button:hover { background:rgba(255,255,255,0.5); } 
-.pick-tabs-inline button.active { background:var(--background); color:var(--foreground); box-shadow:0 1px 3px rgba(0,0,0,0.1); }
+/* Pick Tabs - Sleek inline pills with green accent */
+.pick-tabs-inline { 
+  position:absolute; 
+  left:90px; 
+  top:-2.5px; 
+  display:flex; 
+  gap:6px; 
+  background:var(--secondary); 
+  padding:4px; 
+  border-radius:8px; 
+  border:1px solid var(--border);
+  animation:pulse-border 3s ease-in-out infinite;
+} 
+@keyframes pulse-border {
+  0%, 100% { 
+    border-color:var(--border);
+    box-shadow:0 0 0 0 oklch(0.58 0.18 155 / 0);
+  }
+  50% { 
+    border-color:oklch(0.58 0.18 155 / 0.4);
+    box-shadow:0 0 0 3px oklch(0.58 0.18 155 / 0.15);
+  }
+}
+.pick-tabs-inline button { 
+  position:relative;
+  padding:6px 14px; 
+  border:none; 
+  border-radius:6px; 
+  background:transparent; 
+  color:var(--muted-foreground); 
+  font-size:10px; 
+  font-weight:600; 
+  cursor:pointer; 
+  transition:color 0.2s; 
+  white-space:nowrap; 
+} 
+.pick-tabs-inline button:hover { 
+  color:var(--primary);
+} 
+.pick-tabs-inline button.active { 
+  color:var(--primary-foreground);
+}
 
 /* ACC Picks List */
 .acc-picks-list { display:flex; flex-direction:column; gap:12px; max-height:350px; overflow-y:auto; padding-right:8px; margin-top:16px; } 
@@ -102,3 +139,16 @@
 .acc-total-odds { display:flex; justify-content:space-between; align-items:center; margin-top:16px; padding-top:16px; border-top:2px solid var(--border); } 
 .acc-total-odds span { font-size:10px; color:var(--muted-foreground); font-weight:700; letter-spacing:0.5px; } 
 .acc-total-odds strong { font-size:20px; font-family:var(--font-display); }
+
+/* Pulsing ring animation for toggles */
+@keyframes pulse-ring {
+  0%, 100% { 
+    box-shadow:0 0 0 0 oklch(0.58 0.18 155 / 0);
+  }
+  50% { 
+    box-shadow:0 0 0 4px oklch(0.58 0.18 155 / 0.12);
+  }
+}
+.animate-pulse-ring {
+  animation:pulse-ring 3s ease-in-out infinite;
+}

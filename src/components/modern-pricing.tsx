@@ -163,19 +163,20 @@ export function ModernPricing({ onStart }: { onStart: () => void }) {
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
-          <div className="bg-secondary p-1 h-10 w-full rounded-xl ring-1 ring-border grid grid-cols-3">
+          <div className="bg-secondary p-1 h-10 w-full rounded-xl ring-1 ring-border grid grid-cols-3 animate-pulse-ring">
             <button
               onClick={() => setBillingCycle("monthly")}
               className={`h-full rounded-lg text-[11px] font-medium relative transition-colors duration-300 ${
                 billingCycle === "monthly"
-                  ? "text-foreground"
+                  ? "text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {billingCycle === "monthly" && (
                 <motion.div
                   layoutId="tab-bg"
-                  className="absolute inset-0 bg-background rounded-lg shadow-sm ring-1 ring-border"
+                  className="absolute inset-0 bg-primary rounded-lg shadow-lg ring-1 ring-primary/30"
+                  style={{ boxShadow: "0 2px 12px oklch(0.58 0.18 155 / 0.35)" }}
                   transition={TRANSITION}
                 />
               )}
@@ -185,19 +186,24 @@ export function ModernPricing({ onStart }: { onStart: () => void }) {
               onClick={() => setBillingCycle("yearly")}
               className={`h-full rounded-lg text-[11px] font-medium relative transition-colors duration-300 flex items-center justify-center gap-1 ${
                 billingCycle === "yearly"
-                  ? "text-foreground"
+                  ? "text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {billingCycle === "yearly" && (
                 <motion.div
                   layoutId="tab-bg"
-                  className="absolute inset-0 bg-background rounded-lg shadow-sm ring-1 ring-border"
+                  className="absolute inset-0 bg-primary rounded-lg shadow-lg ring-1 ring-primary/30"
+                  style={{ boxShadow: "0 2px 12px oklch(0.58 0.18 155 / 0.35)" }}
                   transition={TRANSITION}
                 />
               )}
               <span className="relative z-10">Yearly</span>
-              <span className="relative z-10 bg-primary text-[8px] font-bold px-1 py-0.5 rounded-full uppercase text-primary-foreground tracking-tight whitespace-nowrap">
+              <span className={`relative z-10 text-[8px] font-bold px-1 py-0.5 rounded-full uppercase tracking-tight whitespace-nowrap ${
+                billingCycle === "yearly" 
+                  ? "bg-primary-foreground text-primary" 
+                  : "bg-primary text-primary-foreground"
+              }`}>
                 20%
               </span>
             </button>
@@ -205,19 +211,24 @@ export function ModernPricing({ onStart }: { onStart: () => void }) {
               onClick={() => setBillingCycle("lifetime")}
               className={`h-full rounded-lg text-[11px] font-medium relative transition-colors duration-300 flex items-center justify-center gap-1 ${
                 billingCycle === "lifetime"
-                  ? "text-foreground"
+                  ? "text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {billingCycle === "lifetime" && (
                 <motion.div
                   layoutId="tab-bg"
-                  className="absolute inset-0 bg-background rounded-lg shadow-sm ring-1 ring-border"
+                  className="absolute inset-0 bg-primary rounded-lg shadow-lg ring-1 ring-primary/30"
+                  style={{ boxShadow: "0 2px 12px oklch(0.58 0.18 155 / 0.35)" }}
                   transition={TRANSITION}
                 />
               )}
               <span className="relative z-10">Lifetime</span>
-              <span className="relative z-10 bg-purple-600 text-[8px] font-bold px-1 py-0.5 rounded-full uppercase text-white tracking-tight whitespace-nowrap">
+              <span className={`relative z-10 text-[8px] font-bold px-1 py-0.5 rounded-full uppercase tracking-tight whitespace-nowrap ${
+                billingCycle === "lifetime"
+                  ? "bg-primary-foreground text-purple-600"
+                  : "bg-purple-600 text-white"
+              }`}>
                 BEST
               </span>
             </button>

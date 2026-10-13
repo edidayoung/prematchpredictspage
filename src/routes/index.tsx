@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useState, useEffect, type FormEvent } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, ArrowRight, Check, ChevronDown, Target, Activity, ShieldCheck, Bell, ChartNoAxesCombined, Layers, LockKeyhole, Menu, X, CircleDot, Dribbble, Trophy, Plus, Sparkles, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -70,6 +70,9 @@ const sports = [
   { icon: ShieldCheck, name: 'Handball' },
 ];
 
+// Fixed global launch date - everyone sees the same countdown
+const GLOBAL_LAUNCH_DATE = '2026-12-02T00:00:00.000Z'; // Set your actual launch date here
+
 // Hero carousel images - randomly cycles through all sports
 const heroImages = [
   { src: wwe, alt: 'WWE wrestling ring' },
@@ -97,7 +100,27 @@ function Index() {
  const [menu, setMenu] = useState(false);
  const [legal, setLegal] = useState<string|null>(null);
  const [openFaq, setOpenFaq] = useState<number | null>(null);
- const [countdown, setCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+ 
+ const [countdown, setCountdown] = useState(() => {
+   if (typeof window === 'undefined') {
+     return { days: 0, hours: 0, minutes: 0, seconds: 0 };
+   }
+   
+   const now = new Date().getTime();
+   const target = new Date(GLOBAL_LAUNCH_DATE).getTime();
+   const distance = target - now;
+   
+   if (distance > 0) {
+     return {
+       days: Math.floor(distance / (1000 * 60 * 60 * 24)),
+       hours: Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+       minutes: Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)),
+       seconds: Math.floor((distance % (1000 * 60)) / 1000)
+     };
+   }
+   
+   return { days: 0, hours: 0, minutes: 0, seconds: 0 };
+ });
  const [pickTab, setPickTab] = useState<'daily' | 'acc'>('daily');
  const [openTooltip, setOpenTooltip] = useState<number | null>(null);
  const [currentHeroImage, setCurrentHeroImage] = useState(() => 
@@ -123,22 +146,11 @@ function Index() {
    });
  };
  
- // Countdown timer - set launch date in localStorage on first visit
+ // Countdown timer - updates every second
  useEffect(() => {
-   const STORAGE_KEY = 'prematch_launch_date';
-   let launchDate = localStorage.getItem(STORAGE_KEY);
-   
-   if (!launchDate) {
-     // Set launch date to 50 days from now
-     const launch = new Date();
-     launch.setDate(launch.getDate() + 50);
-     launchDate = launch.toISOString();
-     localStorage.setItem(STORAGE_KEY, launchDate);
-   }
-   
    const updateCountdown = () => {
      const now = new Date().getTime();
-     const target = new Date(launchDate!).getTime();
+     const target = new Date(GLOBAL_LAUNCH_DATE).getTime();
      const distance = target - now;
      
      if (distance > 0) {
@@ -170,7 +182,21 @@ function Index() {
  
  return <>
   <header className="site-header"><Brand /><nav className="nav-links" aria-label="Main navigation">{nav}</nav><div className="header-actions"><Button variant="ghost" className="header-signin text-xs" onClick={() => openAuth('signin')}>Sign in</Button><Button variant="hero" className="text-xs" onClick={() => openAuth('signup')}>Get started<ArrowUpRight /></Button><Button variant="ghost" size="icon" className="mobile-menu" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu(!menu)}>{menu ? <X/> : <Menu/>}</Button></div></header>
-  {menu && <nav className="mobile-nav" aria-label="Mobile navigation">{nav}<a href="#signin" onClick={e => {e.preventDefault();setMenu(false);openAuth('signin');}}>Sign in</a></nav>}
+  <AnimatePresence>
+    {menu && (
+      <motion.nav 
+        className="mobile-nav" 
+        aria-label="Mobile navigation"
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -20 }}
+        transition={{ duration: 0.2, ease: "easeOut" }}
+      >
+        {nav}
+        <a href="#signin" onClick={e => {e.preventDefault();setMenu(false);openAuth('signin');}}>Sign in</a>
+      </motion.nav>
+    )}
+  </AnimatePresence>
   <main>
    <section className="hero">
      <motion.img 
@@ -186,7 +212,7 @@ function Index() {
        exit={{ opacity: 0 }}
        transition={{ duration: 1 }}
      />
-     <div className="hero-content"><h1>Your edge.<br/>Before the game.<br/><em>PrematchPredicts.</em></h1><p className="hero-copy">Less guesswork. More game intelligence.<br/>AI-powered predictions, transparent results, and the tools to make every decision more informed.</p><div className="hero-actions"><Button variant="hero" size="lg" className="h-12 text-xs whitespace-nowrap" onClick={() => openAuth('signup')}>Start free<ArrowUpRight /></Button><Button variant="heroOutline" size="lg" className="h-12 text-xs whitespace-nowrap" asChild><a href="#features">Explore<ArrowRight/></a></Button></div><div className="hero-fine"><span><Check/>7-day full-access trial</span><span><Check/>All sports. One platform.</span></div></div><div className="hero-caption"><Activity size={13}/> POWERED BY DATA. BUILT FOR THE GAME.</div></section>
+     <div className="hero-content"><h1>Your edge.<br/>Before the game.<br/><em>PrematchPredicts.</em></h1><p className="hero-copy">Less guesswork. More game intelligence.<br/>AI-powered predictions, transparent results, and the tools to make every decision more informed.</p><div className="hero-actions"><Button variant="hero" size="lg" className="h-12 text-xs whitespace-nowrap" onClick={() => openAuth('signup')}>7 Days Free<ArrowUpRight /></Button><Button variant="heroOutline" size="lg" className="h-12 text-xs whitespace-nowrap" asChild><a href="#features">Explore<ArrowRight/></a></Button></div><div className="hero-fine"><span><Check/>7-day full-access trial</span><span><Check/>All sports. One platform.</span></div></div><div className="hero-caption"><Activity size={13}/> POWERED BY DATA. BUILT FOR THE GAME.</div></section>
    
    {/* Animated Sports Band */}
    <div className="sport-band">
@@ -221,13 +247,39 @@ function Index() {
                className={pickTab === 'daily' ? 'active' : ''} 
                onClick={() => setPickTab('daily')}
              >
-               Daily Pick
+               {pickTab === 'daily' && (
+                 <motion.div
+                   layoutId="pick-tab-bg"
+                   className="absolute inset-0 bg-primary rounded-md"
+                   style={{ boxShadow: "0 2px 8px oklch(0.58 0.18 155 / 0.3)" }}
+                   transition={{
+                     type: "spring",
+                     stiffness: 300,
+                     damping: 30,
+                     mass: 0.8,
+                   }}
+                 />
+               )}
+               <span className="relative z-10">Daily Pick</span>
              </button>
              <button 
                className={pickTab === 'acc' ? 'active' : ''} 
                onClick={() => setPickTab('acc')}
              >
-               ACC Slate
+               {pickTab === 'acc' && (
+                 <motion.div
+                   layoutId="pick-tab-bg"
+                   className="absolute inset-0 bg-primary rounded-md"
+                   style={{ boxShadow: "0 2px 8px oklch(0.58 0.18 155 / 0.3)" }}
+                   transition={{
+                     type: "spring",
+                     stiffness: 300,
+                     damping: 30,
+                     mass: 0.8,
+                   }}
+                 />
+               )}
+               <span className="relative z-10">ACC Slate</span>
              </button>
            </div>
          </div>
