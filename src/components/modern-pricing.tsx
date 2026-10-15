@@ -47,7 +47,7 @@ const plans = [
     description: "most popular",
     monthlyPrice: 2.99, // USD base
     yearlyPrice: 24.99, // USD base (30% off)
-    lifetimePrice: 299, // USD base
+    lifetimePrice: 299.99, // USD base
     features: [
       "Everything in Free",
       "Full dashboard access",
