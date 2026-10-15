@@ -348,13 +348,12 @@ function Index() {
              <>
                <div className="preview-top">
                  <span className="pill">TODAY'S PICK</span>
-                 <span className="blurred-text">{todayPick.sport_title.toUpperCase()}</span>
+                 <span>{todayPick.sport_title.toUpperCase()}</span>
                </div>
-               <h4 className="team-names-locked">
-                 <LockKeyhole className="lock-icon" />
-                 <span className="blurred-teams">{todayPick.home_team} vs {todayPick.away_team}</span>
+               <h4 className="team-names">
+                 <span>{todayPick.home_team} vs {todayPick.away_team}</span>
                </h4>
-               <p className="blurred-text">{formatPickTime(todayPick.commence_time)}</p>
+               <p>{formatPickTime(todayPick.commence_time)}</p>
                <div className="pick-metrics">
                  <div><span>SELECTION</span><strong>{todayPick.selection} {todayPick.line}</strong></div>
                  <div><span>ODDS</span><strong className="accent">{todayPick.odds.toFixed(2)}</strong></div>
