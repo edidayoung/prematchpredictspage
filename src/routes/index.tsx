@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useState, useEffect, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, ArrowRight, Check, ChevronDown, Target, Activity, ShieldCheck, Bell, ChartNoAxesCombined, Layers, LockKeyhole, Menu, X, CircleDot, Dribbble, Trophy, Plus, Sparkles, Clock } from 'lucide-react';
+import { ArrowUpRight, ArrowRight, Check, ChevronDown, Target, Activity, ShieldCheck, Bell, ChartNoAxesCombined, Layers, LockKeyhole, LockOpen, Menu, X, CircleDot, Dribbble, Trophy, Plus, Sparkles, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -26,7 +26,7 @@ import horserace from '@/assets/horserace.png';
 import tableTennis from '@/assets/table-tennis.png';
 import motoGP from '@/assets/MotoGP.png';
 import pitch from '@/assets/pitch.png';
-import { getPublicStats, getTodayPickPreview, getLast14Days, getAccSlatePreview, getLast14DaysAcc } from '@/lib/landing.functions';
+import { getPublicStats, getTodayPickPreview, getLast14Days, getAccSlatePreview, getLast14DaysAcc, getExpertPickPreview, getLast14DaysExpert } from '@/lib/landing.functions';
 
 export const Route = createFileRoute('/')({
  head: () => ({ 
@@ -43,14 +43,16 @@ export const Route = createFileRoute('/')({
   ]
 }),
  loader: async () => {
-   const [stats, todayPick, last14Days, accSlate, last14DaysAcc] = await Promise.all([
+   const [stats, todayPick, last14Days, accSlate, last14DaysAcc, expertPick, last14DaysExpert] = await Promise.all([
      getPublicStats(),
      getTodayPickPreview(),
      getLast14Days(),
      getAccSlatePreview(),
      getLast14DaysAcc(),
+     getExpertPickPreview(),
+     getLast14DaysExpert(),
    ]);
-   return { stats, todayPick, last14Days, accSlate, last14DaysAcc };
+   return { stats, todayPick, last14Days, accSlate, last14DaysAcc, expertPick, last14DaysExpert };
  },
  component: Index,
 });
@@ -108,7 +110,7 @@ const allHeroImages = [
 ];
 
 function Index() {
- const { stats, todayPick, last14Days, accSlate, last14DaysAcc } = Route.useLoaderData();
+ const { stats, todayPick, last14Days, accSlate, last14DaysAcc, expertPick, last14DaysExpert } = Route.useLoaderData();
  const [auth, setAuth] = useState<'signin'|'signup'|null>(null);
  const [submitted, setSubmitted] = useState(false);
  const [menu, setMenu] = useState(false);
@@ -139,7 +141,7 @@ function Index() {
    
    return { days: 0, hours: 0, minutes: 0, seconds: 0 };
  });
- const [pickTab, setPickTab] = useState<'daily' | 'acc'>('daily');
+ const [pickTab, setPickTab] = useState<'daily' | 'acc' | 'expert'>('daily');
  const [openTooltip, setOpenTooltip] = useState<number | null>(null);
  const [currentHeroImage, setCurrentHeroImage] = useState(() => 
    Math.floor(Math.random() * heroImages.length)
@@ -333,6 +335,25 @@ function Index() {
                )}
                <span className="relative z-10">ACC Slate</span>
              </button>
+             <button 
+               className={pickTab === 'expert' ? 'active' : ''} 
+               onClick={() => setPickTab('expert')}
+             >
+               {pickTab === 'expert' && (
+                 <motion.div
+                   layoutId="pick-tab-bg"
+                   className="absolute inset-0 bg-primary rounded-md"
+                   style={{ boxShadow: "0 2px 8px oklch(0.58 0.18 155 / 0.3)" }}
+                   transition={{
+                     type: "spring",
+                     stiffness: 300,
+                     damping: 30,
+                     mass: 0.8,
+                   }}
+                 />
+               )}
+               <span className="relative z-10">Expert Pick</span>
+             </button>
            </div>
          </div>
          <h3>Insight before kick-off.</h3>
@@ -373,7 +394,7 @@ function Index() {
                </div>
              </>
            )
-         ) : (
+         ) : pickTab === 'acc' ? (
            // ACC Slate Content
            accSlate && accSlate.picks.length > 0 ? (
              <>
@@ -389,7 +410,21 @@ function Index() {
                <div className="pick-metrics">
                  <div><span>PICKS</span><strong>{accSlate.picks.length} Games</strong></div>
                  <div><span>TOTAL ODDS</span><strong className="accent">{accSlate.total_odds.toFixed(2)}</strong></div>
-                 <div><span>COMBINED</span><strong>Accumulator</strong></div>
+                 <div>
+                   <span>UNLOCK NOW</span>
+                   <strong>
+                     <a 
+                       href="https://wa.me/2349039147130?text=Hi!%20I%27d%20like%20to%20unlock%20today%27s%20ACC%20Slate" 
+                       target="_blank" 
+                       rel="noopener noreferrer"
+                       className="inline-flex items-center gap-1 underline"
+                     >
+                       <LockKeyhole size={14} />
+                       <ArrowRight size={12} />
+                       <LockOpen size={14} />
+                     </a>
+                   </strong>
+                 </div>
                </div>
              </>
            ) : (
@@ -400,6 +435,52 @@ function Index() {
                </div>
                <h4>Waiting for today's ACC slate</h4>
                <p>Our AI combines 3-5 high-confidence games</p>
+               <div className="pick-metrics">
+                 <div><span>STATUS</span><strong>Pending</strong></div>
+               </div>
+             </>
+           )
+         ) : (
+           // Expert Pick Content (10 odds slate)
+           expertPick && expertPick.picks.length > 0 ? (
+             <>
+               <div className="preview-top">
+                 <span className="pill">EXPERT PICK +{expertPick.picks.length - 1}</span>
+                 <span>{expertPick.picks[0].league.toUpperCase()}</span>
+               </div>
+               <h4 className="team-names-locked">
+                 <LockKeyhole className="lock-icon" />
+                 <span>{expertPick.picks[0].home_team} vs {expertPick.picks[0].away_team} — {expertPick.picks[0].selection}</span>
+               </h4>
+               <p>{formatPickTime(expertPick.picks[0].commence_time)}</p>
+               <div className="pick-metrics">
+                 <div><span>PICKS</span><strong>{expertPick.picks.length} Games</strong></div>
+                 <div><span>TOTAL ODDS</span><strong className="accent">{expertPick.total_odds.toFixed(2)}</strong></div>
+                 <div>
+                   <span>UNLOCK NOW</span>
+                   <strong>
+                     <a 
+                       href="https://wa.me/2349039147130?text=Hi!%20I%27d%20like%20to%20unlock%20today%27s%20Expert%20Pick" 
+                       target="_blank" 
+                       rel="noopener noreferrer"
+                       className="inline-flex items-center gap-1 underline"
+                     >
+                       <LockKeyhole size={14} />
+                       <ArrowRight size={12} />
+                       <LockOpen size={14} />
+                     </a>
+                   </strong>
+                 </div>
+               </div>
+             </>
+           ) : (
+             <>
+               <div className="preview-top">
+                 <span className="pill">NO EXPERT PICK YET</span>
+                 <span>CHECK BACK SOON</span>
+               </div>
+               <h4>Waiting for today's expert pick</h4>
+               <p>Our AI targets 10+ odds combinations</p>
                <div className="pick-metrics">
                  <div><span>STATUS</span><strong>Pending</strong></div>
                </div>
@@ -416,11 +497,11 @@ function Index() {
        <p>Wins, losses, and voids. A clear results calendar that shows the whole picture—not just the highlights.</p>
        <TooltipProvider delayDuration={0}>
          <div className="mini-calendar" aria-label="Last 14 days results">
-           {(pickTab === 'daily' ? last14Days : last14DaysAcc).slice(0, 7).map((day, i) => {
+           {(pickTab === 'daily' ? last14Days : pickTab === 'acc' ? last14DaysAcc : last14DaysExpert).slice(0, 7).map((day, i) => {
              const dayLetter = new Date(day.date).toLocaleDateString('en-US', { weekday: 'narrow' });
              return <span key={'dayheader'+i}>{dayLetter}</span>;
            })}
-           {(pickTab === 'daily' ? last14Days : last14DaysAcc).slice(0, 14).map((day, i) => {
+           {(pickTab === 'daily' ? last14Days : pickTab === 'acc' ? last14DaysAcc : last14DaysExpert).slice(0, 14).map((day, i) => {
              const dayNum = new Date(day.date).getDate();
              const isToday = day.date === todayStr;
              const hasPick = day.pick !== undefined;
@@ -466,13 +547,7 @@ function Index() {
                    >
                      <div className="text-xs space-y-1.5">
                        <div className="font-semibold">
-                         {isToday ? (
-                           <span style={{ filter: 'blur(4px)' }}>
-                             {day.pick.home_team} vs {day.pick.away_team}
-                           </span>
-                         ) : (
-                           <span>{day.pick.home_team} vs {day.pick.away_team}</span>
-                         )}
+                         <span>{day.pick.home_team} vs {day.pick.away_team}</span>
                        </div>
                        <div className="text-[10px] opacity-80">
                          {day.pick.selection} {day.pick.line} @ {day.pick.odds.toFixed(2)}

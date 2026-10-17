@@ -347,3 +347,127 @@ export const getLast14DaysAcc = createServerFn({ method: "GET" }).handler(async 
     return results;
   }
 });
+
+export type ExpertPickPreview = {
+  picks: AccPick[];
+  total_odds: number;
+  slate_date: string;
+};
+
+/**
+ * Get today's Expert Pick preview (10 odds slate)
+ */
+export const getExpertPickPreview = createServerFn({ method: "GET" }).handler(async (): Promise<ExpertPickPreview | null> => {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    
+    // Get today's date
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const today = `${year}-${month}-${day}`;
+    
+    // Fetch today's Expert Pick slate (need the ID to query picks)
+    const { data: slate, error: slateError } = await supabaseAdmin
+      .from("ten_odds_slates")
+      .select("id, slate_date, total_odds")
+      .eq("slate_date", today)
+      .maybeSingle();
+
+    if (slateError || !slate) {
+      return null;
+    }
+
+    // Fetch picks for this slate using slate_id
+    const { data: picks, error: picksError } = await supabaseAdmin
+      .from("ten_odds_picks")
+      .select("home_team, away_team, league, kickoff, selection, odds, market")
+      .eq("slate_id", slate.id)
+      .order("kickoff", { ascending: true });
+
+    if (picksError || !picks || picks.length === 0) {
+      return null;
+    }
+
+    return {
+      picks: picks.map(p => ({
+        home_team: p.home_team,
+        away_team: p.away_team,
+        league: p.league,
+        commence_time: p.kickoff,
+        selection: p.selection,
+        odds: Number(p.odds),
+        market: p.market,
+      })),
+      total_odds: Number(slate.total_odds),
+      slate_date: slate.slate_date,
+    };
+  } catch (error) {
+    console.error("[EXPERT_PICK_PREVIEW] Fatal error:", error);
+    return null;
+  }
+});
+
+/**
+ * Get last 14 days of Expert Pick results
+ */
+export const getLast14DaysExpert = createServerFn({ method: "GET" }).handler(async (): Promise<DayResult[]> => {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    
+    // Generate last 14 dates
+    const results: DayResult[] = [];
+    const today = new Date();
+    
+    for (let i = 13; i >= 0; i--) {
+      const date = new Date(today);
+      date.setDate(date.getDate() - i);
+      
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      const dateKey = `${year}-${month}-${day}`;
+      
+      results.push({
+        date: dateKey,
+        status: null,
+      });
+    }
+    
+    // Fetch Expert Pick slates for these dates
+    const dateKeys = results.map(r => r.date);
+    const { data: slates, error } = await supabaseAdmin
+      .from("ten_odds_slates")
+      .select("slate_date, status")
+      .in("slate_date", dateKeys);
+
+    if (error) {
+      console.error("[LAST_14_DAYS_EXPERT] Database error:", error);
+      return results;
+    }
+
+    // Map slates to results
+    const slateMap = new Map(slates?.map(s => [s.slate_date, s.status]) || []);
+    
+    for (const result of results) {
+      const status = slateMap.get(result.date);
+      if (status) {
+        result.status = status as any;
+      }
+    }
+
+    return results;
+  } catch (error) {
+    console.error("[LAST_14_DAYS_EXPERT] Fatal error:", error);
+    const results: DayResult[] = [];
+    const today = new Date();
+    for (let i = 13; i >= 0; i--) {
+      const date = new Date(today);
+      date.setDate(date.getDate() - i);
+      const dateKey = date.toISOString().slice(0, 10);
+      results.push({ date: dateKey, status: null });
+    }
+    return results;
+  }
+});

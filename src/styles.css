@@ -101,6 +101,17 @@
   border-radius:8px; 
   border:1px solid var(--border);
   animation:pulse-border 3s ease-in-out infinite;
+}
+
+@media(max-width:700px) {
+  .pick-tabs-inline {
+    left:50px !important;
+    top:-2px;
+  }
+  .pick-tabs-inline button {
+    padding:5px 10px;
+    font-size:9px;
+  }
 } 
 @keyframes pulse-border {
   0%, 100% { 
