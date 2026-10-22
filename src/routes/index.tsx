@@ -22,7 +22,6 @@ import cricket from '@/assets/Cricket.png';
 import boxing from '@/assets/boxing.png';
 import badminton from '@/assets/badminton.png';
 import snooker from '@/assets/snooker.png';
-import horserace from '@/assets/horserace.png';
 import tableTennis from '@/assets/table-tennis.png';
 import motoGP from '@/assets/MotoGP.png';
 import pitch from '@/assets/pitch.png';
@@ -104,7 +103,6 @@ const allHeroImages = [
   { src: hockey, alt: 'Hockey rink' },
   { src: badminton, alt: 'Badminton court' },
   { src: snooker, alt: 'Snooker table' },
-  { src: horserace, alt: 'Horse racing track' },
   { src: tableTennis, alt: 'Table tennis' },
   { src: motoGP, alt: 'MotoGP racing' },
 ];
@@ -607,10 +605,6 @@ function Index() {
          <div className="eyebrow">GOOD QUESTIONS. CLEAR ANSWERS.</div>
          <h2>Before your<br/>next move.</h2>
          <p>Know what you're getting, how the record works, and where the responsibility stays.</p>
-         <div className="faq-clarity">
-           <Check className="w-4 h-4 text-primary" />
-           <span>Clarity comes first.</span>
-         </div>
        </div>
        <div className="faq-list">
          {faqs.map(([q, a], idx) => (

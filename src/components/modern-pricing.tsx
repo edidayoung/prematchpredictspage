@@ -31,11 +31,11 @@ const plans = [
     id: "free",
     name: "Free",
     description: "get started",
+    twoWeekPrice: 0,
     monthlyPrice: 0,
-    yearlyPrice: 0,
-    lifetimePrice: 0,
+    threeMonthPrice: 0,
     features: [
-      "Daily rollover pick",
+      "Daily pick visibility",
       "Public results calendar",
       "Basic stats",
       "All sports coverage",
@@ -45,16 +45,20 @@ const plans = [
     id: "pro",
     name: "Pro",
     description: "most popular",
-    monthlyPrice: 2.99, // USD base
-    yearlyPrice: 24.99, // USD base (30% off)
-    lifetimePrice: 299.99, // USD base
+    twoWeekPrice: 1.99, // USD base
+    monthlyPrice: 3.49, // USD base (saves 12% vs 2 x 2-week)
+    threeMonthPrice: 8.99, // USD base (saves 24% vs 3 x 2-week x 2)
     features: [
       "Everything in Free",
       "Full dashboard access",
       "Detailed prediction analysis",
       "Unlimited personal trackers",
-      "Advanced analytics",
+      "Advanced analytics & ROI tracking",
       "New-pick alerts",
+      "ACC Slate access (3-5 games)",
+      "Expert Pick (85%+ tracked)",
+      "Historical data export",
+      "Priority support",
     ],
   },
 ];
@@ -112,7 +116,7 @@ async function fetchExchangeRates(): Promise<Record<string, number>> {
 }
 
 export function ModernPricing({ onStart }: { onStart: () => void }) {
-  const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly" | "lifetime">("monthly");
+  const [billingCycle, setBillingCycle] = useState<"twoWeek" | "monthly" | "threeMonth">("monthly");
   const [selectedPlan, setSelectedPlan] = useState("pro");
   const [currency, setCurrency] = useState("USD");
   const [exchangeRates, setExchangeRates] = useState(fallbackRates);
@@ -165,8 +169,26 @@ export function ModernPricing({ onStart }: { onStart: () => void }) {
           </div>
           <div className="bg-secondary p-1 h-10 w-full rounded-xl ring-1 ring-border grid grid-cols-3 animate-pulse-ring">
             <button
-              onClick={() => setBillingCycle("monthly")}
+              onClick={() => setBillingCycle("twoWeek")}
               className={`h-full rounded-lg text-[11px] font-medium relative transition-colors duration-300 ${
+                billingCycle === "twoWeek"
+                  ? "text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {billingCycle === "twoWeek" && (
+                <motion.div
+                  layoutId="tab-bg"
+                  className="absolute inset-0 bg-primary rounded-lg shadow-lg ring-1 ring-primary/30"
+                  style={{ boxShadow: "0 2px 12px oklch(0.58 0.18 155 / 0.35)" }}
+                  transition={TRANSITION}
+                />
+              )}
+              <span className="relative z-10">2 Weeks</span>
+            </button>
+            <button
+              onClick={() => setBillingCycle("monthly")}
+              className={`h-full rounded-lg text-[11px] font-medium relative transition-colors duration-300 flex items-center justify-center gap-1 ${
                 billingCycle === "monthly"
                   ? "text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground"
@@ -180,42 +202,24 @@ export function ModernPricing({ onStart }: { onStart: () => void }) {
                   transition={TRANSITION}
                 />
               )}
-              <span className="relative z-10">Monthly</span>
-            </button>
-            <button
-              onClick={() => setBillingCycle("yearly")}
-              className={`h-full rounded-lg text-[11px] font-medium relative transition-colors duration-300 flex items-center justify-center gap-1 ${
-                billingCycle === "yearly"
-                  ? "text-primary-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {billingCycle === "yearly" && (
-                <motion.div
-                  layoutId="tab-bg"
-                  className="absolute inset-0 bg-primary rounded-lg shadow-lg ring-1 ring-primary/30"
-                  style={{ boxShadow: "0 2px 12px oklch(0.58 0.18 155 / 0.35)" }}
-                  transition={TRANSITION}
-                />
-              )}
-              <span className="relative z-10">Yearly</span>
+              <span className="relative z-10">1 Month</span>
               <span className={`relative z-10 text-[8px] font-bold px-1 py-0.5 rounded-full uppercase tracking-tight whitespace-nowrap ${
-                billingCycle === "yearly" 
+                billingCycle === "monthly" 
                   ? "bg-primary-foreground text-primary" 
                   : "bg-primary text-primary-foreground"
               }`}>
-                20%
+                12%
               </span>
             </button>
             <button
-              onClick={() => setBillingCycle("lifetime")}
+              onClick={() => setBillingCycle("threeMonth")}
               className={`h-full rounded-lg text-[11px] font-medium relative transition-colors duration-300 flex items-center justify-center gap-1 ${
-                billingCycle === "lifetime"
+                billingCycle === "threeMonth"
                   ? "text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              {billingCycle === "lifetime" && (
+              {billingCycle === "threeMonth" && (
                 <motion.div
                   layoutId="tab-bg"
                   className="absolute inset-0 bg-primary rounded-lg shadow-lg ring-1 ring-primary/30"
@@ -223,13 +227,13 @@ export function ModernPricing({ onStart }: { onStart: () => void }) {
                   transition={TRANSITION}
                 />
               )}
-              <span className="relative z-10">Lifetime</span>
+              <span className="relative z-10">3 Months</span>
               <span className={`relative z-10 text-[8px] font-bold px-1 py-0.5 rounded-full uppercase tracking-tight whitespace-nowrap ${
-                billingCycle === "lifetime"
+                billingCycle === "threeMonth"
                   ? "bg-primary-foreground text-purple-600"
                   : "bg-purple-600 text-white"
               }`}>
-                BEST
+                24%
               </span>
             </button>
           </div>
@@ -239,9 +243,9 @@ export function ModernPricing({ onStart }: { onStart: () => void }) {
           {plans.map((plan) => {
             const isSelected = selectedPlan === plan.id;
             const price = 
+              billingCycle === "twoWeek" ? plan.twoWeekPrice : 
               billingCycle === "monthly" ? plan.monthlyPrice : 
-              billingCycle === "yearly" ? plan.yearlyPrice : 
-              plan.lifetimePrice;
+              plan.threeMonthPrice;
 
             return (
               <div
@@ -297,7 +301,7 @@ export function ModernPricing({ onStart }: { onStart: () => void }) {
                           {formatPrice(price, currency, exchangeRates)}
                         </div>
                         <div className="text-xs text-muted-foreground/60 flex items-center justify-end gap-1">
-                          {billingCycle === "monthly" ? "/month" : billingCycle === "yearly" ? "/year" : "one-time"}
+                          {billingCycle === "twoWeek" ? "/2 weeks" : billingCycle === "monthly" ? "/month" : "/3 months"}
                         </div>
                       </div>
                     </div>
