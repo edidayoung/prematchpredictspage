@@ -117,57 +117,58 @@ function DashboardPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-background to-muted">
       {/* Header */}
-      <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Trophy className="h-6 w-6 text-primary" />
-            <h1 className="text-xl font-bold">PrematchPredict</h1>
+      <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
+        <div className="container mx-auto px-3 sm:px-4 py-3 sm:py-4 flex items-center justify-between gap-2 max-w-7xl">
+          <div className="flex items-center gap-2 min-w-0">
+            <Trophy className="h-5 w-5 sm:h-6 sm:w-6 text-primary flex-shrink-0" />
+            <h1 className="text-base sm:text-xl font-bold truncate">PrematchPredict</h1>
           </div>
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-muted-foreground">
-              Welcome, <span className="font-medium text-foreground">@{username}</span>
+          <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
+            <span className="text-xs sm:text-sm text-muted-foreground">
+              <span className="hidden sm:inline">Welcome, </span>
+              <span className="font-medium text-foreground">@{username}</span>
             </span>
-            <Button variant="ghost" size="sm" onClick={handleLogout}>
-              <LogOut className="h-4 w-4 mr-2" />
-              Logout
+            <Button variant="ghost" size="sm" onClick={handleLogout} className="h-8 px-2 sm:px-3">
+              <LogOut className="h-3.5 w-3.5 sm:h-4 sm:w-4 sm:mr-2" />
+              <span className="hidden sm:inline">Logout</span>
             </Button>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 py-8 max-w-4xl">
-        <div className="mb-6">
-          <h2 className="text-3xl font-bold mb-2">Your Dashboard</h2>
-          <p className="text-muted-foreground">
+      <main className="container mx-auto px-3 sm:px-4 py-4 sm:py-8 max-w-4xl">
+        <div className="mb-4 sm:mb-6">
+          <h2 className="text-2xl sm:text-3xl font-bold mb-1 sm:mb-2">Your Dashboard</h2>
+          <p className="text-sm sm:text-base text-muted-foreground">
             Track your predictions and manage your betting strategy
           </p>
         </div>
 
         {/* Today's Pick Card */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle className="flex items-center justify-between">
-              <span>Today's Pick</span>
+        <Card className="mb-4 sm:mb-8">
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+              <span className="text-lg sm:text-xl">Today's Pick</span>
               {todaysPick && (
-                <Badge variant="default">
+                <Badge variant="default" className="text-xs">
                   {todaysPick.confidence}% Confidence
                 </Badge>
               )}
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-0">
             {todaysPick ? (
-              <div className="space-y-4">
+              <div className="space-y-3 sm:space-y-4">
                 {/* Match Info */}
                 <div>
-                  <div className="text-sm text-muted-foreground mb-1">
+                  <div className="text-xs sm:text-sm text-muted-foreground mb-1">
                     {formatSportName(todaysPick.sport_key).toUpperCase()} • {todaysPick.sport_title}
                   </div>
-                  <div className="text-2xl font-bold">
+                  <div className="text-lg sm:text-2xl font-bold break-words">
                     {todaysPick.home_team} vs {todaysPick.away_team}
                   </div>
-                  <div className="text-sm text-muted-foreground mt-1">
+                  <div className="text-xs sm:text-sm text-muted-foreground mt-1">
                     {new Date(todaysPick.commence_time).toLocaleString('en-US', {
                       month: 'short',
                       day: 'numeric',
@@ -178,21 +179,21 @@ function DashboardPage() {
                 </div>
 
                 {/* Prediction */}
-                <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="text-sm text-muted-foreground mb-1">
-                        Market: {todaysPick.market_type}
+                <div className="p-3 sm:p-4 bg-primary/5 border border-primary/20 rounded-lg">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0">
+                    <div className="w-full sm:w-auto">
+                      <div className="text-xs sm:text-sm text-muted-foreground mb-1">
+                        Market:
                       </div>
-                      <div className="text-xl font-semibold">
+                      <div className="text-base sm:text-xl font-semibold break-words">
                         {todaysPick.selection} {todaysPick.line}
                       </div>
                     </div>
-                    <div className="text-right">
-                      <div className="text-sm text-muted-foreground mb-1">
+                    <div className="w-full sm:w-auto sm:text-right">
+                      <div className="text-xs sm:text-sm text-muted-foreground mb-1">
                         Odds
                       </div>
-                      <div className="text-2xl font-bold text-primary">
+                      <div className="text-xl sm:text-2xl font-bold text-primary">
                         {todaysPick.odds.toFixed(2)}
                       </div>
                     </div>
@@ -200,50 +201,43 @@ function DashboardPage() {
                 </div>
 
                 {/* Status */}
-                {todaysPick.status && (
-                  <div>
-                    <Badge
-                      variant={
-                        todaysPick.status === "won"
-                          ? "default"
-                          : todaysPick.status === "lost"
-                          ? "destructive"
-                          : "secondary"
-                      }
-                    >
-                      {todaysPick.status.toUpperCase()}
-                    </Badge>
-                  </div>
-                )}
+                <div className="flex items-center justify-center pt-2">
+                  <Badge
+                    variant="secondary"
+                    className="text-xs px-3 py-1"
+                  >
+                    PENDING
+                  </Badge>
+                </div>
               </div>
             ) : (
-              <div className="text-center py-8 text-muted-foreground">
-                <p>No pick available for today</p>
-                <p className="text-sm mt-2">Check back tomorrow for the next prediction</p>
+              <div className="text-center py-6 sm:py-8 text-muted-foreground">
+                <p className="text-sm sm:text-base">No pick available for today</p>
+                <p className="text-xs sm:text-sm mt-2">Check back tomorrow for the next prediction</p>
               </div>
             )}
           </CardContent>
         </Card>
 
         {/* Coming Soon Sections */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           <Card className="opacity-60">
-            <CardHeader>
-              <CardTitle className="text-lg">Your Trackers</CardTitle>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base sm:text-lg">Your Trackers</CardTitle>
             </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
+            <CardContent className="pt-0">
+              <p className="text-xs sm:text-sm text-muted-foreground">
                 Edidangle trackers coming soon...
               </p>
             </CardContent>
           </Card>
 
           <Card className="opacity-60">
-            <CardHeader>
-              <CardTitle className="text-lg">Your Stats</CardTitle>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base sm:text-lg">Your Stats</CardTitle>
             </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
+            <CardContent className="pt-0">
+              <p className="text-xs sm:text-sm text-muted-foreground">
                 Personal statistics coming soon...
               </p>
             </CardContent>

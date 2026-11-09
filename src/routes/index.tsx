@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { useState, useEffect, type FormEvent } from 'react';
+import { useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, ArrowRight, Check, ChevronDown, Target, Activity, ShieldCheck, Bell, ChartNoAxesCombined, Layers, LockKeyhole, LockOpen, Menu, X, CircleDot, Dribbble, Trophy, Plus, Sparkles, Clock } from 'lucide-react';
+import { ArrowUpRight, ArrowRight, Check, ChevronDown, Target, Activity, ShieldCheck, Bell, ChartNoAxesCombined, Layers, LockKeyhole, LockOpen, Menu, X, CircleDot, Dribbble, Trophy, Plus, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -77,9 +77,6 @@ const sports = [
   { icon: ShieldCheck, name: 'Handball' },
 ];
 
-// Fixed global launch date - everyone sees the same countdown
-const GLOBAL_LAUNCH_DATE = '2026-12-02T00:00:00.000Z'; // Set your actual launch date here
-
 // Priority hero images - loaded first for better performance
 const priorityHeroImages = [
   { src: stadium, alt: 'Football stadium with floodlights' },
@@ -109,36 +106,15 @@ const allHeroImages = [
 
 function Index() {
  const { stats, todayPick, last14Days, accSlate, last14DaysAcc, expertPick, last14DaysExpert } = Route.useLoaderData();
- const [auth, setAuth] = useState<'signin'|'signup'|null>(null);
- const [submitted, setSubmitted] = useState(false);
  const [menu, setMenu] = useState(false);
  const [legal, setLegal] = useState<string|null>(null);
  const [openFaq, setOpenFaq] = useState<number | null>(null);
+ const [scrolled, setScrolled] = useState(false);
  
  // Progressive image loading - start with priority images, load all after page is ready
  const [heroImages, setHeroImages] = useState(priorityHeroImages);
  const [imagesFullyLoaded, setImagesFullyLoaded] = useState(false);
  
- const [countdown, setCountdown] = useState(() => {
-   if (typeof window === 'undefined') {
-     return { days: 0, hours: 0, minutes: 0, seconds: 0 };
-   }
-   
-   const now = new Date().getTime();
-   const target = new Date(GLOBAL_LAUNCH_DATE).getTime();
-   const distance = target - now;
-   
-   if (distance > 0) {
-     return {
-       days: Math.floor(distance / (1000 * 60 * 60 * 24)),
-       hours: Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
-       minutes: Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)),
-       seconds: Math.floor((distance % (1000 * 60)) / 1000)
-     };
-   }
-   
-   return { days: 0, hours: 0, minutes: 0, seconds: 0 };
- });
  const [pickTab, setPickTab] = useState<'daily' | 'acc' | 'expert'>('daily');
  const [openTooltip, setOpenTooltip] = useState<number | null>(null);
  const [currentHeroImage, setCurrentHeroImage] = useState(() => 
@@ -149,8 +125,6 @@ function Index() {
  const today = new Date();
  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
  
- const openAuth = (mode: 'signin'|'signup') => {setSubmitted(false);setAuth(mode);};
- const submit = (e: FormEvent) => { e.preventDefault(); setSubmitted(true); };
  const nav = <><a href="#features" onClick={() => setMenu(false)}>The platform</a><a href="#performance" onClick={() => setMenu(false)}>Performance</a><a href="#pricing" onClick={() => setMenu(false)}>Pricing</a><a href="#faq" onClick={() => setMenu(false)}>FAQs</a></>;
  
  // Format pick time
@@ -164,29 +138,15 @@ function Index() {
    });
  };
  
- // Countdown timer - updates every second
+ // Scroll detection for sticky navbar
  useEffect(() => {
-   const updateCountdown = () => {
-     const now = new Date().getTime();
-     const target = new Date(GLOBAL_LAUNCH_DATE).getTime();
-     const distance = target - now;
-     
-     if (distance > 0) {
-       setCountdown({
-         days: Math.floor(distance / (1000 * 60 * 60 * 24)),
-         hours: Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
-         minutes: Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)),
-         seconds: Math.floor((distance % (1000 * 60)) / 1000)
-       });
-     } else {
-       setCountdown({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-     }
+   const handleScroll = () => {
+     setScrolled(window.scrollY > 50);
    };
    
-   updateCountdown();
-   const interval = setInterval(updateCountdown, 1000);
+   window.addEventListener('scroll', handleScroll, { passive: true });
    
-   return () => clearInterval(interval);
+   return () => window.removeEventListener('scroll', handleScroll);
  }, []);
  
  // Progressive image loading - load all images after initial render
@@ -232,7 +192,7 @@ function Index() {
  }, [currentHeroImage]);
  
  return <>
-  <header className="site-header"><Brand /><nav className="nav-links" aria-label="Main navigation">{nav}</nav><div className="header-actions"><Button variant="ghost" className="header-signin text-xs" asChild><a href="/login">Sign in</a></Button><Button variant="hero" className="text-xs" asChild><a href="/signup">Get started<ArrowUpRight /></a></Button><Button variant="ghost" size="icon" className="mobile-menu" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu(!menu)}>{menu ? <X/> : <Menu/>}</Button></div></header>
+  <header className={cn("site-header", scrolled && "site-header-scrolled")}><Brand /><nav className="nav-links" aria-label="Main navigation">{nav}</nav><div className="header-actions"><Button variant="ghost" className="header-signin text-xs" asChild><a href="/login">Sign in</a></Button><Button variant="hero" className="text-xs" asChild><a href="/signup">Get started<ArrowUpRight /></a></Button><Button variant="ghost" size="icon" className="mobile-menu" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu(!menu)}>{menu ? <X/> : <Menu/>}</Button></div></header>
   <AnimatePresence>
     {menu && (
       <motion.nav 
@@ -244,7 +204,7 @@ function Index() {
         transition={{ duration: 0.2, ease: "easeOut" }}
       >
         {nav}
-        <a href="#signin" onClick={e => {e.preventDefault();setMenu(false);openAuth('signin');}}>Sign in</a>
+        <a href="/login">Sign in</a>
       </motion.nav>
     )}
   </AnimatePresence>
@@ -598,7 +558,7 @@ function Index() {
      </div>
    </section>
    
-   <ModernPricing onStart={() => openAuth('signup')}/>
+   <ModernPricing onStart={() => window.location.href = '/signup'}/>
    <section id="faq" className="section faq-section">
      <div className="faq-container">
        <div className="faq-header">
@@ -656,40 +616,11 @@ function Index() {
        <div className="eyebrow justify-center"><Sparkles size={13}/> THE NEXT GAME STARTS WITH YOU.</div>
        <h2 className="mt-5">Make your next move informed.</h2>
        <p>A clearer view of the game. An edge worth exploring.</p>
-       <Button variant="hero" size="lg" className="h-12 text-xs" onClick={() => openAuth('signup')}>Get started with PrematchPredicts<ArrowUpRight/></Button>
+       <Button variant="hero" size="lg" className="h-12 text-xs" asChild><a href="/signup">Get started with PrematchPredicts<ArrowUpRight/></a></Button>
      </div>
    </section>
   </main>
   <footer className="footer"><div className="footer-top"><Brand/><div className="footer-links"><a href="#features">Platform</a><a href="#pricing">Pricing</a><a href="#faq">FAQs</a></div></div><div className="footer-bottom"><span>© 2026 PrematchPredicts. All rights reserved.</span><div className="flex gap-5"><a href="#privacy" onClick={e => {e.preventDefault();setLegal('Privacy');}}>Privacy</a><a href="#terms" onClick={e => {e.preventDefault();setLegal('Terms');}}>Terms</a><span>18+ · Play responsibly</span></div></div><p className="footer-disclaimer">Predictions are informational, not guarantees. Past results do not guarantee future performance. Betting involves risk; only stake what you can afford to lose. PrematchPredicts is not a bookmaker and does not accept wagers.</p></footer>
-  <Dialog open={auth !== null} onOpenChange={open => {if(!open)setAuth(null);}}><DialogContent className="max-w-[420px] w-[calc(100%-32px)]"><div className="auth-logo text-center"><Brand/></div><DialogDescription className="text-center">
-    <div className="space-y-4">
-      <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10">
-        <Clock className="w-8 h-8 text-primary" />
-      </div>
-      <div>
-        <h3 className="text-lg font-semibold text-foreground mb-1">In Development</h3>
-        <p className="text-sm text-muted-foreground">Account services launching soon</p>
-      </div>
-      <div className="countdown-grid">
-        <div className="countdown-item">
-          <div className="countdown-number">{countdown.days}</div>
-          <div className="countdown-label">Days</div>
-        </div>
-        <div className="countdown-item">
-          <div className="countdown-number">{countdown.hours}</div>
-          <div className="countdown-label">Hours</div>
-        </div>
-        <div className="countdown-item">
-          <div className="countdown-number">{countdown.minutes}</div>
-          <div className="countdown-label">Minutes</div>
-        </div>
-        <div className="countdown-item">
-          <div className="countdown-number">{countdown.seconds}</div>
-          <div className="countdown-label">Seconds</div>
-        </div>
-      </div>
-    </div>
-  </DialogDescription></DialogContent></Dialog>
   <Dialog open={legal !== null} onOpenChange={open => {if(!open)setLegal(null);}}><DialogContent className="w-[calc(100%-32px)] max-h-[80vh] overflow-y-auto"><DialogTitle>{legal === 'Privacy' ? 'Privacy Policy' : 'Terms of Service'}</DialogTitle><DialogDescription className="space-y-4 text-left">
     {legal === 'Privacy' ? (
       <>
