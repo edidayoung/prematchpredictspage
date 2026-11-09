@@ -30,3 +30,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Documentation (internal use only)
+ARCHITECTURE.md
+FIXES-APPLIED.md
+GOOGLE-OAUTH-SETUP.md
+QUICK-START.md

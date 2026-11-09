@@ -232,7 +232,7 @@ function Index() {
  }, [currentHeroImage]);
  
  return <>
-  <header className="site-header"><Brand /><nav className="nav-links" aria-label="Main navigation">{nav}</nav><div className="header-actions"><Button variant="ghost" className="header-signin text-xs" onClick={() => openAuth('signin')}>Sign in</Button><Button variant="hero" className="text-xs" onClick={() => openAuth('signup')}>Get started<ArrowUpRight /></Button><Button variant="ghost" size="icon" className="mobile-menu" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu(!menu)}>{menu ? <X/> : <Menu/>}</Button></div></header>
+  <header className="site-header"><Brand /><nav className="nav-links" aria-label="Main navigation">{nav}</nav><div className="header-actions"><Button variant="ghost" className="header-signin text-xs" asChild><a href="/login">Sign in</a></Button><Button variant="hero" className="text-xs" asChild><a href="/signup">Get started<ArrowUpRight /></a></Button><Button variant="ghost" size="icon" className="mobile-menu" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu(!menu)}>{menu ? <X/> : <Menu/>}</Button></div></header>
   <AnimatePresence>
     {menu && (
       <motion.nav 
@@ -264,7 +264,7 @@ function Index() {
        exit={{ opacity: 0 }}
        transition={{ duration: 1 }}
      />
-     <div className="hero-content"><h1>Your edge.<br/>Before the game.<br/><em>PrematchPredicts.</em></h1><p className="hero-copy">Less guesswork. More game intelligence.<br/>AI-powered predictions, transparent results, and the tools to make every decision more informed.</p><div className="hero-actions"><Button variant="hero" size="lg" className="h-12 text-xs whitespace-nowrap" onClick={() => openAuth('signup')}>7 Days Free<ArrowUpRight /></Button><Button variant="heroOutline" size="lg" className="h-12 text-xs whitespace-nowrap" asChild><a href="#features">Explore<ArrowRight/></a></Button></div><div className="hero-fine"><span><Check/>7-day full-access trial</span><span><Check/>All sports. One platform.</span></div></div><div className="hero-caption"><Activity size={13}/> POWERED BY DATA. BUILT FOR THE GAME.</div></section>
+     <div className="hero-content"><h1>Your edge.<br/>Before the game.<br/><em>PrematchPredicts.</em></h1><p className="hero-copy">Less guesswork. More game intelligence.<br/>AI-powered predictions, transparent results, and the tools to make every decision more informed.</p><div className="hero-actions"><Button variant="hero" size="lg" className="h-12 text-xs whitespace-nowrap" asChild><a href="/signup">7 Days Free<ArrowUpRight /></a></Button><Button variant="heroOutline" size="lg" className="h-12 text-xs whitespace-nowrap" asChild><a href="#features">Explore<ArrowRight/></a></Button></div><div className="hero-fine"><span><Check/>7-day full-access trial</span><span><Check/>All sports. One platform.</span></div></div><div className="hero-caption"><Activity size={13}/> POWERED BY DATA. BUILT FOR THE GAME.</div></section>
    
    {/* Animated Sports Band */}
    <div className="sport-band">

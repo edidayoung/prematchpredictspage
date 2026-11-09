@@ -1,0 +1,275 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { signUp, signInWithGoogle } from "@/lib/auth";
+import { Loader2, Mail, CheckCircle } from "lucide-react";
+
+export const Route = createFileRoute("/signup")({
+  component: SignupPage,
+});
+
+function SignupPage() {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [showVerificationMessage, setShowVerificationMessage] = useState(false);
+
+  async function handleSignup(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+
+    // Convert username to lowercase
+    const lowercaseUsername = username.toLowerCase();
+
+    // Validation
+    if (lowercaseUsername.length < 3 || lowercaseUsername.length > 20) {
+      setError("Username must be 3-20 characters");
+      setLoading(false);
+      return;
+    }
+
+    if (!/^[a-zA-Z0-9_]+$/.test(lowercaseUsername)) {
+      setError("Username can only contain letters, numbers, and underscores");
+      setLoading(false);
+      return;
+    }
+
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters");
+      setLoading(false);
+      return;
+    }
+
+    const { error: signupError } = await signUp({ email, password, username: lowercaseUsername });
+
+    if (signupError) {
+      // Make error messages user-friendly
+      let userMessage = signupError.message;
+      
+      if (signupError.message.toLowerCase().includes("rate limit")) {
+        userMessage = "Too many signup attempts. Please try again in a few minutes.";
+      } else if (signupError.message.toLowerCase().includes("already registered")) {
+        userMessage = "This email is already registered. Try logging in instead.";
+      } else if (signupError.message.toLowerCase().includes("invalid email")) {
+        userMessage = "Please enter a valid email address.";
+      } else if (signupError.message.toLowerCase().includes("weak password")) {
+        userMessage = "Password is too weak. Use at least 8 characters with letters and numbers.";
+      }
+      
+      setError(userMessage);
+      setLoading(false);
+      return;
+    }
+
+    // Open dashboard in new tab
+    window.open('/dashboard', '_blank');
+    setLoading(false);
+  }
+
+  async function handleGoogleSignup() {
+    setError("");
+    setLoading(true);
+    
+    const { error: googleError } = await signInWithGoogle();
+    
+    if (googleError) {
+      let userMessage = googleError.message;
+      
+      if (googleError.message.toLowerCase().includes("popup")) {
+        userMessage = "Google sign-in popup was blocked. Please allow popups and try again.";
+      } else if (googleError.message.toLowerCase().includes("closed")) {
+        userMessage = "Google sign-in was cancelled. Please try again.";
+      }
+      
+      setError(userMessage);
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-background to-muted">
+      <Card className="w-full max-w-md">
+        {showVerificationMessage ? (
+          <>
+            <CardHeader className="text-center space-y-4">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
+                <CheckCircle className="h-10 w-10 text-green-600" />
+              </div>
+              <div>
+                <CardTitle className="text-2xl font-bold">Check Your Email</CardTitle>
+                <CardDescription className="mt-2">
+                  We sent a verification link to
+                </CardDescription>
+                <p className="font-medium text-foreground mt-1">{email}</p>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="p-4 bg-muted/50 border border-border rounded-lg space-y-2">
+                <div className="flex items-start gap-3">
+                  <Mail className="h-5 w-5 text-muted-foreground mt-0.5" />
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium">Verify your email to continue</p>
+                    <p className="text-xs text-muted-foreground">
+                      Click the link in the email to activate your account. The link expires in 24 hours.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="text-center">
+                <p className="text-xs text-muted-foreground">
+                  Didn't receive the email?{" "}
+                  <button 
+                    onClick={() => setShowVerificationMessage(false)}
+                    className="text-primary hover:underline font-medium"
+                  >
+                    Try again
+                  </button>
+                </p>
+              </div>
+            </CardContent>
+            <CardFooter className="flex justify-center">
+              <Link to="/login">
+                <Button variant="outline">Back to Login</Button>
+              </Link>
+            </CardFooter>
+          </>
+        ) : (
+          <>
+            <CardHeader className="space-y-1">
+              <CardTitle className="text-2xl font-bold text-center">
+                Create Your Account
+              </CardTitle>
+              <CardDescription className="text-center">
+                Join PrematchPredict and start tracking your predictions
+              </CardDescription>
+            </CardHeader>
+
+        <form onSubmit={handleSignup}>
+          <CardContent className="space-y-4">
+            {error && (
+              <div className="p-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-md">
+                {error}
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                disabled={loading}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="username">Username</Label>
+              <Input
+                id="username"
+                type="text"
+                placeholder="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value.toLowerCase())}
+                required
+                disabled={loading}
+                minLength={3}
+                maxLength={20}
+              />
+              <p className="text-xs text-muted-foreground">
+                3-20 characters, letters, numbers, and underscores only
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                disabled={loading}
+                minLength={8}
+              />
+              <p className="text-xs text-muted-foreground">
+                Minimum 8 characters
+              </p>
+            </div>
+
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Creating account...
+                </>
+              ) : (
+                "Sign Up with Email"
+              )}
+            </Button>
+
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">
+                  Or
+                </span>
+              </div>
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={handleGoogleSignup}
+              disabled={loading}
+            >
+              <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
+                <path
+                  fill="currentColor"
+                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                />
+                <path
+                  fill="currentColor"
+                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                />
+                <path
+                  fill="currentColor"
+                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                />
+                <path
+                  fill="currentColor"
+                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                />
+              </svg>
+              Continue with Google
+            </Button>
+          </CardContent>
+        </form>
+
+        <CardFooter className="flex justify-center">
+          <p className="text-sm text-muted-foreground">
+            Already have an account?{" "}
+            <Link to="/login" className="text-primary hover:underline font-medium">
+              Log in
+            </Link>
+          </p>
+        </CardFooter>
+        </>
+        )}
+      </Card>
+    </div>
+  );
+}
