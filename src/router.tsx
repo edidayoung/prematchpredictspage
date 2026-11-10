@@ -10,6 +10,11 @@ export const getRouter = () => {
     context: { queryClient },
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
+    // Preload routes on hover for instant navigation
+    defaultPreload: 'intent',
+    // Faster pending component display
+    defaultPendingMs: 100,
+    defaultPendingMinMs: 500,
   });
 
   return router;

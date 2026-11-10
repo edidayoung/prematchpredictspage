@@ -38,7 +38,7 @@ export const Route = createFileRoute('/')({
     { name: 'twitter:card', content: 'summary_large_image' },
   ],
   links: [
-    { rel: 'preload', as: 'image', href: '/src/assets/stadium.jpg', fetchpriority: 'high' },
+    { rel: 'preload', as: 'image', href: '/src/assets/hockey.png', fetchPriority: 'high' },
   ]
 }),
  loader: async () => {
@@ -77,32 +77,8 @@ const sports = [
   { icon: ShieldCheck, name: 'Handball' },
 ];
 
-// Priority hero images - loaded first for better performance
-const priorityHeroImages = [
-  { src: stadium, alt: 'Football stadium with floodlights' },
-  { src: basketball, alt: 'Basketball court' },
-  { src: tennis, alt: 'Tennis court' },
-  { src: boxing, alt: 'Boxing ring' },
-];
-
-// All hero carousel images - loaded progressively
-const allHeroImages = [
-  { src: stadium, alt: 'Football stadium with floodlights' },
-  { src: basketball, alt: 'Basketball court' },
-  { src: tennis, alt: 'Tennis court' },
-  { src: boxing, alt: 'Boxing ring' },
-  { src: wwe, alt: 'WWE wrestling ring' },
-  { src: americanFootball, alt: 'American football field' },
-  { src: rugby, alt: 'Rugby field' },
-  { src: cricket, alt: 'Cricket pitch' },
-  { src: baseball, alt: 'Baseball diamond' },
-  { src: voleyball, alt: 'Volleyball court' },
-  { src: hockey, alt: 'Hockey rink' },
-  { src: badminton, alt: 'Badminton court' },
-  { src: snooker, alt: 'Snooker table' },
-  { src: tableTennis, alt: 'Table tennis' },
-  { src: motoGP, alt: 'MotoGP racing' },
-];
+// Single static hero image for best mobile performance
+const heroImage = { src: hockey, alt: 'Ice hockey rink' };
 
 function Index() {
  const { stats, todayPick, last14Days, accSlate, last14DaysAcc, expertPick, last14DaysExpert } = Route.useLoaderData();
@@ -111,21 +87,41 @@ function Index() {
  const [openFaq, setOpenFaq] = useState<number | null>(null);
  const [scrolled, setScrolled] = useState(false);
  
- // Progressive image loading - start with priority images, load all after page is ready
- const [heroImages, setHeroImages] = useState(priorityHeroImages);
- const [imagesFullyLoaded, setImagesFullyLoaded] = useState(false);
- 
  const [pickTab, setPickTab] = useState<'daily' | 'acc' | 'expert'>('daily');
  const [openTooltip, setOpenTooltip] = useState<number | null>(null);
- const [currentHeroImage, setCurrentHeroImage] = useState(() => 
-   Math.floor(Math.random() * heroImages.length)
- );
  
  // Get today's date for comparison
  const today = new Date();
  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
  
- const nav = <><a href="#features" onClick={() => setMenu(false)}>The platform</a><a href="#performance" onClick={() => setMenu(false)}>Performance</a><a href="#pricing" onClick={() => setMenu(false)}>Pricing</a><a href="#faq" onClick={() => setMenu(false)}>FAQs</a></>;
+ // Smooth scroll handler for navigation
+ const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+   if (href.startsWith('#')) {
+     e.preventDefault();
+     const id = href.slice(1);
+     const element = document.getElementById(id);
+     if (element) {
+       setMenu(false);
+       // Add slight delay for mobile menu close animation
+       setTimeout(() => {
+         // Use scrollIntoView for more reliable scrolling
+         element.scrollIntoView({ 
+           behavior: 'smooth',
+           block: 'start'
+         });
+       }, menu ? 150 : 0);
+     }
+   }
+ };
+ 
+ const nav = (
+   <>
+     <a href="#features" onClick={(e) => handleNavClick(e, '#features')}>The platform</a>
+     <a href="#performance" onClick={(e) => handleNavClick(e, '#performance')}>Performance</a>
+     <a href="#pricing" onClick={(e) => handleNavClick(e, '#pricing')}>Pricing</a>
+     <a href="#faq" onClick={(e) => handleNavClick(e, '#faq')}>FAQs</a>
+   </>
+ );
  
  // Format pick time
  const formatPickTime = (isoTime: string) => {
@@ -138,58 +134,25 @@ function Index() {
    });
  };
  
- // Scroll detection for sticky navbar
+ // Throttled scroll detection for better performance
  useEffect(() => {
+   let timeoutId: NodeJS.Timeout;
+   
    const handleScroll = () => {
-     setScrolled(window.scrollY > 50);
+     if (timeoutId) clearTimeout(timeoutId);
+     
+     timeoutId = setTimeout(() => {
+       setScrolled(window.scrollY > 50);
+     }, 100);
    };
    
    window.addEventListener('scroll', handleScroll, { passive: true });
    
-   return () => window.removeEventListener('scroll', handleScroll);
+   return () => {
+     if (timeoutId) clearTimeout(timeoutId);
+     window.removeEventListener('scroll', handleScroll);
+   };
  }, []);
- 
- // Progressive image loading - load all images after initial render
- useEffect(() => {
-   if (typeof window === 'undefined') return;
-   
-   // Wait for page to be interactive before loading remaining images
-   const loadRemainingImages = () => {
-     if (!imagesFullyLoaded) {
-       setHeroImages(allHeroImages);
-       setImagesFullyLoaded(true);
-     }
-   };
-   
-   // Load after 1 second to prioritize critical content
-   const timer = setTimeout(loadRemainingImages, 1000);
-   
-   return () => clearTimeout(timer);
- }, [imagesFullyLoaded]);
- 
- // Auto-rotate hero images every 5 seconds
- useEffect(() => {
-   // Preload next image before switching
-   const preloadNextImage = (nextIndex: number) => {
-     const img = new Image();
-     img.src = heroImages[nextIndex].src;
-   };
-   
-   const interval = setInterval(() => {
-     setCurrentHeroImage((prev) => {
-       const next = (prev + 1) % heroImages.length;
-       // Preload the image after next for smooth transitions
-       const afterNext = (next + 1) % heroImages.length;
-       preloadNextImage(afterNext);
-       return next;
-     });
-   }, 5000);
-   
-   // Preload the next image on mount
-   preloadNextImage((currentHeroImage + 1) % heroImages.length);
-   
-   return () => clearInterval(interval);
- }, [currentHeroImage]);
  
  return <>
   <header className={cn("site-header", scrolled && "site-header-scrolled")}><Brand /><nav className="nav-links" aria-label="Main navigation">{nav}</nav><div className="header-actions"><Button variant="ghost" className="header-signin text-xs" asChild><a href="/login">Sign in</a></Button><Button variant="hero" className="text-xs" asChild><a href="/signup">Get started<ArrowUpRight /></a></Button><Button variant="ghost" size="icon" className="mobile-menu" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu(!menu)}>{menu ? <X/> : <Menu/>}</Button></div></header>
@@ -201,7 +164,7 @@ function Index() {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -20 }}
-        transition={{ duration: 0.2, ease: "easeOut" }}
+        transition={{ duration: 0.15, ease: "easeOut" }}
       >
         {nav}
         <a href="/login">Sign in</a>
@@ -210,21 +173,55 @@ function Index() {
   </AnimatePresence>
   <main>
    <section className="hero">
-     <motion.img 
-       key={currentHeroImage}
+     <img 
        className="hero-photo" 
-       src={heroImages[currentHeroImage].src} 
-       alt={heroImages[currentHeroImage].alt}
+       src={heroImage.src} 
+       alt={heroImage.alt}
        width={1920} 
        height={1024} 
        fetchPriority="high"
        loading="eager"
-       initial={{ opacity: 0 }}
-       animate={{ opacity: 1 }}
-       exit={{ opacity: 0 }}
-       transition={{ duration: 1 }}
      />
-     <div className="hero-content"><h1>Your edge.<br/>Before the game.<br/><em>PrematchPredicts.</em></h1><p className="hero-copy">Less guesswork. More game intelligence.<br/>AI-powered predictions, transparent results, and the tools to make every decision more informed.</p><div className="hero-actions"><Button variant="hero" size="lg" className="h-12 text-xs whitespace-nowrap" asChild><a href="/signup">7 Days Free<ArrowUpRight /></a></Button><Button variant="heroOutline" size="lg" className="h-12 text-xs whitespace-nowrap" asChild><a href="#features">Explore<ArrowRight/></a></Button></div><div className="hero-fine"><span><Check/>7-day full-access trial</span><span><Check/>All sports. One platform.</span></div></div><div className="hero-caption"><Activity size={13}/> POWERED BY DATA. BUILT FOR THE GAME.</div></section>
+     <motion.div 
+       className="hero-content"
+       initial={{ opacity: 0, y: 30 }}
+       animate={{ opacity: 1, y: 0 }}
+       transition={{ duration: 0.8, ease: "easeOut" }}
+     >
+       <motion.h1
+         initial={{ opacity: 0, y: 20 }}
+         animate={{ opacity: 1, y: 0 }}
+         transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
+       >
+         Your edge.<br/>Before the game.<br/><em>PrematchPredicts.</em>
+       </motion.h1>
+       <motion.p 
+         className="hero-copy"
+         initial={{ opacity: 0, y: 20 }}
+         animate={{ opacity: 1, y: 0 }}
+         transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
+       >
+         Less guesswork. More game intelligence.<br/>AI-powered predictions, transparent results, and the tools to make every decision more informed.
+       </motion.p>
+       <motion.div 
+         className="hero-actions"
+         initial={{ opacity: 0, y: 20 }}
+         animate={{ opacity: 1, y: 0 }}
+         transition={{ duration: 0.8, delay: 0.6, ease: "easeOut" }}
+       >
+         <Button variant="hero" size="lg" className="h-12 text-xs whitespace-nowrap" asChild><a href="/signup">7 Days Free<ArrowUpRight /></a></Button><Button variant="heroOutline" size="lg" className="h-12 text-xs whitespace-nowrap" asChild><a href="#features" onClick={(e) => handleNavClick(e, '#features')}>Explore<ArrowRight/></a></Button>
+       </motion.div>
+       <motion.div 
+         className="hero-fine"
+         initial={{ opacity: 0 }}
+         animate={{ opacity: 1 }}
+         transition={{ duration: 0.8, delay: 0.8, ease: "easeOut" }}
+       >
+         <span><Check/>7-day full-access trial</span><span><Check/>All sports. One platform.</span>
+       </motion.div>
+     </motion.div>
+     <div className="hero-caption"><Activity size={13}/> POWERED BY DATA. BUILT FOR THE GAME.</div>
+   </section>
    
    {/* Animated Sports Band */}
    <div className="sport-band">
@@ -249,7 +246,13 @@ function Index() {
      </div>
     <div className="feature-grid">
      {/* Today's Pick / ACC Slate - Tabbed */}
-     <article className="feature-card feature-wide featured">
+     <motion.article 
+       className="feature-card feature-wide featured"
+       initial={{ opacity: 0, y: 30 }}
+       whileInView={{ opacity: 1, y: 0 }}
+       viewport={{ once: true, margin: "-100px" }}
+       transition={{ duration: 0.6, ease: "easeOut" }}
+     >
        <div>
          <div className="feature-header">
            <div className="feature-icon"><Target/></div>
@@ -446,10 +449,16 @@ function Index() {
            )
          )}
        </div>
-     </article>
+     </motion.article>
      
      {/* Results Calendar - Dynamic based on tab */}
-     <article className="feature-card featured">
+     <motion.article 
+       className="feature-card featured"
+       initial={{ opacity: 0, y: 30 }}
+       whileInView={{ opacity: 1, y: 0 }}
+       viewport={{ once: true, margin: "-100px" }}
+       transition={{ duration: 0.6, delay: 0.1, ease: "easeOut" }}
+     >
        <div className="feature-icon"><ShieldCheck/></div>
        <h3>Every result. On record.</h3>
        <p>Wins, losses, and voids. A clear results calendar that shows the whole picture—not just the highlights.</p>
@@ -524,11 +533,29 @@ function Index() {
            })}
          </div>
        </TooltipProvider>
-     </article>
+     </motion.article>
      
-     <article className="feature-card"><div className="feature-icon"><Layers/></div><h3>Your bankroll. Your rules.</h3><p>Keep <span className="keyword-personal">personal</span>, <span className="keyword-rollover">rollover</span>, and <span className="keyword-edidangle">Edidangle</span> trackers in one place. Unlimited with <span className="keyword-pro">Pro</span>.</p><div className="mt-5"><div className="tracker-line"><span>Personal trackers</span><strong>Unlimited with Pro</strong></div><div className="tracker-line"><span>Rollover trackers</span><strong>Unlimited with Pro</strong></div></div><span className="feature-label"><LockKeyhole/>PRO FEATURE</span></article>
-     <article className="feature-card"><div className="feature-icon"><ChartNoAxesCombined/></div><h3>Look beyond the win rate.</h3><p>Follow your <span className="keyword-roi">ROI</span>, <span className="keyword-profit">profit</span>, and <span className="keyword-performance">performance</span> over time. See your progress from a more useful perspective.</p><svg className="chart-preview" viewBox="0 0 300 90" role="img" aria-label="Illustrative performance trend"><path className="chart-grid" d="M0 20H300 M0 45H300 M0 70H300" strokeDasharray="3 5"/><path className="chart-fill" d="M0 80L20 65L40 72L60 48L80 58L100 45L120 54L140 31L160 42L180 28L200 37L220 16L240 26L260 8L280 18L300 3V90H0Z"/><path className="chart-line" d="M0 80L20 65L40 72L60 48L80 58L100 45L120 54L140 31L160 42L180 28L200 37L220 16L240 26L260 8L280 18L300 3"/></svg><span className="feature-label"><LockKeyhole/>PRO ANALYTICS</span></article>
-     <article className="feature-card"><div className="feature-icon"><Bell/></div><h3>Stay ahead of the action.</h3><p>New picks, straight to your attention. Stay connected to the selections that matter to you.</p><div className="alert-preview"><Bell/><div><strong>A new pick is ready.</strong><span>Your next insight, before the game.</span></div><span className="ml-auto text-muted-foreground text-[8px]">now</span></div><span className="feature-label"><LockKeyhole/>PRO ALERTS</span></article>
+     <motion.article 
+       className="feature-card"
+       initial={{ opacity: 0, y: 30 }}
+       whileInView={{ opacity: 1, y: 0 }}
+       viewport={{ once: true, margin: "-100px" }}
+       transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
+     ><div className="feature-icon"><Layers/></div><h3>Your bankroll. Your rules.</h3><p>Keep <span className="keyword-personal">personal</span>, <span className="keyword-rollover">rollover</span>, and <span className="keyword-edidangle">Edidangle</span> trackers in one place. Unlimited with <span className="keyword-pro">Pro</span>.</p><div className="mt-5"><div className="tracker-line"><span>Personal trackers</span><strong>Unlimited with Pro</strong></div><div className="tracker-line"><span>Rollover trackers</span><strong>Unlimited with Pro</strong></div></div><span className="feature-label"><LockKeyhole/>PRO FEATURE</span></motion.article>
+     <motion.article 
+       className="feature-card"
+       initial={{ opacity: 0, y: 30 }}
+       whileInView={{ opacity: 1, y: 0 }}
+       viewport={{ once: true, margin: "-100px" }}
+       transition={{ duration: 0.6, delay: 0.3, ease: "easeOut" }}
+     ><div className="feature-icon"><ChartNoAxesCombined/></div><h3>Look beyond the win rate.</h3><p>Follow your <span className="keyword-roi">ROI</span>, <span className="keyword-profit">profit</span>, and <span className="keyword-performance">performance</span> over time. See your progress from a more useful perspective.</p><svg className="chart-preview" viewBox="0 0 300 90" role="img" aria-label="Illustrative performance trend"><path className="chart-grid" d="M0 20H300 M0 45H300 M0 70H300" strokeDasharray="3 5"/><path className="chart-fill" d="M0 80L20 65L40 72L60 48L80 58L100 45L120 54L140 31L160 42L180 28L200 37L220 16L240 26L260 8L280 18L300 3V90H0Z"/><path className="chart-line" d="M0 80L20 65L40 72L60 48L80 58L100 45L120 54L140 31L160 42L180 28L200 37L220 16L240 26L260 8L280 18L300 3"/></svg><span className="feature-label"><LockKeyhole/>PRO ANALYTICS</span></motion.article>
+     <motion.article 
+       className="feature-card"
+       initial={{ opacity: 0, y: 30 }}
+       whileInView={{ opacity: 1, y: 0 }}
+       viewport={{ once: true, margin: "-100px" }}
+       transition={{ duration: 0.6, delay: 0.4, ease: "easeOut" }}
+     ><div className="feature-icon"><Bell/></div><h3>Stay ahead of the action.</h3><p>New picks, straight to your attention. Stay connected to the selections that matter to you.</p><div className="alert-preview"><Bell/><div><strong>A new pick is ready.</strong><span>Your next insight, before the game.</span></div><span className="ml-auto text-muted-foreground text-[8px]">now</span></div><span className="feature-label"><LockKeyhole/>PRO ALERTS</span></motion.article>
     </div>
    </section>
    

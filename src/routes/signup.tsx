@@ -96,7 +96,34 @@ function SignupPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-background to-muted">
-      <Card className="w-full max-w-md">
+      <div className="w-full max-w-md space-y-6">
+        {/* Back to home button - centered above card */}
+        <button
+          onClick={() => navigate({ to: "/" })}
+          className="flex items-center justify-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors group w-full"
+        >
+          <svg 
+            className="w-4 h-4 transition-transform group-hover:-translate-x-1" 
+            fill="none" 
+            stroke="currentColor" 
+            viewBox="0 0 24 24"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          Back to home
+        </button>
+
+        {/* Title and description - outside card */}
+        <div className="text-center space-y-2">
+          <h1 className="text-2xl font-bold text-foreground">
+            Create Your Account
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Join PrematchPredict and start tracking your predictions
+          </p>
+        </div>
+
+        <Card className="w-full">
         {showVerificationMessage ? (
           <>
             <CardHeader className="text-center space-y-4">
@@ -143,17 +170,8 @@ function SignupPage() {
           </>
         ) : (
           <>
-            <CardHeader className="space-y-1">
-              <CardTitle className="text-2xl font-bold text-center">
-                Create Your Account
-              </CardTitle>
-              <CardDescription className="text-center">
-                Join PrematchPredict and start tracking your predictions
-              </CardDescription>
-            </CardHeader>
-
-        <form onSubmit={handleSignup}>
-          <CardContent className="space-y-4">
+            <form onSubmit={handleSignup}>
+          <CardContent className="space-y-4 pt-6">
             {error && (
               <div className="p-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-md">
                 {error}
@@ -288,6 +306,7 @@ function SignupPage() {
         </>
         )}
       </Card>
+      </div>
     </div>
   );
 }
