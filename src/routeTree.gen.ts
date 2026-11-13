@@ -10,15 +10,25 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
+import { Route as DashboardEdidangleRouteImport } from './routes/dashboard/edidangle'
+import { Route as DashboardResultsRouteImport } from './routes/dashboard/results'
+import { Route as DashboardEdidangleIndexRouteImport } from './routes/dashboard/edidangle/index'
+import { Route as DashboardEdidangleTrackerIdRouteImport } from './routes/dashboard/edidangle/$trackerId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
@@ -42,18 +52,44 @@ const AuthCallbackRoute = AuthCallbackRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
-  id: '/dashboard/',
-  path: '/dashboard/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardEdidangleRoute = DashboardEdidangleRouteImport.update({
+  id: '/edidangle',
+  path: '/edidangle',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardResultsRoute = DashboardResultsRouteImport.update({
+  id: '/results',
+  path: '/results',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardEdidangleIndexRoute = DashboardEdidangleIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DashboardEdidangleRoute,
+} as any)
+const DashboardEdidangleTrackerIdRoute =
+  DashboardEdidangleTrackerIdRouteImport.update({
+    id: '/$trackerId',
+    path: '/$trackerId',
+    getParentRoute: () => DashboardEdidangleRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/dashboard/edidangle': typeof DashboardEdidangleRouteWithChildren
+  '/dashboard/results': typeof DashboardResultsRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/dashboard/edidangle/$trackerId': typeof DashboardEdidangleTrackerIdRoute
+  '/dashboard/edidangle/': typeof DashboardEdidangleIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -61,26 +97,39 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/dashboard/results': typeof DashboardResultsRoute
   '/dashboard': typeof DashboardIndexRoute
+  '/dashboard/edidangle/$trackerId': typeof DashboardEdidangleTrackerIdRoute
+  '/dashboard/edidangle': typeof DashboardEdidangleIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/dashboard/edidangle': typeof DashboardEdidangleRouteWithChildren
+  '/dashboard/results': typeof DashboardResultsRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/dashboard/edidangle/$trackerId': typeof DashboardEdidangleTrackerIdRoute
+  '/dashboard/edidangle/': typeof DashboardEdidangleIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/dashboard'
     | '/forgot-password'
     | '/login'
     | '/signup'
     | '/auth/callback'
+    | '/dashboard/edidangle'
+    | '/dashboard/results'
     | '/dashboard/'
+    | '/dashboard/edidangle/$trackerId'
+    | '/dashboard/edidangle/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -88,24 +137,32 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/auth/callback'
+    | '/dashboard/results'
     | '/dashboard'
+    | '/dashboard/edidangle/$trackerId'
+    | '/dashboard/edidangle'
   id:
     | '__root__'
     | '/'
+    | '/dashboard'
     | '/forgot-password'
     | '/login'
     | '/signup'
     | '/auth/callback'
+    | '/dashboard/edidangle'
+    | '/dashboard/results'
     | '/dashboard/'
+    | '/dashboard/edidangle/$trackerId'
+    | '/dashboard/edidangle/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DashboardRoute: typeof DashboardRouteWithChildren
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
-  DashboardIndexRoute: typeof DashboardIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -115,6 +172,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forgot-password': {
@@ -147,21 +211,78 @@ declare module '@tanstack/react-router' {
     }
     '/dashboard/': {
       id: '/dashboard/'
-      path: '/dashboard'
+      path: '/'
       fullPath: '/dashboard/'
       preLoaderRoute: typeof DashboardIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/edidangle': {
+      id: '/dashboard/edidangle'
+      path: '/edidangle'
+      fullPath: '/dashboard/edidangle'
+      preLoaderRoute: typeof DashboardEdidangleRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/results': {
+      id: '/dashboard/results'
+      path: '/results'
+      fullPath: '/dashboard/results'
+      preLoaderRoute: typeof DashboardResultsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/edidangle/': {
+      id: '/dashboard/edidangle/'
+      path: '/'
+      fullPath: '/dashboard/edidangle/'
+      preLoaderRoute: typeof DashboardEdidangleIndexRouteImport
+      parentRoute: typeof DashboardEdidangleRoute
+    }
+    '/dashboard/edidangle/$trackerId': {
+      id: '/dashboard/edidangle/$trackerId'
+      path: '/$trackerId'
+      fullPath: '/dashboard/edidangle/$trackerId'
+      preLoaderRoute: typeof DashboardEdidangleTrackerIdRouteImport
+      parentRoute: typeof DashboardEdidangleRoute
     }
   }
 }
 
+interface DashboardEdidangleRouteChildren {
+  DashboardEdidangleTrackerIdRoute: typeof DashboardEdidangleTrackerIdRoute
+  DashboardEdidangleIndexRoute: typeof DashboardEdidangleIndexRoute
+}
+
+const DashboardEdidangleRouteChildren: DashboardEdidangleRouteChildren = {
+  DashboardEdidangleTrackerIdRoute: DashboardEdidangleTrackerIdRoute,
+  DashboardEdidangleIndexRoute: DashboardEdidangleIndexRoute,
+}
+
+const DashboardEdidangleRouteWithChildren =
+  DashboardEdidangleRoute._addFileChildren(DashboardEdidangleRouteChildren)
+
+interface DashboardRouteChildren {
+  DashboardEdidangleRoute: typeof DashboardEdidangleRouteWithChildren
+  DashboardResultsRoute: typeof DashboardResultsRoute
+  DashboardIndexRoute: typeof DashboardIndexRoute
+}
+
+const DashboardRouteChildren: DashboardRouteChildren = {
+  DashboardEdidangleRoute: DashboardEdidangleRouteWithChildren,
+  DashboardResultsRoute: DashboardResultsRoute,
+  DashboardIndexRoute: DashboardIndexRoute,
+}
+
+const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
+  DashboardRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DashboardRoute: DashboardRouteWithChildren,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
   AuthCallbackRoute: AuthCallbackRoute,
-  DashboardIndexRoute: DashboardIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

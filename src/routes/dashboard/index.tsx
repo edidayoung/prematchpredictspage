@@ -1,14 +1,17 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { getCurrentUser, signOut } from "@/lib/auth";
-import { Button } from "@/components/ui/button";
+import { getCurrentUser } from "@/lib/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, LogOut, Trophy } from "lucide-react";
+import { Loader2, Target, TrendingUp, Wallet, Activity, DollarSign, Shield } from "lucide-react";
+import { LocationTimeBadge } from "@/components/site/location-time-badge";
+import { ShufflingStatCard } from "@/components/ui/shuffling-stat-card";
 
 export const Route = createFileRoute("/dashboard/")({
   component: DashboardPage,
+  // Prevent reload on navigation
+  staleTime: 5000,
 });
 
 interface DailyPick {
@@ -18,44 +21,47 @@ interface DailyPick {
   away_team: string;
   sport_key: string;
   sport_title: string;
-  market_type: string;
   selection: string;
-  line: string | null;
+  line: number | null;
   odds: number;
   confidence: number;
   commence_time: string;
   status: string | null;
 }
 
-// Convert sport_key to readable sport name
-function formatSportName(sportKey: string | undefined): string {
-  if (!sportKey) return "";
-  
-  // Extract sport from key (e.g., "soccer_greece_super_league" -> "Soccer")
-  const sportMap: Record<string, string> = {
-    soccer: "Football",
-    icehockey: "Ice Hockey",
-    basketball: "Basketball",
-    americanfootball: "American Football",
-    baseball: "Baseball",
-    mma: "MMA",
-    boxing: "Boxing",
-    tennis: "Tennis",
-    cricket: "Cricket",
-    rugby: "Rugby",
-    handball: "Handball",
-    volleyball: "Volleyball",
-  };
-  
-  const sportPrefix = sportKey.split("_")[0]?.toLowerCase() || "";
-  return sportMap[sportPrefix] || sportPrefix.charAt(0).toUpperCase() + sportPrefix.slice(1);
+interface PlatformStats {
+  totalPredictions: number;
+  wins: number;
+  losses: number;
+  voids: number;
+  winRate: number;
+  roi: number;
+}
+
+interface UserStats {
+  totalBets: number;
+  wins: number;
+  losses: number;
+  voids: number;
+  winRate: number;
+  roi: number;
+}
+
+function getGreeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
 }
 
 function DashboardPage() {
-  const navigate = useNavigate();
   const [user, setUser] = useState<any>(null);
-  const [username, setUsername] = useState<string>("");
+  const [username, setUsername] = useState("");
   const [todaysPick, setTodaysPick] = useState<DailyPick | null>(null);
+  const [platformStats, setPlatformStats] = useState<PlatformStats | null>(null);
+  const [userStats, setUserStats] = useState<UserStats | null>(null);
+  const [userTotalProfit, setUserTotalProfit] = useState(0);
+  const [userTrackerCount, setUserTrackerCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -63,27 +69,14 @@ function DashboardPage() {
       const currentUser = await getCurrentUser();
       
       if (!currentUser) {
-        navigate({ to: "/login" });
         return;
       }
 
       setUser(currentUser);
+      const emailUsername = currentUser.email?.split('@')[0] || 'user';
+      setUsername(emailUsername);
 
-      const { data: profile } = await supabase
-        .from("user_profiles")
-        .select("username")
-        .eq("id", currentUser.id)
-        .single();
-
-      if (profile?.username) {
-        setUsername(profile.username);
-      } else if (currentUser.user_metadata?.username) {
-        setUsername(currentUser.user_metadata.username);
-      } else {
-        const emailUsername = currentUser.email?.split('@')[0] || 'user';
-        setUsername(emailUsername);
-      }
-
+      // Get today's pick
       const today = new Date().toISOString().split("T")[0];
       const { data: pick } = await supabase
         .from("daily_picks")
@@ -95,16 +88,82 @@ function DashboardPage() {
         setTodaysPick(pick);
       }
 
+      // Get platform stats
+      const { data: picks } = await supabase
+        .from("daily_picks")
+        .select("status, profit, stake");
+
+      if (picks) {
+        const settled = picks.filter(p => p.status && p.status !== 'pending');
+        const wins = settled.filter(p => p.status === 'won').length;
+        const losses = settled.filter(p => p.status === 'lost').length;
+        const voids = settled.filter(p => p.status === 'void' || p.status === 'push').length;
+        const totalProfit = settled.reduce((sum, p) => sum + (p.profit || 0), 0);
+        const totalStaked = settled.reduce((sum, p) => sum + (p.stake || 0), 0);
+
+        setPlatformStats({
+          totalPredictions: settled.length,
+          wins,
+          losses,
+          voids,
+          winRate: settled.length > 0 ? (wins / (wins + losses)) * 100 : 0,
+          roi: totalStaked > 0 ? (totalProfit / totalStaked) * 100 : 0,
+        });
+      }
+
+      // Get user's trackers and calculate stats
+      const { data: trackers } = await supabase
+        .from("edidangle_trackers")
+        .select("total_profit, starting_bankroll, total_bets, wins, losses, voids")
+        .eq("user_id", currentUser.id);
+
+      if (trackers && trackers.length > 0) {
+        // Calculate user's aggregated stats
+        const totalProfit = trackers.reduce((sum, t) => sum + (t.total_profit || 0), 0);
+        const totalBankroll = trackers.reduce((sum, t) => sum + (t.starting_bankroll || 0), 0);
+        const totalBets = trackers.reduce((sum, t) => sum + (t.total_bets || 0), 0);
+        const totalWins = trackers.reduce((sum, t) => sum + (t.wins || 0), 0);
+        const totalLosses = trackers.reduce((sum, t) => sum + (t.losses || 0), 0);
+        const totalVoids = trackers.reduce((sum, t) => sum + (t.voids || 0), 0);
+        
+        const userWinRate = totalWins + totalLosses > 0 
+          ? (totalWins / (totalWins + totalLosses)) * 100 
+          : 0;
+        
+        const userROI = totalBankroll > 0 
+          ? (totalProfit / totalBankroll) * 100 
+          : 0;
+
+        setUserStats({
+          totalBets,
+          wins: totalWins,
+          losses: totalLosses,
+          voids: totalVoids,
+          winRate: userWinRate,
+          roi: userROI,
+        });
+
+        setUserTotalProfit(totalProfit);
+        setUserTrackerCount(trackers.length);
+      } else {
+        // No trackers yet - set default values
+        setUserStats({
+          totalBets: 0,
+          wins: 0,
+          losses: 0,
+          voids: 0,
+          winRate: 0,
+          roi: 0,
+        });
+        setUserTotalProfit(0);
+        setUserTrackerCount(0);
+      }
+
       setLoading(false);
     }
 
     loadData();
-  }, [navigate]);
-
-  async function handleLogout() {
-    await signOut();
-    navigate({ to: "/" });
-  }
+  }, []);
 
   if (loading) {
     return (
@@ -115,135 +174,201 @@ function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted">
+    <div className="min-h-screen bg-background p-4 sm:p-6 lg:p-8">
       {/* Header */}
-      <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
-        <div className="container mx-auto px-3 sm:px-4 py-3 sm:py-4 flex items-center justify-between gap-2 max-w-7xl">
-          <div className="flex items-center gap-2 min-w-0">
-            <Trophy className="h-5 w-5 sm:h-6 sm:w-6 text-primary flex-shrink-0" />
-            <h1 className="text-base sm:text-xl font-bold truncate">PrematchPredict</h1>
+      <div className="mb-6 sm:mb-8">
+        <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+          <div>
+            <h1 className="text-2xl font-bold text-foreground sm:text-3xl">
+              {getGreeting()} 👋 {username}
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+              Here's your prediction overview. Keep winning!
+            </p>
           </div>
-          <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
-            <span className="text-xs sm:text-sm text-muted-foreground">
-              <span className="hidden sm:inline">Welcome, </span>
-              <span className="font-medium text-foreground">@{username}</span>
-            </span>
-            <Button variant="ghost" size="sm" onClick={handleLogout} className="h-8 px-2 sm:px-3">
-              <LogOut className="h-3.5 w-3.5 sm:h-4 sm:w-4 sm:mr-2" />
-              <span className="hidden sm:inline">Logout</span>
-            </Button>
-          </div>
+          <LocationTimeBadge />
         </div>
-      </header>
+      </div>
 
-      {/* Main Content */}
-      <main className="container mx-auto px-3 sm:px-4 py-4 sm:py-8 max-w-4xl">
-        <div className="mb-4 sm:mb-6">
-          <h2 className="text-2xl sm:text-3xl font-bold mb-1 sm:mb-2">Your Dashboard</h2>
-          <p className="text-sm sm:text-base text-muted-foreground">
-            Track your predictions and manage your betting strategy
-          </p>
-        </div>
-
-        {/* Today's Pick Card */}
-        <Card className="mb-4 sm:mb-8">
-          <CardHeader className="pb-3 sm:pb-6">
-            <CardTitle className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-              <span className="text-lg sm:text-xl">Today's Pick</span>
-              {todaysPick && (
-                <Badge variant="default" className="text-xs">
-                  {todaysPick.confidence}% Confidence
-                </Badge>
-              )}
-            </CardTitle>
+      {/* Today's Pick Detail - Show FIRST with color-coded background */}
+      {todaysPick && (
+        <Card className={`mb-6 ${
+          todaysPick.status === 'won' ? 'bg-success/5 border-success/30' :
+          todaysPick.status === 'lost' ? 'bg-destructive/5 border-destructive/30' :
+          'bg-muted/30 border-border'
+        }`}>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle>Today's Pick</CardTitle>
+              <Badge variant="default">{todaysPick.confidence}% Confidence</Badge>
+            </div>
           </CardHeader>
-          <CardContent className="pt-0">
-            {todaysPick ? (
-              <div className="space-y-3 sm:space-y-4">
-                {/* Match Info */}
-                <div>
-                  <div className="text-xs sm:text-sm text-muted-foreground mb-1">
-                    {formatSportName(todaysPick.sport_key).toUpperCase()} • {todaysPick.sport_title}
-                  </div>
-                  <div className="text-lg sm:text-2xl font-bold break-words">
-                    {todaysPick.home_team} vs {todaysPick.away_team}
-                  </div>
-                  <div className="text-xs sm:text-sm text-muted-foreground mt-1">
-                    {new Date(todaysPick.commence_time).toLocaleString('en-US', {
-                      month: 'short',
-                      day: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
-                  </div>
-                </div>
+          <CardContent>
+            <div className="space-y-4">
+              <div>
+                <p className="text-sm text-muted-foreground mb-1">{todaysPick.sport_title}</p>
+                <h3 className="text-2xl font-bold">
+                  {todaysPick.home_team} vs {todaysPick.away_team}
+                </h3>
+                <p className="text-sm text-muted-foreground mt-1">
+                  {new Date(todaysPick.commence_time).toLocaleString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                </p>
+              </div>
 
-                {/* Prediction */}
-                <div className="p-3 sm:p-4 bg-primary/5 border border-primary/20 rounded-lg">
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0">
-                    <div className="w-full sm:w-auto">
-                      <div className="text-xs sm:text-sm text-muted-foreground mb-1">
-                        Market:
-                      </div>
-                      <div className="text-base sm:text-xl font-semibold break-words">
-                        {todaysPick.selection} {todaysPick.line}
-                      </div>
-                    </div>
-                    <div className="w-full sm:w-auto sm:text-right">
-                      <div className="text-xs sm:text-sm text-muted-foreground mb-1">
-                        Odds
-                      </div>
-                      <div className="text-xl sm:text-2xl font-bold text-primary">
-                        {todaysPick.odds.toFixed(2)}
-                      </div>
-                    </div>
+              <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-muted-foreground mb-1">Market</p>
+                    <p className="text-xl font-semibold">{todaysPick.selection} {todaysPick.line}</p>
                   </div>
-                </div>
-
-                {/* Status */}
-                <div className="flex items-center justify-center pt-2">
-                  <Badge
-                    variant="secondary"
-                    className="text-xs px-3 py-1"
-                  >
-                    PENDING
-                  </Badge>
+                  <div className="text-right">
+                    <p className="text-sm text-muted-foreground mb-1">Odds</p>
+                    <p className="text-2xl font-bold text-primary">{todaysPick.odds.toFixed(2)}</p>
+                  </div>
                 </div>
               </div>
-            ) : (
-              <div className="text-center py-6 sm:py-8 text-muted-foreground">
-                <p className="text-sm sm:text-base">No pick available for today</p>
-                <p className="text-xs sm:text-sm mt-2">Check back tomorrow for the next prediction</p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Stats Grid - 2 columns on mobile, 3 on desktop */}
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+        {/* Today's Pick Status - Static with color-coded background */}
+        <Card className={`backdrop-blur border-border/50 ${
+          todaysPick?.status === 'won' ? 'bg-success/10 border-success/30' :
+          todaysPick?.status === 'lost' ? 'bg-destructive/10 border-destructive/30' :
+          'bg-muted/50 border-border'
+        }`}>
+          <CardContent className="p-4 sm:p-6">
+            <div className="flex items-center gap-3 sm:gap-4">
+              <div className="hidden sm:block p-3 bg-primary/10 rounded-lg">
+                <Target className="w-6 h-6 text-primary" />
               </div>
-            )}
+              <div className="flex-1 relative">
+                <p className="text-xs sm:text-sm text-muted-foreground mb-1">Today's Pick</p>
+                <p className={`text-xl sm:text-2xl font-bold ${
+                  todaysPick?.status === 'won' ? 'text-success' :
+                  todaysPick?.status === 'lost' ? 'text-destructive' :
+                  'text-foreground'
+                }`}>
+                  {todaysPick?.status === 'won' ? 'Won' : 
+                   todaysPick?.status === 'lost' ? 'Lost' : 
+                   'Pending'}
+                </p>
+                {/* Small icon on mobile - bottom right corner */}
+                <div className="sm:hidden absolute -bottom-1 -right-1 p-1.5 bg-primary/10 rounded-md">
+                  <Target className="w-4 h-4 text-primary" />
+                </div>
+              </div>
+            </div>
           </CardContent>
         </Card>
 
-        {/* Coming Soon Sections */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-          <Card className="opacity-60">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base sm:text-lg">Your Trackers</CardTitle>
-            </CardHeader>
-            <CardContent className="pt-0">
-              <p className="text-xs sm:text-sm text-muted-foreground">
-                Edidangle trackers coming soon...
-              </p>
-            </CardContent>
-          </Card>
+        {/* Win Rate - Shuffling between Platform and User */}
+        <ShufflingStatCard
+          icon={Activity}
+          iconBgColor="bg-success/10"
+          iconColor="text-success"
+          platformStat={{
+            label: "Win Rate",
+            value: `${platformStats?.winRate.toFixed(1) || '0.0'}%`,
+            subtitle: `${platformStats?.wins}W · ${platformStats?.losses}L`,
+            color: "text-foreground",
+          }}
+          userStat={{
+            label: "Your Win Rate",
+            value: `${userStats?.winRate.toFixed(1) || '0.0'}%`,
+            subtitle: `${userStats?.wins}W · ${userStats?.losses}L`,
+            color: "text-success",
+          }}
+        />
 
-          <Card className="opacity-60">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base sm:text-lg">Your Stats</CardTitle>
-            </CardHeader>
-            <CardContent className="pt-0">
-              <p className="text-xs sm:text-sm text-muted-foreground">
-                Personal statistics coming soon...
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-      </main>
+        {/* User Total Profit - Static */}
+        <Card className="bg-card/50 backdrop-blur border-border/50">
+          <CardContent className="p-4 sm:p-6">
+            <div className="flex items-center gap-3 sm:gap-4">
+              <div className="hidden sm:block p-3 bg-primary/10 rounded-lg">
+                <Wallet className="w-6 h-6 text-primary" />
+              </div>
+              <div className="flex-1 min-w-0 relative">
+                <p className="text-xs sm:text-sm text-muted-foreground mb-1">Your Total Profit</p>
+                <p className={`text-xl sm:text-2xl font-bold truncate ${userTotalProfit >= 0 ? 'text-success' : 'text-destructive'}`}>
+                  ₦{userTotalProfit.toLocaleString()}
+                </p>
+                <p className="text-[10px] sm:text-xs text-success">From all trackers</p>
+                {/* Small icon on mobile - bottom right corner */}
+                <div className="sm:hidden absolute -bottom-1 -right-1 p-1.5 bg-primary/10 rounded-md">
+                  <Wallet className="w-4 h-4 text-primary" />
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Total Predictions - Shuffling between Platform and User */}
+        <ShufflingStatCard
+          icon={TrendingUp}
+          iconBgColor="bg-blue-500/10"
+          iconColor="text-blue-500"
+          platformStat={{
+            label: "Total Predictions",
+            value: `${platformStats?.totalPredictions || 0}`,
+            subtitle: "Platform settled",
+            color: "text-foreground",
+          }}
+          userStat={{
+            label: "Your Total Bets",
+            value: `${userStats?.totalBets || 0}`,
+            subtitle: "Since you joined",
+            color: "text-blue-500",
+          }}
+        />
+
+        {/* ROI - Shuffling between Platform and User */}
+        <ShufflingStatCard
+          icon={DollarSign}
+          iconBgColor="bg-purple-500/10"
+          iconColor="text-purple-500"
+          platformStat={{
+            label: "Platform ROI",
+            value: `${platformStats?.roi.toFixed(1) || '0.0'}%`,
+            subtitle: "Return on investment",
+            color: "text-purple-500",
+          }}
+          userStat={{
+            label: "Your ROI",
+            value: `${userStats?.roi.toFixed(1) || '0.0'}%`,
+            subtitle: "Across all trackers",
+            color: "text-purple-500",
+          }}
+        />
+
+        {/* User Tracker Count - Static */}
+        <Card className="bg-card/50 backdrop-blur border-border/50">
+          <CardContent className="p-4 sm:p-6">
+            <div className="flex items-center gap-3 sm:gap-4">
+              <div className="hidden sm:block p-3 bg-orange-500/10 rounded-lg">
+                <Shield className="w-6 h-6 text-orange-500" />
+              </div>
+              <div className="flex-1 relative">
+                <p className="text-xs sm:text-sm text-muted-foreground mb-1">Your Trackers</p>
+                <p className="text-xl sm:text-2xl font-bold">{userTrackerCount}</p>
+                <p className="text-[10px] sm:text-xs text-muted-foreground">Active Edidangle</p>
+                {/* Small icon on mobile - bottom right corner */}
+                <div className="sm:hidden absolute -bottom-1 -right-1 p-1.5 bg-orange-500/10 rounded-md">
+                  <Shield className="w-4 h-4 text-orange-500" />
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

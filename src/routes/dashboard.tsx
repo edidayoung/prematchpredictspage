@@ -1,0 +1,210 @@
+import { createFileRoute, Outlet, useNavigate, useLocation } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { getCurrentUser, signOut } from "@/lib/auth";
+import { LayoutDashboard, Shield, LogOut, Menu, X, TrendingUp, Moon, Sun, User } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+export const Route = createFileRoute("/dashboard")({
+  component: DashboardLayout,
+});
+
+function DashboardLayout() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [user, setUser] = useState<any>(null);
+  const [username, setUsername] = useState("");
+  const [isMobile, setIsMobile] = useState(false);
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
+
+  // Check if mobile
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 1024);
+      setSidebarOpen(window.innerWidth >= 1024);
+    };
+    
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
+  // Load user
+  useEffect(() => {
+    async function loadUser() {
+      const currentUser = await getCurrentUser();
+      
+      if (!currentUser) {
+        navigate({ to: "/login" });
+        return;
+      }
+
+      setUser(currentUser);
+      
+      const emailUsername = currentUser.email?.split('@')[0] || 'user';
+      setUsername(emailUsername);
+    }
+
+    loadUser();
+  }, [navigate]);
+
+  // Auto-close sidebar on mobile when route changes
+  useEffect(() => {
+    if (isMobile) {
+      setSidebarOpen(false);
+    }
+  }, [location.pathname, isMobile]);
+
+  const handleLogout = async () => {
+    await signOut();
+    setShowLogoutDialog(false);
+    navigate({ to: "/" });
+  };
+
+  const tabs = [
+    { name: "Overview", path: "/dashboard", icon: LayoutDashboard },
+    { name: "Edidangle", path: "/dashboard/edidangle", icon: Shield },
+    { name: "Results", path: "/dashboard/results", icon: TrendingUp },
+  ];
+
+  const isActive = (path: string) => {
+    if (path === "/dashboard") {
+      return location.pathname === "/dashboard" || location.pathname === "/dashboard/";
+    }
+    return location.pathname.startsWith(path);
+  };
+
+  if (!user) {
+    return null;
+  }
+
+  return (
+    <div className="flex h-screen overflow-hidden bg-background">
+      {/* Mobile overlay */}
+      {isMobile && sidebarOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Sidebar */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-border bg-card transition-transform duration-300 ease-in-out ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        } lg:relative lg:translate-x-0`}
+      >
+        <div className="flex h-full flex-col overflow-hidden">
+          {/* Header with logo */}
+          <div className="flex h-20 shrink-0 items-center justify-between border-b border-border px-6">
+            <div className="flex-1 flex justify-center">
+              <img src="/Logo.png" alt="PrematchPredicts" className="h-14 w-auto" />
+            </div>
+            {isMobile && (
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="lg:hidden absolute right-6"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            )}
+          </div>
+
+          {/* Navigation */}
+          <nav className="flex-1 space-y-1 overflow-y-auto p-4">
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              const active = isActive(tab.path);
+
+              return (
+                <button
+                  key={tab.path}
+                  onClick={() => navigate({ to: tab.path })}
+                  className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                    active
+                      ? "bg-[#10B981] text-white"
+                      : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span className="flex-1 text-left">{tab.name}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* User Section */}
+          <div className="shrink-0 border-t border-border p-4">
+            <div className="mb-2.5 rounded-lg bg-secondary/40 px-3 py-2.5">
+              <p className="text-[11px] font-medium text-muted-foreground">Logged in as</p>
+              <p className="mt-0.5 text-sm font-semibold text-foreground">@{username}</p>
+            </div>
+            <Button
+              onClick={() => setShowLogoutDialog(true)}
+              variant="outline"
+              size="sm"
+              className="w-full justify-start gap-2 border-border hover:bg-destructive/10 hover:text-destructive"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span className="text-sm">Logout</span>
+            </Button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex flex-1 flex-col overflow-hidden">
+        {/* Mobile header with hamburger */}
+        <div className="flex shrink-0 items-center gap-3 border-b border-border bg-card p-4 lg:hidden">
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="rounded-lg p-2 hover:bg-secondary"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          <img src="/Logo.png" alt="PrematchPredicts" className="h-6 w-auto" />
+        </div>
+
+        {/* Page content - Scrollable with smooth transitions */}
+        <div className="flex-1 overflow-y-auto">
+          <div className="animate-in fade-in duration-300">
+            <Outlet />
+          </div>
+        </div>
+      </main>
+
+      {/* Logout Confirmation Dialog */}
+      <Dialog open={showLogoutDialog} onOpenChange={setShowLogoutDialog}>
+        <DialogContent className="w-[calc(100%-2rem)] sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Confirm Logout</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to log out? You'll need to sign in again to access your dashboard.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex gap-3 justify-end mt-4">
+            <Button
+              variant="outline"
+              onClick={() => setShowLogoutDialog(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleLogout}
+            >
+              Yes, Logout
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
