@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { getCurrentUser } from "@/lib/auth";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -30,20 +29,20 @@ type EdidangleTracker = {
 
 export const Route = createFileRoute("/dashboard/edidangle/")({
   component: EdidanglePage,
-  staleTime: 5000, // Prevent reload on navigation
-  loader: async () => {
-    const user = await getCurrentUser();
-    if (!user) throw new Error("Not authenticated");
-
-    const { data: trackers, error } = await supabase
-      .from("edidangle_trackers")
-      .select("*")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false });
-
-    if (error) throw error;
-    return { trackers: trackers as EdidangleTracker[], userId: user.id };
-  },
+  pendingComponent: () => (
+    <div className="container mx-auto py-4 px-4 sm:py-6 sm:px-6 lg:py-8 lg:px-8 space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold">Edidangle Trackers</h1>
+          <p className="text-muted-foreground">Progressive doubling stake strategy for daily picks</p>
+        </div>
+      </div>
+      <div className="flex items-center justify-center py-20">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    </div>
+  ),
+  // Remove loader - fetch data client-side to avoid SSR auth issues
 });
 
 function formatCurrency(value: number): string {
@@ -51,15 +50,50 @@ function formatCurrency(value: number): string {
 }
 
 function EdidanglePage() {
-  const { trackers, userId } = Route.useLoaderData();
   const navigate = Route.useNavigate();
 
+  const [trackers, setTrackers] = useState<EdidangleTracker[]>([]);
+  const [userId, setUserId] = useState<string>("");
+  const [isLoading, setIsLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [name, setName] = useState("");
   const [bankroll, setBankroll] = useState("");
   const [maxLevel, setMaxLevel] = useState<6 | 7 | 8>(6);
   const [error, setError] = useState("");
   const [isCreating, setIsCreating] = useState(false);
+
+  // Fetch trackers on mount (client-side only)
+  useEffect(() => {
+    async function fetchTrackers() {
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        
+        if (!user) {
+          // Redirect to login if not authenticated
+          window.location.href = "/";
+          return;
+        }
+
+        setUserId(user.id);
+
+        const { data, error } = await supabase
+          .from("edidangle_trackers")
+          .select("*")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+        
+        setTrackers(data as EdidangleTracker[]);
+      } catch (err) {
+        console.error("Error fetching trackers:", err);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    fetchTrackers();
+  }, []);
 
   const LEVEL_MULTIPLIERS: Record<6 | 7 | 8, number[]> = {
     6: [1, 3, 7, 15, 31, 63],
@@ -99,32 +133,49 @@ function EdidanglePage() {
 
     setIsCreating(true);
     try {
-      const baseStake = calculatedBase;
+      // Get auth session token
+      const { data: { session } } = await supabase.auth.getSession();
       
-      const { error: insertError } = await supabase
-        .from("edidangle_trackers")
-        .insert({
-          user_id: userId,
-          name: name.trim(),
-          starting_bankroll: bankrollNum,
-          current_bankroll: bankrollNum,
-          base_stake: baseStake,
-          current_level: 1,
-          max_level: maxLevel,
-          total_bets: 0,
-          wins: 0,
-          losses: 0,
-          voids: 0,
-          total_profit: 0,
-          is_active: true,
-        });
+      if (!session) {
+        throw new Error("Not authenticated");
+      }
 
-      if (insertError) throw insertError;
+      // Use server-side API endpoint with auth token
+      const response = await fetch("/api/edidangle", {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${session.access_token}`, // Send auth token
+        },
+        body: JSON.stringify({
+          action: "create",
+          name: name.trim(),
+          startingBankroll: bankrollNum,
+          maxLevel: maxLevel,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Failed to create tracker");
+      }
 
       setIsDialogOpen(false);
       setName("");
       setBankroll("");
-      window.location.reload(); // Reload to show new tracker
+      
+      // Refresh trackers list
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const { data } = await supabase
+          .from("edidangle_trackers")
+          .select("*")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false });
+        
+        if (data) setTrackers(data as EdidangleTracker[]);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create tracker");
     } finally {
@@ -144,7 +195,13 @@ function EdidanglePage() {
 
   return (
     <div className="container mx-auto px-4 py-6 sm:py-8 max-w-7xl">
-      <div className="flex justify-between items-center mb-6">
+      {isLoading ? (
+        <div className="flex items-center justify-center py-20">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+        </div>
+      ) : (
+        <>
+          <div className="flex justify-between items-center mb-6">
         <div>
           <h1 className="text-3xl font-bold">Edidangle Trackers</h1>
           <p className="text-muted-foreground">Progressive doubling stake strategy</p>
@@ -357,6 +414,8 @@ function EdidanglePage() {
           </div>
         )}
       </div>
+        </>
+      )}
     </div>
   );
 }

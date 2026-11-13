@@ -1,17 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { getCurrentUser } from "@/lib/auth";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Target, TrendingUp, Wallet, Activity, DollarSign, Shield } from "lucide-react";
+import { Target, TrendingUp, Wallet, Activity, DollarSign, Shield } from "lucide-react";
 import { LocationTimeBadge } from "@/components/site/location-time-badge";
 import { ShufflingStatCard } from "@/components/ui/shuffling-stat-card";
 
 export const Route = createFileRoute("/dashboard/")({
   component: DashboardPage,
-  // Prevent reload on navigation
-  staleTime: 5000,
+  pendingComponent: () => (
+    <div className="min-h-screen bg-background p-4 sm:p-6 lg:p-8">
+      <div className="flex items-center justify-center py-20">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    </div>
+  ),
+  // Remove loader - fetch data client-side to avoid SSR auth issues
 });
 
 interface DailyPick {
@@ -55,46 +60,58 @@ function getGreeting() {
 }
 
 function DashboardPage() {
-  const [user, setUser] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [username, setUsername] = useState("");
   const [todaysPick, setTodaysPick] = useState<DailyPick | null>(null);
-  const [platformStats, setPlatformStats] = useState<PlatformStats | null>(null);
-  const [userStats, setUserStats] = useState<UserStats | null>(null);
+  const [platformStats, setPlatformStats] = useState<PlatformStats>({
+    totalPredictions: 0,
+    wins: 0,
+    losses: 0,
+    voids: 0,
+    winRate: 0,
+    roi: 0,
+  });
+  const [userStats, setUserStats] = useState<UserStats>({
+    totalBets: 0,
+    wins: 0,
+    losses: 0,
+    voids: 0,
+    winRate: 0,
+    roi: 0,
+  });
   const [userTotalProfit, setUserTotalProfit] = useState(0);
   const [userTrackerCount, setUserTrackerCount] = useState(0);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function loadData() {
-      const currentUser = await getCurrentUser();
-      
-      if (!currentUser) {
-        return;
-      }
+    async function fetchDashboardData() {
+      try {
+        // Get user
+        const { data: { user: currentUser } } = await supabase.auth.getUser();
+        
+        if (!currentUser) {
+          window.location.href = "/";
+          return;
+        }
 
-      setUser(currentUser);
-      const emailUsername = currentUser.email?.split('@')[0] || 'user';
-      setUsername(emailUsername);
+        const emailUsername = currentUser.email?.split('@')[0] || 'user';
+        setUsername(emailUsername);
 
-      // Get today's pick
-      const today = new Date().toISOString().split("T")[0];
-      const { data: pick } = await supabase
-        .from("daily_picks")
-        .select("*")
-        .eq("pick_date", today)
-        .single();
+        // Get today's pick
+        const today = new Date().toISOString().split("T")[0];
+        const { data: pickData } = await supabase
+          .from("daily_picks")
+          .select("*")
+          .eq("pick_date", today)
+          .single();
 
-      if (pick) {
-        setTodaysPick(pick);
-      }
+        setTodaysPick(pickData);
 
-      // Get platform stats
-      const { data: picks } = await supabase
-        .from("daily_picks")
-        .select("status, profit, stake");
+        // Get platform stats
+        const { data: allPicks } = await supabase
+          .from("daily_picks")
+          .select("status, profit, stake");
 
-      if (picks) {
-        const settled = picks.filter(p => p.status && p.status !== 'pending');
+        const settled = allPicks?.filter(p => p.status && p.status !== 'pending') || [];
         const wins = settled.filter(p => p.status === 'won').length;
         const losses = settled.filter(p => p.status === 'lost').length;
         const voids = settled.filter(p => p.status === 'void' || p.status === 'push').length;
@@ -109,66 +126,57 @@ function DashboardPage() {
           winRate: settled.length > 0 ? (wins / (wins + losses)) * 100 : 0,
           roi: totalStaked > 0 ? (totalProfit / totalStaked) * 100 : 0,
         });
+
+        // Get user's trackers and calculate stats
+        const { data: trackers } = await supabase
+          .from("edidangle_trackers")
+          .select("total_profit, starting_bankroll, total_bets, wins, losses, voids")
+          .eq("user_id", currentUser.id);
+
+        if (trackers && trackers.length > 0) {
+          const totalProfit = trackers.reduce((sum, t) => sum + (t.total_profit || 0), 0);
+          const totalBankroll = trackers.reduce((sum, t) => sum + (t.starting_bankroll || 0), 0);
+          const totalBets = trackers.reduce((sum, t) => sum + (t.total_bets || 0), 0);
+          const totalWins = trackers.reduce((sum, t) => sum + (t.wins || 0), 0);
+          const totalLosses = trackers.reduce((sum, t) => sum + (t.losses || 0), 0);
+          const totalVoids = trackers.reduce((sum, t) => sum + (t.voids || 0), 0);
+          
+          const userWinRate = totalWins + totalLosses > 0 
+            ? (totalWins / (totalWins + totalLosses)) * 100 
+            : 0;
+          
+          const userROI = totalBankroll > 0 
+            ? (totalProfit / totalBankroll) * 100 
+            : 0;
+
+          setUserStats({
+            totalBets,
+            wins: totalWins,
+            losses: totalLosses,
+            voids: totalVoids,
+            winRate: userWinRate,
+            roi: userROI,
+          });
+
+          setUserTotalProfit(totalProfit);
+          setUserTrackerCount(trackers.length);
+        }
+      } catch (error) {
+        console.error("Error fetching dashboard data:", error);
+      } finally {
+        setIsLoading(false);
       }
-
-      // Get user's trackers and calculate stats
-      const { data: trackers } = await supabase
-        .from("edidangle_trackers")
-        .select("total_profit, starting_bankroll, total_bets, wins, losses, voids")
-        .eq("user_id", currentUser.id);
-
-      if (trackers && trackers.length > 0) {
-        // Calculate user's aggregated stats
-        const totalProfit = trackers.reduce((sum, t) => sum + (t.total_profit || 0), 0);
-        const totalBankroll = trackers.reduce((sum, t) => sum + (t.starting_bankroll || 0), 0);
-        const totalBets = trackers.reduce((sum, t) => sum + (t.total_bets || 0), 0);
-        const totalWins = trackers.reduce((sum, t) => sum + (t.wins || 0), 0);
-        const totalLosses = trackers.reduce((sum, t) => sum + (t.losses || 0), 0);
-        const totalVoids = trackers.reduce((sum, t) => sum + (t.voids || 0), 0);
-        
-        const userWinRate = totalWins + totalLosses > 0 
-          ? (totalWins / (totalWins + totalLosses)) * 100 
-          : 0;
-        
-        const userROI = totalBankroll > 0 
-          ? (totalProfit / totalBankroll) * 100 
-          : 0;
-
-        setUserStats({
-          totalBets,
-          wins: totalWins,
-          losses: totalLosses,
-          voids: totalVoids,
-          winRate: userWinRate,
-          roi: userROI,
-        });
-
-        setUserTotalProfit(totalProfit);
-        setUserTrackerCount(trackers.length);
-      } else {
-        // No trackers yet - set default values
-        setUserStats({
-          totalBets: 0,
-          wins: 0,
-          losses: 0,
-          voids: 0,
-          winRate: 0,
-          roi: 0,
-        });
-        setUserTotalProfit(0);
-        setUserTrackerCount(0);
-      }
-
-      setLoading(false);
     }
 
-    loadData();
+    fetchDashboardData();
   }, []);
 
-  if (loading) {
+  if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin" />
+      <div className="min-h-screen bg-background p-4 sm:p-6 lg:p-8">
+        <div className="flex items-center justify-center py-20">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+        </div>
       </div>
     );
   }

@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet, useNavigate, useLocation } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { getCurrentUser, signOut } from "@/lib/auth";
-import { LayoutDashboard, Shield, LogOut, Menu, X, TrendingUp, Moon, Sun, User } from "lucide-react";
+import { LayoutDashboard, Shield, LogOut, Menu, X, TrendingUp, Moon, Sun, User, HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { HowToMakeMoneyModal } from "@/components/how-to-make-money-modal";
 
 export const Route = createFileRoute("/dashboard")({
   component: DashboardLayout,
@@ -23,6 +24,7 @@ function DashboardLayout() {
   const [username, setUsername] = useState("");
   const [isMobile, setIsMobile] = useState(false);
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
+  const [showHelpModal, setShowHelpModal] = useState(false);
 
   // Check if mobile
   useEffect(() => {
@@ -50,6 +52,15 @@ function DashboardLayout() {
       
       const emailUsername = currentUser.email?.split('@')[0] || 'user';
       setUsername(emailUsername);
+
+      // Check if user has seen the guide
+      const hasSeenGuide = localStorage.getItem('hasSeenMoneyGuide');
+      if (!hasSeenGuide) {
+        // Show the guide after a short delay for better UX
+        setTimeout(() => {
+          setShowHelpModal(true);
+        }, 500);
+      }
     }
 
     loadUser();
@@ -146,15 +157,26 @@ function DashboardLayout() {
               <p className="text-[11px] font-medium text-muted-foreground">Logged in as</p>
               <p className="mt-0.5 text-sm font-semibold text-foreground">@{username}</p>
             </div>
-            <Button
-              onClick={() => setShowLogoutDialog(true)}
-              variant="outline"
-              size="sm"
-              className="w-full justify-start gap-2 border-border hover:bg-destructive/10 hover:text-destructive"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              <span className="text-sm">Logout</span>
-            </Button>
+            <div className="space-y-2">
+              <Button
+                onClick={() => setShowHelpModal(true)}
+                variant="outline"
+                size="sm"
+                className="w-full justify-start gap-2 border-border hover:bg-primary/10 hover:text-primary"
+              >
+                <HelpCircle className="h-3.5 w-3.5" />
+                <span className="text-sm">Help Me</span>
+              </Button>
+              <Button
+                onClick={() => setShowLogoutDialog(true)}
+                variant="outline"
+                size="sm"
+                className="w-full justify-start gap-2 border-border hover:bg-destructive/10 hover:text-destructive"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span className="text-sm">Logout</span>
+              </Button>
+            </div>
           </div>
         </div>
       </aside>
@@ -172,11 +194,9 @@ function DashboardLayout() {
           <img src="/Logo.png" alt="PrematchPredicts" className="h-6 w-auto" />
         </div>
 
-        {/* Page content - Scrollable with smooth transitions */}
+        {/* Page content - Scrollable */}
         <div className="flex-1 overflow-y-auto">
-          <div className="animate-in fade-in duration-300">
-            <Outlet />
-          </div>
+          <Outlet />
         </div>
       </main>
 
@@ -205,6 +225,12 @@ function DashboardLayout() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* How to Make Money Modal */}
+      <HowToMakeMoneyModal 
+        open={showHelpModal} 
+        onOpenChange={setShowHelpModal}
+      />
     </div>
   );
 }
