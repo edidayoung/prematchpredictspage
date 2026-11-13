@@ -30,6 +30,9 @@ type DailyPick = {
 
 export const Route = createFileRoute("/dashboard/results")({
   component: ResultsPage,
+  // Keep data cached to prevent refetching on navigation
+  staleTime: 30000, // 30 seconds
+  gcTime: 5 * 60 * 1000, // 5 minutes
   pendingComponent: () => (
     <div className="min-h-screen bg-background p-4 sm:p-6 lg:p-8">
       <div className="mb-6 sm:mb-8">

@@ -10,7 +10,6 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -127,7 +126,10 @@ function ScrollToTop() {
       return;
     }
     
-    // Smooth scroll to top
+    if (pathname.startsWith('/dashboard')) {
+      return;
+    }
+
     window.scrollTo({
       top: 0,
       behavior: 'smooth'
@@ -143,18 +145,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <ScrollToTop />
-      {/* AnimatePresence with popLayout for instant transitions */}
-      <AnimatePresence mode="popLayout">
-        <motion.div
-          key={useRouterState({ select: (s) => s.location.pathname })}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.1, ease: "easeOut" }}
-        >
-          <Outlet />
-        </motion.div>
-      </AnimatePresence>
+      <Outlet />
     </QueryClientProvider>
   );
 }

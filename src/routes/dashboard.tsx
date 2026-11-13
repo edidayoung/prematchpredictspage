@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, useNavigate, useLocation } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { getCurrentUser, signOut } from "@/lib/auth";
 import { LayoutDashboard, Shield, LogOut, Menu, X, TrendingUp, Moon, Sun, User, HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,22 +11,38 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { HowToMakeMoneyModal } from "@/components/how-to-make-money-modal";
+import { LocationTimeBadge } from "@/components/site/location-time-badge";
 
 export const Route = createFileRoute("/dashboard")({
   component: DashboardLayout,
+  // Prevent layout remount on navigation
+  beforeLoad: async () => {
+    const user = await getCurrentUser();
+    if (!user) {
+      throw new Error("Not authenticated");
+    }
+    return { user };
+  },
+  // Keep layout data cached
+  staleTime: Infinity,
+  gcTime: Infinity,
 });
 
 function DashboardLayout() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { user: loaderUser } = Route.useRouteContext();
+  
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [user, setUser] = useState<any>(null);
   const [username, setUsername] = useState("");
   const [isMobile, setIsMobile] = useState(false);
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
   const [showHelpModal, setShowHelpModal] = useState(false);
+  
+  // Track if we've already checked for the guide (prevent re-checking on navigation)
+  const hasCheckedGuide = useRef(false);
 
-  // Check if mobile
+  // Check if mobile - only runs once on mount
   useEffect(() => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 1024);
@@ -38,33 +54,24 @@ function DashboardLayout() {
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
-  // Load user
+  // Set username and check guide - only runs once on initial mount
   useEffect(() => {
-    async function loadUser() {
-      const currentUser = await getCurrentUser();
-      
-      if (!currentUser) {
-        navigate({ to: "/login" });
-        return;
-      }
-
-      setUser(currentUser);
-      
-      const emailUsername = currentUser.email?.split('@')[0] || 'user';
+    if (loaderUser && !hasCheckedGuide.current) {
+      const emailUsername = loaderUser.email?.split('@')[0] || 'user';
       setUsername(emailUsername);
 
-      // Check if user has seen the guide
+      // Check if user has seen the guide (only once per session)
       const hasSeenGuide = localStorage.getItem('hasSeenMoneyGuide');
       if (!hasSeenGuide) {
-        // Show the guide after a short delay for better UX
         setTimeout(() => {
           setShowHelpModal(true);
         }, 500);
       }
+      
+      // Mark as checked to prevent re-triggering
+      hasCheckedGuide.current = true;
     }
-
-    loadUser();
-  }, [navigate]);
+  }, [loaderUser]);
 
   // Auto-close sidebar on mobile when route changes
   useEffect(() => {
@@ -91,10 +98,6 @@ function DashboardLayout() {
     }
     return location.pathname.startsWith(path);
   };
-
-  if (!user) {
-    return null;
-  }
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">
@@ -184,18 +187,23 @@ function DashboardLayout() {
       {/* Main Content */}
       <main className="flex flex-1 flex-col overflow-hidden">
         {/* Mobile header with hamburger */}
-        <div className="flex shrink-0 items-center gap-3 border-b border-border bg-card p-4 lg:hidden">
-          <button
-            onClick={() => setSidebarOpen(true)}
-            className="rounded-lg p-2 hover:bg-secondary"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
-          <img src="/Logo.png" alt="PrematchPredicts" className="h-6 w-auto" />
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-card p-4 lg:hidden">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              className="rounded-lg p-2 hover:bg-secondary"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <img src="/Logo.png" alt="PrematchPredicts" className="h-6 w-auto" />
+          </div>
+          <div className="flex-shrink-0">
+            <LocationTimeBadge />
+          </div>
         </div>
 
         {/* Page content - Scrollable */}
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto overscroll-contain" style={{ WebkitOverflowScrolling: 'touch' }}>
           <Outlet />
         </div>
       </main>

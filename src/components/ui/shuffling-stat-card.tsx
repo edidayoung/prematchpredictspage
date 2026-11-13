@@ -25,7 +25,7 @@ export function ShufflingStatCard({
   iconColor,
   platformStat,
   userStat,
-  intervalMs = 5000,
+  intervalMs = 3500,
 }: ShufflingStatCardProps) {
   const [showPlatform, setShowPlatform] = useState(true);
 
@@ -35,12 +35,18 @@ export function ShufflingStatCard({
     }, intervalMs);
 
     return () => clearInterval(interval);
-  }, [intervalMs]);
+  }, [intervalMs, showPlatform]);
 
   const currentStat = showPlatform ? platformStat : userStat;
+  const handleClick = () => {
+    setShowPlatform((prev) => !prev);
+  };
 
   return (
-    <Card className="bg-card/50 backdrop-blur border-border/50 overflow-hidden">
+    <Card 
+      className="bg-card/50 backdrop-blur border-border/50 overflow-hidden cursor-pointer hover:bg-card/70 transition-colors active:scale-[0.98]" 
+      onClick={handleClick}
+    >
       <CardContent className="p-4 sm:p-6">
         <div className="flex items-center gap-3 sm:gap-4">
           {/* Show icon on mobile at bottom-right, desktop on left */}

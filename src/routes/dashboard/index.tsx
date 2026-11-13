@@ -16,7 +16,9 @@ export const Route = createFileRoute("/dashboard/")({
       </div>
     </div>
   ),
-  // Remove loader - fetch data client-side to avoid SSR auth issues
+  // Keep data cached to prevent refetching on navigation
+  staleTime: 30000, // 30 seconds
+  gcTime: 5 * 60 * 1000, // 5 minutes
 });
 
 interface DailyPick {
@@ -194,7 +196,10 @@ function DashboardPage() {
               Here's your prediction overview. Keep winning!
             </p>
           </div>
-          <LocationTimeBadge />
+          {/* Hide on mobile since it's in the header, show on desktop */}
+          <div className="hidden lg:block">
+            <LocationTimeBadge />
+          </div>
         </div>
       </div>
 

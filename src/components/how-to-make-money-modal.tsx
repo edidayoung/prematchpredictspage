@@ -33,7 +33,7 @@ export function HowToMakeMoneyModal({ open, onOpenChange }: HowToMakeMoneyModalP
 
   const steps = [
     {
-      title: "Welcome to PrematchPredicts! 🎯",
+      title: "Welcome to PrematchPredicts!",
       icon: Target,
       content: (
         <div className="space-y-4">
@@ -71,7 +71,7 @@ export function HowToMakeMoneyModal({ open, onOpenChange }: HowToMakeMoneyModalP
       )
     },
     {
-      title: "What is Edidangle? 🛡️",
+      title: "What is Edidangle?",
       icon: Shield,
       content: (
         <div className="space-y-4">
@@ -120,7 +120,7 @@ export function HowToMakeMoneyModal({ open, onOpenChange }: HowToMakeMoneyModalP
       )
     },
     {
-      title: "Step-by-Step: Make Money 💰",
+      title: "Step-by-Step: Make Money",
       icon: Wallet,
       content: (
         <div className="space-y-4">
@@ -192,7 +192,7 @@ export function HowToMakeMoneyModal({ open, onOpenChange }: HowToMakeMoneyModalP
       )
     },
     {
-      title: "Key Timing & Best Practices ⏰",
+      title: "Key Timing & Best Practices",
       icon: Clock,
       content: (
         <div className="space-y-4">
@@ -260,7 +260,7 @@ export function HowToMakeMoneyModal({ open, onOpenChange }: HowToMakeMoneyModalP
       )
     },
     {
-      title: "You're Ready! Let's Go! 🚀",
+      title: "You're Ready! Let's Go!",
       icon: CheckCircle2,
       content: (
         <div className="space-y-4">
@@ -331,74 +331,78 @@ export function HowToMakeMoneyModal({ open, onOpenChange }: HowToMakeMoneyModalP
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100%-2rem)] max-w-3xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-primary/10 rounded-lg">
-              <StepIcon className="w-6 h-6 text-primary" />
+      <DialogContent className="w-[calc(100%-2rem)] max-w-3xl max-h-[85vh] flex flex-col p-0">
+        <div className="sticky top-0 z-10 bg-background border-b p-6 pb-4">
+          <DialogHeader>
+            <div className="flex items-center gap-3 mb-2">
+              <div className="p-2 bg-primary/10 rounded-lg">
+                <StepIcon className="w-6 h-6 text-primary" />
+              </div>
+              <DialogTitle className="text-2xl">{currentStepData.title}</DialogTitle>
             </div>
-            <DialogTitle className="text-2xl">{currentStepData.title}</DialogTitle>
-          </div>
-          <div className="flex items-center gap-2 pt-2">
-            {steps.map((_, index) => (
-              <div
-                key={index}
-                className={`h-2 flex-1 rounded-full transition-all ${
-                  index === currentStep
-                    ? 'bg-primary'
-                    : index < currentStep
-                    ? 'bg-primary/50'
-                    : 'bg-muted'
-                }`}
-              />
-            ))}
-          </div>
-        </DialogHeader>
+            <div className="flex items-center gap-2 pt-2">
+              {steps.map((_, index) => (
+                <div
+                  key={index}
+                  className={`h-2 flex-1 rounded-full transition-all ${
+                    index === currentStep
+                      ? 'bg-primary'
+                      : index < currentStep
+                      ? 'bg-primary/50'
+                      : 'bg-muted'
+                  }`}
+                />
+              ))}
+            </div>
+          </DialogHeader>
+        </div>
 
-        <div className="py-4">
+        <div className="flex-1 overflow-y-auto overscroll-contain p-6" style={{ WebkitOverflowScrolling: 'touch' }}>
           {currentStepData.content}
         </div>
 
-        <div className="flex items-center justify-between pt-4 border-t">
-          <div className="flex gap-2">
-            {!isFirstStep && (
-              <Button
-                variant="outline"
-                onClick={handlePrevious}
-                size="sm"
-              >
-                Previous
-              </Button>
-            )}
-            {!isLastStep && (
-              <Button
-                variant="ghost"
-                onClick={handleSkip}
-                size="sm"
-                className="text-muted-foreground"
-              >
-                Skip Guide
-              </Button>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">
-              {currentStep + 1} of {steps.length}
-            </span>
-            <Button onClick={handleNext}>
-              {isLastStep ? (
-                <>
-                  <CheckCircle2 className="w-4 h-4 mr-2" />
-                  Got It!
-                </>
-              ) : (
-                <>
-                  Next
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </>
+        <div className="sticky bottom-0 z-10 bg-background border-t p-6 pt-4">
+          <div className="flex items-center justify-between">
+            <div className="flex gap-2">
+              {!isFirstStep && (
+                <Button
+                  variant="outline"
+                  onClick={handlePrevious}
+                  size="sm"
+                >
+                  Previous
+                </Button>
               )}
-            </Button>
+              {!isLastStep && (
+                <Button
+                  variant="ghost"
+                  onClick={handleSkip}
+                  size="sm"
+                  className="text-muted-foreground"
+                >
+                  Skip Guide
+                </Button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">
+                {currentStep + 1} of {steps.length}
+              </span>
+              <Button onClick={handleNext}>
+                {isLastStep ? (
+                  <>
+                    <CheckCircle2 className="w-4 h-4 mr-2" />
+                    Got It!
+                  </>
+                ) : (
+                  <>
+                    Next
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </>
+                )}
+              </Button>
+            </div>
           </div>
         </div>
       </DialogContent>
