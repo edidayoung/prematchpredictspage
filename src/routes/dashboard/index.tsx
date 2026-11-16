@@ -6,14 +6,13 @@ import { Badge } from "@/components/ui/badge";
 import { Target, TrendingUp, Wallet, Activity, DollarSign, Shield } from "lucide-react";
 import { LocationTimeBadge } from "@/components/site/location-time-badge";
 import { ShufflingStatCard } from "@/components/ui/shuffling-stat-card";
+import { PageLoader } from "@/components/ui/page-loader";
 
 export const Route = createFileRoute("/dashboard/")({
   component: DashboardPage,
   pendingComponent: () => (
     <div className="min-h-screen bg-background p-4 sm:p-6 lg:p-8">
-      <div className="flex items-center justify-center py-20">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-      </div>
+      <PageLoader fullScreen={false} />
     </div>
   ),
   // Keep data cached to prevent refetching on navigation
@@ -62,7 +61,6 @@ function getGreeting() {
 }
 
 function DashboardPage() {
-  const [isLoading, setIsLoading] = useState(true);
   const [username, setUsername] = useState("");
   const [todaysPick, setTodaysPick] = useState<DailyPick | null>(null);
   const [platformStats, setPlatformStats] = useState<PlatformStats>({
@@ -165,23 +163,11 @@ function DashboardPage() {
         }
       } catch (error) {
         console.error("Error fetching dashboard data:", error);
-      } finally {
-        setIsLoading(false);
       }
     }
 
     fetchDashboardData();
   }, []);
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-background p-4 sm:p-6 lg:p-8">
-        <div className="flex items-center justify-center py-20">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-background p-4 sm:p-6 lg:p-8">

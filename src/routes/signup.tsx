@@ -20,6 +20,7 @@ function SignupPage() {
   const [loading, setLoading] = useState(false);
   const [showVerificationMessage, setShowVerificationMessage] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [navigatingHome, setNavigatingHome] = useState(false);
 
   async function handleSignup(e: React.FormEvent) {
     e.preventDefault();
@@ -99,18 +100,31 @@ function SignupPage() {
       <div className="w-full max-w-md space-y-6">
         {/* Back to home button - centered above card */}
         <button
-          onClick={() => navigate({ to: "/" })}
-          className="flex items-center justify-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors group w-full"
+          onClick={() => {
+            setNavigatingHome(true);
+            navigate({ to: "/" });
+          }}
+          disabled={navigatingHome}
+          className="flex items-center justify-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors group w-full disabled:opacity-50"
         >
-          <svg 
-            className="w-4 h-4 transition-transform group-hover:-translate-x-1" 
-            fill="none" 
-            stroke="currentColor" 
-            viewBox="0 0 24 24"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-          </svg>
-          Back to home
+          {navigatingHome ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              Loading...
+            </>
+          ) : (
+            <>
+              <svg 
+                className="w-4 h-4 transition-transform group-hover:-translate-x-1" 
+                fill="none" 
+                stroke="currentColor" 
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+              </svg>
+              Back to home
+            </>
+          )}
         </button>
 
         {/* Title and description - outside card */}

@@ -53,6 +53,9 @@ export const Route = createFileRoute('/')({
    ]);
    return { stats, todayPick, last14Days, accSlate, last14DaysAcc, expertPick, last14DaysExpert };
  },
+ // Client-side caching for fast navigation
+ staleTime: 10 * 60 * 1000, // 10 minutes - data stays fresh
+ gcTime: 30 * 60 * 1000, // 30 minutes - keep in memory
  component: Index,
 });
 
@@ -509,8 +512,8 @@ function Index() {
                      )}
                      sideOffset={8}
                    >
-                     {/* Only blur today's Rollover pick, Expert Pick shows normally */}
-                     {pickTab === 'acc' && day.date === todayStr ? (
+                     {/* Blur today's pick for Daily Pick and Rollover, show Expert Pick normally */}
+                     {(pickTab === 'daily' || pickTab === 'acc') && day.date === todayStr ? (
                        <div className="text-xs space-y-1.5">
                          <div className="flex items-center gap-2">
                            <LockKeyhole className="w-3 h-3 opacity-60" />

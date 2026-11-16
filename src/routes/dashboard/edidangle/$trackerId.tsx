@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TrendingUp, TrendingDown, ArrowLeft } from "lucide-react";
+import { PageLoader } from "@/components/ui/page-loader";
 
 type EdidangleTracker = {
   id: string;
@@ -40,6 +41,11 @@ type EdidangleBet = {
 
 export const Route = createFileRoute("/dashboard/edidangle/$trackerId")({
   component: EdidangleDetailPage,
+  pendingComponent: () => (
+    <div className="container mx-auto py-4 px-4 sm:py-6 sm:px-6 lg:py-8 lg:px-8">
+      <PageLoader fullScreen={false} />
+    </div>
+  ),
   loader: async ({ params }) => {
     const user = await getCurrentUser();
     if (!user) throw new Error("Not authenticated");

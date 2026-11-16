@@ -7,6 +7,7 @@ import {
   DialogContent,
 } from "@/components/ui/dialog";
 import { Loader2 } from "lucide-react";
+import { PageLoader } from "@/components/ui/page-loader";
 
 type DailyPick = {
   id: string;
@@ -41,9 +42,7 @@ export const Route = createFileRoute("/dashboard/results")({
           Visual history of all daily predictions
         </p>
       </div>
-      <div className="flex items-center justify-center py-20">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-      </div>
+      <PageLoader fullScreen={false} />
     </div>
   ),
   loader: async () => {

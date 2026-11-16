@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet, useNavigate, useLocation } from "@tanstack/react-router";
 import { useEffect, useState, useRef } from "react";
 import { getCurrentUser, signOut } from "@/lib/auth";
-import { LayoutDashboard, Shield, LogOut, Menu, X, TrendingUp, Moon, Sun, User, HelpCircle } from "lucide-react";
+import { LayoutDashboard, Shield, LogOut, Menu, X, TrendingUp, Moon, Sun, User, HelpCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -38,6 +38,7 @@ function DashboardLayout() {
   const [isMobile, setIsMobile] = useState(false);
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
   const [showHelpModal, setShowHelpModal] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   
   // Track if we've already checked for the guide (prevent re-checking on navigation)
   const hasCheckedGuide = useRef(false);
@@ -81,6 +82,7 @@ function DashboardLayout() {
   }, [location.pathname, isMobile]);
 
   const handleLogout = async () => {
+    setIsLoggingOut(true);
     await signOut();
     setShowLogoutDialog(false);
     navigate({ to: "/" });
@@ -221,14 +223,23 @@ function DashboardLayout() {
             <Button
               variant="outline"
               onClick={() => setShowLogoutDialog(false)}
+              disabled={isLoggingOut}
             >
               Cancel
             </Button>
             <Button
               variant="destructive"
               onClick={handleLogout}
+              disabled={isLoggingOut}
             >
-              Yes, Logout
+              {isLoggingOut ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Logging out...
+                </>
+              ) : (
+                "Yes, Logout"
+              )}
             </Button>
           </div>
         </DialogContent>

@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { AlertCircle, Plus, TrendingUp } from "lucide-react";
+import { PageLoader } from "@/components/ui/page-loader";
 
 type EdidangleTracker = {
   id: string;
@@ -37,9 +38,7 @@ export const Route = createFileRoute("/dashboard/edidangle/")({
           <p className="text-muted-foreground">Progressive doubling stake strategy for daily picks</p>
         </div>
       </div>
-      <div className="flex items-center justify-center py-20">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-      </div>
+      <PageLoader fullScreen={false} />
     </div>
   ),
   // Remove loader - fetch data client-side to avoid SSR auth issues

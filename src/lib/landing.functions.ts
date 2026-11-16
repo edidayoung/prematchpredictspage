@@ -1,5 +1,21 @@
 import { createServerFn } from "@tanstack/react-start";
 
+// Server-side cache with 5-minute TTL
+const cache = new Map<string, { data: any; timestamp: number }>();
+const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
+function getCached<T>(key: string): T | null {
+  const cached = cache.get(key);
+  if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
+    return cached.data as T;
+  }
+  return null;
+}
+
+function setCache<T>(key: string, data: T): void {
+  cache.set(key, { data, timestamp: Date.now() });
+}
+
 export type PublicStats = {
   totalPredictions: number;
   winRate: number;
@@ -37,6 +53,10 @@ export type DayResult = {
  * Only exposes aggregate numbers, no sensitive data
  */
 export const getPublicStats = createServerFn({ method: "GET" }).handler(async (): Promise<PublicStats> => {
+  // Check cache first
+  const cached = getCached<PublicStats>('public_stats');
+  if (cached) return cached;
+
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     
@@ -68,7 +88,7 @@ export const getPublicStats = createServerFn({ method: "GET" }).handler(async ()
     const profit = settled.reduce((sum, p) => sum + Number(p.profit ?? 0), 0);
     const staked = settled.reduce((sum, p) => sum + Number(p.stake ?? 0), 0);
 
-    return {
+    const result = {
       totalPredictions: settled.length,
       winRate: decided ? (wins / decided) * 100 : 0,
       roi: staked ? (profit / staked) * 100 : 0,
@@ -76,6 +96,10 @@ export const getPublicStats = createServerFn({ method: "GET" }).handler(async ()
       losses,
       voids,
     };
+
+    // Cache the result
+    setCache('public_stats', result);
+    return result;
   } catch (error) {
     console.error("[PUBLIC_STATS] Fatal error:", error);
     // Never expose errors to public - return safe defaults
@@ -95,6 +119,10 @@ export const getPublicStats = createServerFn({ method: "GET" }).handler(async ()
  * Only shows basic info - no analysis/reasoning
  */
 export const getTodayPickPreview = createServerFn({ method: "GET" }).handler(async (): Promise<PublicPick | null> => {
+  // Check cache first
+  const cached = getCached<PublicPick | null>('today_pick');
+  if (cached !== null) return cached;
+
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     
@@ -113,6 +141,7 @@ export const getTodayPickPreview = createServerFn({ method: "GET" }).handler(asy
       .maybeSingle();
 
     if (error || !pick) {
+      setCache('today_pick', null);
       return null;
     }
 
@@ -124,7 +153,7 @@ export const getTodayPickPreview = createServerFn({ method: "GET" }).handler(asy
       market = "Moneyline";
     }
 
-    return {
+    const result = {
       sport_title: pick.sport_title,
       home_team: pick.home_team,
       away_team: pick.away_team,
@@ -134,6 +163,9 @@ export const getTodayPickPreview = createServerFn({ method: "GET" }).handler(asy
       odds: Number(pick.odds),
       market,
     };
+
+    setCache('today_pick', result);
+    return result;
   } catch (error) {
     console.error("[TODAY_PICK_PREVIEW] Fatal error:", error);
     return null;
@@ -145,6 +177,10 @@ export const getTodayPickPreview = createServerFn({ method: "GET" }).handler(asy
  * Includes full pick details for tooltips
  */
 export const getLast14Days = createServerFn({ method: "GET" }).handler(async (): Promise<DayResult[]> => {
+  // Check cache first
+  const cached = getCached<DayResult[]>('last_14_days');
+  if (cached) return cached;
+
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     
@@ -197,6 +233,7 @@ export const getLast14Days = createServerFn({ method: "GET" }).handler(async ():
       }
     }
 
+    setCache('last_14_days', results);
     return results;
   } catch (error) {
     console.error("[LAST_14_DAYS] Fatal error:", error);
@@ -234,6 +271,10 @@ export type AccSlatePreview = {
  * Get today's ACC slate preview (3-5 picks combined)
  */
 export const getAccSlatePreview = createServerFn({ method: "GET" }).handler(async (): Promise<AccSlatePreview | null> => {
+  // Check cache first
+  const cached = getCached<AccSlatePreview | null>('acc_slate');
+  if (cached !== null) return cached;
+
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     
@@ -263,10 +304,11 @@ export const getAccSlatePreview = createServerFn({ method: "GET" }).handler(asyn
       .order("kickoff", { ascending: true });
 
     if (picksError || !picks || picks.length === 0) {
+      setCache('acc_slate', null);
       return null;
     }
 
-    return {
+    const result = {
       picks: picks.map(p => ({
         home_team: p.home_team,
         away_team: p.away_team,
@@ -279,6 +321,9 @@ export const getAccSlatePreview = createServerFn({ method: "GET" }).handler(asyn
       total_odds: Number(slate.total_odds),
       slate_date: slate.slate_date,
     };
+
+    setCache('acc_slate', result);
+    return result;
   } catch (error) {
     console.error("[ACC_SLATE_PREVIEW] Fatal error:", error);
     return null;
@@ -289,6 +334,10 @@ export const getAccSlatePreview = createServerFn({ method: "GET" }).handler(asyn
  * Get last 14 days of ACC slate results
  */
 export const getLast14DaysAcc = createServerFn({ method: "GET" }).handler(async (): Promise<DayResult[]> => {
+  // Check cache first
+  const cached = getCached<DayResult[]>('last_14_days_acc');
+  if (cached) return cached;
+
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     
@@ -354,6 +403,7 @@ export const getLast14DaysAcc = createServerFn({ method: "GET" }).handler(async 
       }
     }
 
+    setCache('last_14_days_acc', results);
     return results;
   } catch (error) {
     console.error("[LAST_14_DAYS_ACC] Fatal error:", error);
@@ -379,6 +429,10 @@ export type ExpertPickPreview = {
  * Get today's Expert Pick preview (10 odds slate)
  */
 export const getExpertPickPreview = createServerFn({ method: "GET" }).handler(async (): Promise<ExpertPickPreview | null> => {
+  // Check cache first
+  const cached = getCached<ExpertPickPreview | null>('expert_pick');
+  if (cached !== null) return cached;
+
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     
@@ -408,10 +462,11 @@ export const getExpertPickPreview = createServerFn({ method: "GET" }).handler(as
       .order("kickoff", { ascending: true });
 
     if (picksError || !picks || picks.length === 0) {
+      setCache('expert_pick', null);
       return null;
     }
 
-    return {
+    const result = {
       picks: picks.map(p => ({
         home_team: p.home_team,
         away_team: p.away_team,
@@ -424,6 +479,9 @@ export const getExpertPickPreview = createServerFn({ method: "GET" }).handler(as
       total_odds: Number(slate.total_odds),
       slate_date: slate.slate_date,
     };
+
+    setCache('expert_pick', result);
+    return result;
   } catch (error) {
     console.error("[EXPERT_PICK_PREVIEW] Fatal error:", error);
     return null;
@@ -434,6 +492,10 @@ export const getExpertPickPreview = createServerFn({ method: "GET" }).handler(as
  * Get last 14 days of Expert Pick results
  */
 export const getLast14DaysExpert = createServerFn({ method: "GET" }).handler(async (): Promise<DayResult[]> => {
+  // Check cache first
+  const cached = getCached<DayResult[]>('last_14_days_expert');
+  if (cached) return cached;
+
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     
@@ -499,6 +561,7 @@ export const getLast14DaysExpert = createServerFn({ method: "GET" }).handler(asy
       }
     }
 
+    setCache('last_14_days_expert', results);
     return results;
   } catch (error) {
     console.error("[LAST_14_DAYS_EXPERT] Fatal error:", error);
