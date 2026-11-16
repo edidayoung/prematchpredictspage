@@ -219,7 +219,7 @@ function DashboardLayout() {
         </div>
 
         {/* Page content - Scrollable */}
-        <div className="flex-1 overflow-y-auto overscroll-contain" style={{ WebkitOverflowScrolling: 'touch' }}>
+        <div className="flex-1 overflow-y-auto">
           <Outlet />
         </div>
       </main>

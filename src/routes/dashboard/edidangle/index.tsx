@@ -286,15 +286,15 @@ function EdidanglePage() {
               <p className="text-sm text-muted-foreground">Progressive doubling stake strategy</p>
             </div>
 
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center justify-end gap-2 sm:gap-3">
               <Badge variant="outline" className="text-xs sm:text-sm px-2 sm:px-3 py-1 whitespace-nowrap">
                 {trackerCount}/{MAX_TRACKERS} trackers
               </Badge>
               <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <DialogTrigger asChild>
                   <Button disabled={!canCreateMore} size="sm" className="whitespace-nowrap">
-                    <Plus className="w-4 h-4 sm:mr-2" />
-                    <span className="hidden sm:inline">New Tracker</span>
+                    <Plus className="w-4 h-4 mr-1 sm:mr-2" />
+                    <span className="text-xs sm:text-sm">New Tracker</span>
                   </Button>
                 </DialogTrigger>
             <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -481,16 +481,28 @@ function EdidanglePage() {
                     </div>
                   </div>
 
-                  <div className="flex gap-2 text-xs">
-                    <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
-                      {tracker.wins}W
-                    </Badge>
-                    <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200">
-                      {tracker.losses}L
-                    </Badge>
-                    <Badge variant="outline" className="bg-gray-100 text-gray-700 border-gray-300">
-                      {tracker.voids}V
-                    </Badge>
+                  <div className="flex justify-between items-center gap-2">
+                    <div className="flex gap-2 text-xs">
+                      <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                        {tracker.wins}W
+                      </Badge>
+                      <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200">
+                        {tracker.losses}L
+                      </Badge>
+                      <Badge variant="outline" className="bg-gray-100 text-gray-700 border-gray-300">
+                        {tracker.voids}V
+                      </Badge>
+                    </div>
+
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-6 px-2 text-xs border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800"
+                      onClick={(e) => handleDeleteClick(tracker, e)}
+                    >
+                      <Trash2 className="w-3 h-3 mr-1" />
+                      Delete
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
@@ -501,20 +513,22 @@ function EdidanglePage() {
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent className="max-w-[90vw] sm:max-w-md">
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Tracker?</AlertDialogTitle>
-            <AlertDialogDescription>
+            <AlertDialogTitle className="text-lg sm:text-xl">Delete Tracker?</AlertDialogTitle>
+            <AlertDialogDescription className="text-sm">
               Are you sure you want to delete <strong>{trackerToDelete?.name}</strong>? 
               This will permanently delete the tracker and all its bet history. This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+          <AlertDialogFooter className="flex-col sm:flex-row gap-2">
+            <AlertDialogCancel disabled={isDeleting} className="w-full sm:w-auto m-0">
+              Cancel
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteConfirm}
               disabled={isDeleting}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="w-full sm:w-auto bg-destructive text-destructive-foreground hover:bg-destructive/90 m-0"
             >
               {isDeleting ? "Deleting..." : "Delete Tracker"}
             </AlertDialogAction>
