@@ -11,6 +11,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { PageLoader } from "@/components/ui/page-loader";
+import { Toaster } from "@/components/ui/sonner";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -179,6 +180,7 @@ function RootComponent() {
       <QueryClientProvider client={queryClient}>
         <ScrollToTop />
         <Outlet />
+        <Toaster />
       </QueryClientProvider>
     </div>
   );

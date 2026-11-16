@@ -1,11 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { signUp, signInWithGoogle } from "@/lib/auth";
 import { Loader2, Mail, CheckCircle, Eye, EyeOff } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/signup")({
   component: SignupPage,
@@ -21,6 +23,8 @@ function SignupPage() {
   const [showVerificationMessage, setShowVerificationMessage] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [navigatingHome, setNavigatingHome] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [resending, setResending] = useState(false);
 
   async function handleSignup(e: React.FormEvent) {
     e.preventDefault();
@@ -49,7 +53,11 @@ function SignupPage() {
       return;
     }
 
-    const { error: signupError } = await signUp({ email, password, username: lowercaseUsername });
+    const { error: signupError, needsEmailConfirmation } = await signUp({ 
+      email, 
+      password, 
+      username: lowercaseUsername 
+    });
 
     if (signupError) {
       // Make error messages user-friendly
@@ -57,12 +65,16 @@ function SignupPage() {
       
       if (signupError.message.toLowerCase().includes("rate limit")) {
         userMessage = "Too many signup attempts. Please try again in a few minutes.";
-      } else if (signupError.message.toLowerCase().includes("already registered")) {
+      } else if (signupError.message.toLowerCase().includes("already registered") || 
+                 signupError.message.toLowerCase().includes("user already registered")) {
         userMessage = "This email is already registered. Try logging in instead.";
       } else if (signupError.message.toLowerCase().includes("invalid email")) {
         userMessage = "Please enter a valid email address.";
       } else if (signupError.message.toLowerCase().includes("weak password")) {
         userMessage = "Password is too weak. Use at least 8 characters with letters and numbers.";
+      } else if (signupError.message.toLowerCase().includes("username") && 
+                 signupError.message.toLowerCase().includes("already")) {
+        userMessage = "Username already taken. Please choose another.";
       }
       
       setError(userMessage);
@@ -70,9 +82,64 @@ function SignupPage() {
       return;
     }
 
-    // Open dashboard in new tab
-    window.open('/dashboard', '_blank');
-    setLoading(false);
+    // If email confirmation is required, show the verification message
+    if (needsEmailConfirmation) {
+      setShowVerificationMessage(true);
+      setResendCooldown(60); // Start 60 second cooldown
+      setLoading(false);
+    } else {
+      // No email confirmation required - redirect to dashboard
+      setLoading(false);
+      navigate({ to: "/dashboard" });
+    }
+  }
+
+  // Countdown timer for resend button
+  useEffect(() => {
+    if (resendCooldown > 0) {
+      const timer = setTimeout(() => {
+        setResendCooldown(resendCooldown - 1);
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [resendCooldown]);
+
+  // Resend verification email
+  async function handleResendEmail() {
+    if (resendCooldown > 0 || resending) return;
+
+    setResending(true);
+    
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: email,
+      });
+
+      if (error) {
+        if (error.message.toLowerCase().includes('rate limit') || 
+            error.message.toLowerCase().includes('too many')) {
+          toast.error("Too many attempts", {
+            description: "Please wait a few minutes before requesting another email."
+          });
+        } else {
+          toast.error("Failed to resend email", {
+            description: error.message
+          });
+        }
+      } else {
+        toast.success("Email sent!", {
+          description: "Check your inbox for the verification link."
+        });
+        setResendCooldown(60); // Reset cooldown
+      }
+    } catch (err: any) {
+      toast.error("Something went wrong", {
+        description: "Please try again later."
+      });
+    } finally {
+      setResending(false);
+    }
   }
 
   async function handleGoogleSignup() {
@@ -164,21 +231,41 @@ function SignupPage() {
                   </div>
                 </div>
               </div>
-              <div className="text-center">
+              
+              <div className="text-center space-y-3">
                 <p className="text-xs text-muted-foreground">
-                  Didn't receive the email?{" "}
-                  <button 
-                    onClick={() => setShowVerificationMessage(false)}
-                    className="text-primary hover:underline font-medium"
-                  >
-                    Try again
-                  </button>
+                  Didn't receive the email? Check your spam folder.
                 </p>
+                
+                <Button
+                  onClick={handleResendEmail}
+                  disabled={resendCooldown > 0 || resending}
+                  variant="outline"
+                  size="sm"
+                  className="w-full"
+                >
+                  {resending ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Sending...
+                    </>
+                  ) : resendCooldown > 0 ? (
+                    <>Resend in {resendCooldown}s</>
+                  ) : (
+                    <>Resend Verification Email</>
+                  )}
+                </Button>
+                
+                {resendCooldown > 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    ⏱️ Please wait before requesting another email
+                  </p>
+                )}
               </div>
             </CardContent>
             <CardFooter className="flex justify-center">
               <Link to="/login">
-                <Button variant="outline">Back to Login</Button>
+                <Button variant="ghost">Already verified? Sign in</Button>
               </Link>
             </CardFooter>
           </>

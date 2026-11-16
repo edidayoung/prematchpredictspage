@@ -13,16 +13,9 @@ export interface SignInData {
 
 export async function signUp({ email, password, username }: SignUpData) {
   try {
-    const { data: existingProfile } = await supabase
-      .from("user_profiles")
-      .select("username")
-      .eq("username", username)
-      .single();
-
-    if (existingProfile) {
-      return { error: { message: "Username already taken" } };
-    }
-
+    // Note: Username uniqueness will be checked by database trigger/constraint
+    // We can't check user_profiles here due to RLS policies blocking unauthenticated access
+    
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -30,12 +23,23 @@ export async function signUp({ email, password, username }: SignUpData) {
         data: {
           username: username,
         },
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
       },
     });
 
     if (error) return { error };
 
-    return { data, error: null };
+    // Check if email confirmation is required
+    // If user object exists but session is null, email confirmation is required
+    if (data.user && !data.session) {
+      return { 
+        data, 
+        error: null,
+        needsEmailConfirmation: true 
+      };
+    }
+
+    return { data, error: null, needsEmailConfirmation: false };
   } catch (error: any) {
     return { error: { message: error.message || "Failed to create account" } };
   }
@@ -77,6 +81,10 @@ export async function signInWithGoogle() {
     provider: "google",
     options: {
       redirectTo: `${window.location.origin}/auth/callback`,
+      queryParams: {
+        access_type: 'offline',
+        prompt: 'consent',
+      },
     },
   });
 
