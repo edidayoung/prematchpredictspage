@@ -311,11 +311,11 @@ export const getLast14DaysAcc = createServerFn({ method: "GET" }).handler(async 
       });
     }
     
-    // Fetch ACC slates for these dates
+    // Fetch ACC slates for these dates WITH pick details
     const dateKeys = results.map(r => r.date);
     const { data: slates, error } = await supabaseAdmin
       .from("acc_slates")
-      .select("slate_date, status")
+      .select("id, slate_date, status")
       .in("slate_date", dateKeys);
 
     if (error) {
@@ -323,13 +323,34 @@ export const getLast14DaysAcc = createServerFn({ method: "GET" }).handler(async 
       return results;
     }
 
-    // Map slates to results
-    const slateMap = new Map(slates?.map(s => [s.slate_date, s.status]) || []);
-    
-    for (const result of results) {
-      const status = slateMap.get(result.date);
-      if (status) {
-        result.status = status as any;
+    // For each slate, fetch the first pick for tooltip
+    for (const slate of slates || []) {
+      const { data: picks, error: picksError } = await supabaseAdmin
+        .from("acc_picks")
+        .select("home_team, away_team, selection, odds")
+        .eq("slate_id", slate.id)
+        .order("kickoff", { ascending: true })
+        .limit(1);
+
+      if (!picksError && picks && picks.length > 0) {
+        const firstPick = picks[0];
+        const result = results.find(r => r.date === slate.slate_date);
+        if (result) {
+          result.status = slate.status as any;
+          result.pick = {
+            home_team: firstPick.home_team,
+            away_team: firstPick.away_team,
+            selection: firstPick.selection,
+            line: 0, // ACC picks don't have line
+            odds: Number(firstPick.odds),
+          };
+        }
+      } else {
+        // No picks found, just set status
+        const result = results.find(r => r.date === slate.slate_date);
+        if (result) {
+          result.status = slate.status as any;
+        }
       }
     }
 
@@ -435,11 +456,11 @@ export const getLast14DaysExpert = createServerFn({ method: "GET" }).handler(asy
       });
     }
     
-    // Fetch Expert Pick slates for these dates
+    // Fetch Expert Pick slates for these dates WITH pick details
     const dateKeys = results.map(r => r.date);
     const { data: slates, error } = await supabaseAdmin
       .from("ten_odds_slates")
-      .select("slate_date, status")
+      .select("id, slate_date, status")
       .in("slate_date", dateKeys);
 
     if (error) {
@@ -447,13 +468,34 @@ export const getLast14DaysExpert = createServerFn({ method: "GET" }).handler(asy
       return results;
     }
 
-    // Map slates to results
-    const slateMap = new Map(slates?.map(s => [s.slate_date, s.status]) || []);
-    
-    for (const result of results) {
-      const status = slateMap.get(result.date);
-      if (status) {
-        result.status = status as any;
+    // For each slate, fetch the first pick for tooltip
+    for (const slate of slates || []) {
+      const { data: picks, error: picksError } = await supabaseAdmin
+        .from("ten_odds_picks")
+        .select("home_team, away_team, selection, odds")
+        .eq("slate_id", slate.id)
+        .order("kickoff", { ascending: true })
+        .limit(1);
+
+      if (!picksError && picks && picks.length > 0) {
+        const firstPick = picks[0];
+        const result = results.find(r => r.date === slate.slate_date);
+        if (result) {
+          result.status = slate.status as any;
+          result.pick = {
+            home_team: firstPick.home_team,
+            away_team: firstPick.away_team,
+            selection: firstPick.selection,
+            line: 0, // Expert picks don't have line
+            odds: Number(firstPick.odds),
+          };
+        }
+      } else {
+        // No picks found, just set status
+        const result = results.find(r => r.date === slate.slate_date);
+        if (result) {
+          result.status = slate.status as any;
+        }
       }
     }
 

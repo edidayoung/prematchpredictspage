@@ -294,7 +294,7 @@ function Index() {
                    }}
                  />
                )}
-               <span className="relative z-10">ACC Slate</span>
+               <span className="relative z-10">Rollover</span>
              </button>
              <button 
                className={pickTab === 'expert' ? 'active' : ''} 
@@ -318,7 +318,7 @@ function Index() {
            </div>
          </div>
          <h3>Insight before kick-off.</h3>
-         <p>Daily picks and ACC slates across sports, driven by AI and calculations. Go deeper with pro analysis to understand the reasoning behind each selection.</p>
+         <p>Daily picks and rollovers across sports, driven by AI and calculations. Go deeper with pro analysis to understand the reasoning behind each selection.</p>
          <span className="feature-label">AI + DATA-DRIVEN PICKS <ArrowUpRight size={11}/></span>
        </div>
        
@@ -330,10 +330,11 @@ function Index() {
              <>
                <div className="preview-top">
                  <span className="pill">TODAY'S PICK</span>
-                 <span>{todayPick.sport_title.toUpperCase()}</span>
+                 <span className="blurred-text">{todayPick.sport_title.toUpperCase()}</span>
                </div>
-               <h4 className="team-names">
-                 <span>{todayPick.home_team} vs {todayPick.away_team}</span>
+               <h4 className="team-names-locked">
+                 <LockKeyhole className="lock-icon" />
+                 <span className="blurred-teams">{todayPick.home_team} vs {todayPick.away_team}</span>
                </h4>
                <p>{formatPickTime(todayPick.commence_time)}</p>
                <div className="pick-metrics">
@@ -356,28 +357,26 @@ function Index() {
              </>
            )
          ) : pickTab === 'acc' ? (
-           // ACC Slate Content
+           // Rollover Content
            accSlate && accSlate.picks.length > 0 ? (
              <>
                <div className="preview-top">
-                 <span className="pill">ACC SLATE +{accSlate.picks.length - 1}</span>
+                 <span className="pill">ROLLOVER</span>
                  <span>{accSlate.picks[0].league.toUpperCase()}</span>
                </div>
                <h4 className="team-names-locked">
                  <LockKeyhole className="lock-icon" />
-                 <span>{accSlate.picks[0].home_team} vs {accSlate.picks[0].away_team} — {accSlate.picks[0].selection}</span>
+                 <span className="blurred-teams">{accSlate.picks[0].home_team} vs {accSlate.picks[0].away_team} — {accSlate.picks[0].selection}</span>
                </h4>
                <p>{formatPickTime(accSlate.picks[0].commence_time)}</p>
                <div className="pick-metrics">
-                 <div><span>PICKS</span><strong>{accSlate.picks.length} Games</strong></div>
+                 <div><span>PICKS</span><strong>{accSlate.picks.length} {accSlate.picks.length === 1 ? 'Game' : 'Games'}</strong></div>
                  <div><span>TOTAL ODDS</span><strong className="accent">{accSlate.total_odds.toFixed(2)}</strong></div>
                  <div>
                    <span>UNLOCK NOW</span>
                    <strong>
                      <a 
-                       href="https://wa.me/2349039147130?text=Hi!%20I%27d%20like%20to%20unlock%20today%27s%20ACC%20Slate" 
-                       target="_blank" 
-                       rel="noopener noreferrer"
+                       href="/signup"
                        className="inline-flex items-center gap-1 underline"
                      >
                        <LockKeyhole size={14} />
@@ -391,11 +390,11 @@ function Index() {
            ) : (
              <>
                <div className="preview-top">
-                 <span className="pill">NO ACC SLATE YET</span>
+                 <span className="pill">NO ROLLOVER YET</span>
                  <span>CHECK BACK SOON</span>
                </div>
-               <h4>Waiting for today's ACC slate</h4>
-               <p>Our AI combines 3-5 high-confidence games</p>
+               <h4>Waiting for today's rollover</h4>
+               <p>Our rollover system builds consistent profits</p>
                <div className="pick-metrics">
                  <div><span>STATUS</span><strong>Pending</strong></div>
                </div>
@@ -421,9 +420,7 @@ function Index() {
                    <span>UNLOCK NOW</span>
                    <strong>
                      <a 
-                       href="https://wa.me/2349039147130?text=Hi!%20I%27d%20like%20to%20unlock%20today%27s%20Expert%20Pick" 
-                       target="_blank" 
-                       rel="noopener noreferrer"
+                       href="/signup"
                        className="inline-flex items-center gap-1 underline"
                      >
                        <LockKeyhole size={14} />
@@ -512,20 +509,35 @@ function Index() {
                      )}
                      sideOffset={8}
                    >
-                     <div className="text-xs space-y-1.5">
-                       <div className="font-semibold">
-                         <span>{day.pick.home_team} vs {day.pick.away_team}</span>
+                     {/* Only blur today's Rollover pick, Expert Pick shows normally */}
+                     {pickTab === 'acc' && day.date === todayStr ? (
+                       <div className="text-xs space-y-1.5">
+                         <div className="flex items-center gap-2">
+                           <LockKeyhole className="w-3 h-3 opacity-60" />
+                           <span className="font-semibold opacity-50" style={{ filter: 'blur(3px)' }}>
+                             {day.pick.home_team} vs {day.pick.away_team}
+                           </span>
+                         </div>
+                         <div className="text-[10px] opacity-50 italic">
+                           Sign up to unlock today's pick
+                         </div>
                        </div>
-                       <div className="text-[10px] opacity-80">
-                         {day.pick.selection} {day.pick.line} @ {day.pick.odds.toFixed(2)}
+                     ) : (
+                       <div className="text-xs space-y-1.5">
+                         <div className="font-semibold">
+                           <span>{day.pick.home_team} vs {day.pick.away_team}</span>
+                         </div>
+                         <div className="text-[10px] opacity-80">
+                           {day.pick.selection} {day.pick.line !== 0 ? day.pick.line : ''} @ {day.pick.odds.toFixed(2)}
+                         </div>
+                         <div className="text-[10px] font-medium pt-1.5 border-t border-current/20">
+                           {day.status === 'won' ? '✓ Won' : 
+                            day.status === 'lost' ? '× Lost' : 
+                            day.status === 'void' || day.status === 'push' ? '− Void' : 
+                            'Pending'}
+                         </div>
                        </div>
-                       <div className="text-[10px] font-medium pt-1.5 border-t border-current/20">
-                         {day.status === 'won' ? '✓ Won' : 
-                          day.status === 'lost' ? '× Lost' : 
-                          day.status === 'void' || day.status === 'push' ? '− Void' : 
-                          'Pending'}
-                       </div>
-                     </div>
+                     )}
                    </TooltipContent>
                  )}
                </Tooltip>
