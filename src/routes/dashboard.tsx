@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, useNavigate, useLocation } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate, useLocation, redirect } from "@tanstack/react-router";
 import { useEffect, useState, useRef } from "react";
 import { getCurrentUser, signOut } from "@/lib/auth";
 import { LayoutDashboard, Shield, LogOut, Menu, X, TrendingUp, Moon, Sun, User, HelpCircle, Loader2 } from "lucide-react";
@@ -15,14 +15,6 @@ import { LocationTimeBadge } from "@/components/site/location-time-badge";
 
 export const Route = createFileRoute("/dashboard")({
   component: DashboardLayout,
-  // Prevent layout remount on navigation
-  beforeLoad: async () => {
-    const user = await getCurrentUser();
-    if (!user) {
-      throw new Error("Not authenticated");
-    }
-    return { user };
-  },
   // Keep layout data cached
   staleTime: Infinity,
   gcTime: Infinity,
@@ -31,7 +23,6 @@ export const Route = createFileRoute("/dashboard")({
 function DashboardLayout() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user: loaderUser } = Route.useRouteContext();
   
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [username, setUsername] = useState("");
@@ -39,9 +30,42 @@ function DashboardLayout() {
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
   const [showHelpModal, setShowHelpModal] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isAuthChecking, setIsAuthChecking] = useState(true);
   
   // Track if we've already checked for the guide (prevent re-checking on navigation)
   const hasCheckedGuide = useRef(false);
+
+  // Check auth on mount
+  useEffect(() => {
+    async function checkAuth() {
+      try {
+        const user = await getCurrentUser();
+        if (!user) {
+          navigate({ to: "/login" });
+          return;
+        }
+        
+        const emailUsername = user.email?.split('@')[0] || 'user';
+        setUsername(emailUsername);
+
+        // Check if user has seen the guide (only once per session)
+        const hasSeenGuide = localStorage.getItem('hasSeenMoneyGuide');
+        if (!hasSeenGuide && !hasCheckedGuide.current) {
+          setTimeout(() => {
+            setShowHelpModal(true);
+          }, 500);
+          hasCheckedGuide.current = true;
+        }
+      } catch (error) {
+        console.error("Auth check error:", error);
+        navigate({ to: "/login" });
+      } finally {
+        setIsAuthChecking(false);
+      }
+    }
+
+    checkAuth();
+  }, [navigate]);
 
   // Check if mobile - only runs once on mount
   useEffect(() => {
@@ -54,25 +78,6 @@ function DashboardLayout() {
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
-
-  // Set username and check guide - only runs once on initial mount
-  useEffect(() => {
-    if (loaderUser && !hasCheckedGuide.current) {
-      const emailUsername = loaderUser.email?.split('@')[0] || 'user';
-      setUsername(emailUsername);
-
-      // Check if user has seen the guide (only once per session)
-      const hasSeenGuide = localStorage.getItem('hasSeenMoneyGuide');
-      if (!hasSeenGuide) {
-        setTimeout(() => {
-          setShowHelpModal(true);
-        }, 500);
-      }
-      
-      // Mark as checked to prevent re-triggering
-      hasCheckedGuide.current = true;
-    }
-  }, [loaderUser]);
 
   // Auto-close sidebar on mobile when route changes
   useEffect(() => {
@@ -100,6 +105,15 @@ function DashboardLayout() {
     }
     return location.pathname.startsWith(path);
   };
+
+  // Show loading while checking auth
+  if (isAuthChecking) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-background">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">

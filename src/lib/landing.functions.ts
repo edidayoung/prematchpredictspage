@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 
-// Server-side cache with 5-minute TTL
+// Server-side cache with 15-minute TTL
 const cache = new Map<string, { data: any; timestamp: number }>();
-const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+const CACHE_TTL = 15 * 60 * 1000; // 15 minutes
 
 function getCached<T>(key: string): T | null {
   const cached = cache.get(key);

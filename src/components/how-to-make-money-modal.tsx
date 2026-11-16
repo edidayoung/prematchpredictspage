@@ -38,7 +38,7 @@ export function HowToMakeMoneyModal({ open, onOpenChange }: HowToMakeMoneyModalP
       content: (
         <div className="space-y-4">
           <p className="text-base leading-relaxed">
-            You're about to learn how to make consistent profits using our platform. This is a proven system that helps you recover losses and build steady income.
+            You're about to learn how to make consistent profits using our platform. This is a proven system designed to build steady income.
           </p>
           
           <div className="p-4 bg-gradient-to-br from-green-500/10 to-emerald-500/10 border border-green-500/30 rounded-lg">
@@ -85,7 +85,7 @@ export function HowToMakeMoneyModal({ open, onOpenChange }: HowToMakeMoneyModalP
               <div className="flex items-start gap-2">
                 <div className="w-6 h-6 rounded-full bg-blue-500 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</div>
                 <div>
-                  <span className="font-semibold">You can't lose a whole week with PrematchPredicts without a win!</span> Whether it takes 3, 4, 5, or 6 days, the next winning bet will recover:
+                  <span className="font-semibold">Progressive Recovery System:</span> Our algorithm ensures consistent profitability. When losses occur over multiple days, the system automatically calculates and adjusts stakes to recover:
                   <ul className="list-disc ml-6 mt-1 space-y-1">
                     <li>All your stakes from those previous days</li>
                     <li>The profits you should have made</li>
@@ -112,7 +112,7 @@ export function HowToMakeMoneyModal({ open, onOpenChange }: HowToMakeMoneyModalP
             <p className="text-sm flex items-start gap-2">
               <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0 mt-0.5" />
               <span>
-                <span className="font-semibold text-green-700">The Power of Edidangle:</span> No matter how many days it takes, you'll always come out profitable!
+                <span className="font-semibold text-green-700">Mathematical Advantage:</span> The progressive staking system is designed to maintain profitability over time, regardless of short-term variance.
               </span>
             </p>
           </div>

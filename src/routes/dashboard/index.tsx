@@ -81,10 +81,13 @@ function DashboardPage() {
   });
   const [userTotalProfit, setUserTotalProfit] = useState(0);
   const [userTrackerCount, setUserTrackerCount] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     async function fetchDashboardData() {
       try {
+        setIsLoading(true);
+        
         // Get user
         const { data: { user: currentUser } } = await supabase.auth.getUser();
         
@@ -96,22 +99,34 @@ function DashboardPage() {
         const emailUsername = currentUser.email?.split('@')[0] || 'user';
         setUsername(emailUsername);
 
-        // Get today's pick
-        const today = new Date().toISOString().split("T")[0];
-        const { data: pickData } = await supabase
-          .from("daily_picks")
-          .select("*")
-          .eq("pick_date", today)
-          .single();
+        // Fetch all data in parallel
+        const [pickResponse, allPicksResponse, trackersResponse] = await Promise.all([
+          // Get today's pick
+          supabase
+            .from("daily_picks")
+            .select("*")
+            .eq("pick_date", new Date().toISOString().split("T")[0])
+            .single(),
+          
+          // Get platform stats
+          supabase
+            .from("daily_picks")
+            .select("status, profit, stake"),
+          
+          // Get user's trackers
+          supabase
+            .from("edidangle_trackers")
+            .select("total_profit, starting_bankroll, total_bets, wins, losses, voids")
+            .eq("user_id", currentUser.id),
+        ]);
 
-        setTodaysPick(pickData);
+        // Set today's pick
+        if (pickResponse.data) {
+          setTodaysPick(pickResponse.data);
+        }
 
-        // Get platform stats
-        const { data: allPicks } = await supabase
-          .from("daily_picks")
-          .select("status, profit, stake");
-
-        const settled = allPicks?.filter(p => p.status && p.status !== 'pending') || [];
+        // Calculate platform stats
+        const settled = allPicksResponse.data?.filter(p => p.status && p.status !== 'pending') || [];
         const wins = settled.filter(p => p.status === 'won').length;
         const losses = settled.filter(p => p.status === 'lost').length;
         const voids = settled.filter(p => p.status === 'void' || p.status === 'push').length;
@@ -127,12 +142,8 @@ function DashboardPage() {
           roi: totalStaked > 0 ? (totalProfit / totalStaked) * 100 : 0,
         });
 
-        // Get user's trackers and calculate stats
-        const { data: trackers } = await supabase
-          .from("edidangle_trackers")
-          .select("total_profit, starting_bankroll, total_bets, wins, losses, voids")
-          .eq("user_id", currentUser.id);
-
+        // Calculate user stats
+        const trackers = trackersResponse.data;
         if (trackers && trackers.length > 0) {
           const totalProfit = trackers.reduce((sum, t) => sum + (t.total_profit || 0), 0);
           const totalBankroll = trackers.reduce((sum, t) => sum + (t.starting_bankroll || 0), 0);
@@ -163,11 +174,22 @@ function DashboardPage() {
         }
       } catch (error) {
         console.error("Error fetching dashboard data:", error);
+      } finally {
+        setIsLoading(false);
       }
     }
 
     fetchDashboardData();
   }, []);
+
+  // Show loading state while data is being fetched
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background p-4 sm:p-6 lg:p-8">
+        <PageLoader fullScreen={false} />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background p-4 sm:p-6 lg:p-8">

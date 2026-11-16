@@ -54,8 +54,8 @@ export const Route = createFileRoute('/')({
    return { stats, todayPick, last14Days, accSlate, last14DaysAcc, expertPick, last14DaysExpert };
  },
  // Client-side caching for fast navigation
- staleTime: 10 * 60 * 1000, // 10 minutes - data stays fresh
- gcTime: 30 * 60 * 1000, // 30 minutes - keep in memory
+ staleTime: 20 * 60 * 1000, // 20 minutes - data stays fresh
+ gcTime: 60 * 60 * 1000, // 60 minutes - keep in memory
  component: Index,
 });
 

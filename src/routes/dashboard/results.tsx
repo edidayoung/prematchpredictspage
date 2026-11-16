@@ -130,14 +130,14 @@ function ResultsPage() {
   const getStatusColor = (status: string | null) => {
     switch (status) {
       case "won":
-        return "bg-success/20 border-success text-success";
+        return "bg-[#10B981]/20 border-[#10B981] text-[#10B981]";
       case "lost":
         return "bg-destructive/20 border-destructive text-destructive";
       case "push":
       case "void":
         return "bg-muted border-border text-muted-foreground";
       case "pending":
-        return "bg-[#10B981]/20 border-[#10B981] text-[#10B981]";
+        return "bg-cyan-500/20 border-cyan-500 text-cyan-500";
       default:
         return "bg-secondary/40 border-border text-muted-foreground";
     }
@@ -234,10 +234,10 @@ function ResultsPage() {
                 {pick && (
                   <div className="flex h-full items-center justify-center">
                     <span className={`text-xl sm:text-2xl font-bold ${
-                      pick.status === "won" ? "text-success" :
+                      pick.status === "won" ? "text-[#10B981]" :
                       pick.status === "lost" ? "text-destructive" :
                       pick.status === "push" || pick.status === "void" ? "text-muted-foreground" :
-                      "text-[#10B981]"
+                      "text-cyan-500"
                     }`}>
                       {getStatusIcon(pick.status)}
                     </span>
@@ -277,8 +277,8 @@ function ResultsPage() {
       {/* Legend */}
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:gap-4 rounded-xl border border-border bg-card p-4">
         <div className="flex items-center gap-1.5">
-          <div className="flex h-7 w-7 items-center justify-center rounded border border-success bg-success/20 flex-shrink-0">
-            <span className="text-sm font-bold text-success">✓</span>
+          <div className="flex h-7 w-7 items-center justify-center rounded border border-[#10B981] bg-[#10B981]/20 flex-shrink-0">
+            <span className="text-sm font-bold text-[#10B981]">✓</span>
           </div>
           <span className="text-xs font-medium text-foreground whitespace-nowrap">Win</span>
         </div>
@@ -295,8 +295,8 @@ function ResultsPage() {
           <span className="text-xs font-medium text-foreground whitespace-nowrap">Push</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <div className="flex h-7 w-7 items-center justify-center rounded border border-[#10B981] bg-[#10B981]/20 flex-shrink-0">
-            <span className="text-sm font-bold text-[#10B981]">⋯</span>
+          <div className="flex h-7 w-7 items-center justify-center rounded border border-cyan-500 bg-cyan-500/20 flex-shrink-0">
+            <span className="text-sm font-bold text-cyan-500">⋯</span>
           </div>
           <span className="text-xs font-medium text-foreground whitespace-nowrap">Pending</span>
         </div>
