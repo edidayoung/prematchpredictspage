@@ -66,6 +66,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
 async function handleCreateTracker(req: VercelRequest, res: VercelResponse, userId: string) {
   const MIN_BASE_STAKE = 100;
+  const MAX_TRACKERS_PER_USER = 3;
   
   // Level multipliers for calculating minimum bankroll
   const LEVEL_MULTIPLIERS = {
@@ -78,6 +79,23 @@ async function handleCreateTracker(req: VercelRequest, res: VercelResponse, user
 
   if (!name || !startingBankroll) {
     return res.status(400).json({ error: "Missing name or startingBankroll" });
+  }
+
+  // Check current tracker count for this user
+  const { data: existingTrackers, error: countError } = await supabase
+    .from("edidangle_trackers")
+    .select("id")
+    .eq("user_id", userId);
+
+  if (countError) {
+    console.error("[EDIDANGLE] Error checking tracker count:", countError);
+    return res.status(500).json({ error: "Failed to check tracker limit" });
+  }
+
+  if (existingTrackers && existingTrackers.length >= MAX_TRACKERS_PER_USER) {
+    return res.status(400).json({
+      error: `Maximum of ${MAX_TRACKERS_PER_USER} trackers reached. Delete a tracker to create a new one.`,
+    });
   }
 
   const selectedMaxLevel = Number(maxLevel);

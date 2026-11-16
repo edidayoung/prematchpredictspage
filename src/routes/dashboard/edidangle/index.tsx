@@ -8,8 +8,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { AlertCircle, Plus, TrendingUp } from "lucide-react";
+import { AlertCircle, Plus, TrendingUp, Trash2 } from "lucide-react";
 import { PageLoader } from "@/components/ui/page-loader";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 type EdidangleTracker = {
   id: string;
@@ -60,6 +70,13 @@ function EdidanglePage() {
   const [maxLevel, setMaxLevel] = useState<6 | 7 | 8>(6);
   const [error, setError] = useState("");
   const [isCreating, setIsCreating] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [trackerToDelete, setTrackerToDelete] = useState<EdidangleTracker | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const MAX_TRACKERS = 3;
+  const trackerCount = trackers.length;
+  const canCreateMore = trackerCount < MAX_TRACKERS;
 
   // Fetch trackers on mount (client-side only)
   useEffect(() => {
@@ -130,6 +147,12 @@ function EdidanglePage() {
       return;
     }
 
+    // Check tracker limit
+    if (trackerCount >= MAX_TRACKERS) {
+      setError(`You've reached the maximum of ${MAX_TRACKERS} trackers. Delete one to create a new tracker.`);
+      return;
+    }
+
     setIsCreating(true);
     try {
       // Get auth session token
@@ -182,6 +205,63 @@ function EdidanglePage() {
     }
   };
 
+  const handleDeleteClick = (tracker: EdidangleTracker, e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent card click navigation
+    setTrackerToDelete(tracker);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!trackerToDelete) return;
+
+    setIsDeleting(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session) {
+        throw new Error("Not authenticated");
+      }
+
+      const response = await fetch("/api/edidangle", {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          action: "delete",
+          trackerId: trackerToDelete.id,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Failed to delete tracker");
+      }
+
+      // Refresh trackers list
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const { data } = await supabase
+          .from("edidangle_trackers")
+          .select("*")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false });
+        
+        if (data) setTrackers(data as EdidangleTracker[]);
+      }
+
+      setDeleteDialogOpen(false);
+      setTrackerToDelete(null);
+    } catch (err) {
+      console.error("Delete error:", err);
+      alert(err instanceof Error ? err.message : "Failed to delete tracker");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   const getWinRate = (tracker: EdidangleTracker) => {
     if (tracker.total_bets === 0) return "0%";
     return `${Math.round((tracker.wins / tracker.total_bets) * 100)}%`;
@@ -200,19 +280,23 @@ function EdidanglePage() {
         </div>
       ) : (
         <>
-          <div className="flex justify-between items-center mb-6">
-        <div>
-          <h1 className="text-3xl font-bold">Edidangle Trackers</h1>
-          <p className="text-muted-foreground">Progressive doubling stake strategy</p>
-        </div>
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold">Edidangle Trackers</h1>
+              <p className="text-sm text-muted-foreground">Progressive doubling stake strategy</p>
+            </div>
 
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogTrigger asChild>
-              <Button>
-                <Plus className="w-4 h-4 mr-2" />
-                New Tracker
-              </Button>
-            </DialogTrigger>
+            <div className="flex items-center gap-2 sm:gap-3">
+              <Badge variant="outline" className="text-xs sm:text-sm px-2 sm:px-3 py-1 whitespace-nowrap">
+                {trackerCount}/{MAX_TRACKERS} trackers
+              </Badge>
+              <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button disabled={!canCreateMore} size="sm" className="whitespace-nowrap">
+                    <Plus className="w-4 h-4 sm:mr-2" />
+                    <span className="hidden sm:inline">New Tracker</span>
+                  </Button>
+                </DialogTrigger>
             <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Create Edidangle Tracker</DialogTitle>
@@ -327,7 +411,8 @@ function EdidanglePage() {
               </div>
             </DialogContent>
           </Dialog>
-        </div>
+            </div>
+          </div>
 
       {/* Main Content */}
       <div className="space-y-4">
@@ -350,7 +435,7 @@ function EdidanglePage() {
             {trackers.map((tracker) => (
               <Card
                 key={tracker.id}
-                className="cursor-pointer hover:shadow-lg transition-shadow"
+                className="cursor-pointer hover:shadow-lg transition-shadow relative"
                 onClick={() => navigate({ to: `/dashboard/edidangle/${tracker.id}` })}
               >
                 <CardHeader>
@@ -413,6 +498,29 @@ function EdidanglePage() {
           </div>
         )}
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Tracker?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete <strong>{trackerToDelete?.name}</strong>? 
+              This will permanently delete the tracker and all its bet history. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteConfirm}
+              disabled={isDeleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isDeleting ? "Deleting..." : "Delete Tracker"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
         </>
       )}
     </div>
