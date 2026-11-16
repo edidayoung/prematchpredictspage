@@ -135,9 +135,9 @@ function ResultsPage() {
         return "bg-destructive/20 border-destructive text-destructive";
       case "push":
       case "void":
-        return "bg-muted border-border text-muted-foreground";
+        return "bg-gray-600 border-gray-500 text-gray-300";
       case "pending":
-        return "bg-cyan-500/20 border-cyan-500 text-cyan-500";
+        return "bg-white border-gray-300 text-gray-700";
       default:
         return "bg-secondary/40 border-border text-muted-foreground";
     }
@@ -236,8 +236,8 @@ function ResultsPage() {
                     <span className={`text-xl sm:text-2xl font-bold ${
                       pick.status === "won" ? "text-[#10B981]" :
                       pick.status === "lost" ? "text-destructive" :
-                      pick.status === "push" || pick.status === "void" ? "text-muted-foreground" :
-                      "text-cyan-500"
+                      pick.status === "push" || pick.status === "void" ? "text-gray-300" :
+                      "text-gray-700"
                     }`}>
                       {getStatusIcon(pick.status)}
                     </span>
@@ -289,14 +289,14 @@ function ResultsPage() {
           <span className="text-xs font-medium text-foreground whitespace-nowrap">Loss</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <div className="flex h-7 w-7 items-center justify-center rounded border border-border bg-muted flex-shrink-0">
-            <span className="text-sm font-bold text-muted-foreground">−</span>
+          <div className="flex h-7 w-7 items-center justify-center rounded border border-gray-500 bg-gray-600 flex-shrink-0">
+            <span className="text-sm font-bold text-gray-300">−</span>
           </div>
           <span className="text-xs font-medium text-foreground whitespace-nowrap">Push</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <div className="flex h-7 w-7 items-center justify-center rounded border border-cyan-500 bg-cyan-500/20 flex-shrink-0">
-            <span className="text-sm font-bold text-cyan-500">⋯</span>
+          <div className="flex h-7 w-7 items-center justify-center rounded border border-gray-300 bg-white flex-shrink-0">
+            <span className="text-sm font-bold text-gray-700">⋯</span>
           </div>
           <span className="text-xs font-medium text-foreground whitespace-nowrap">Pending</span>
         </div>
@@ -334,8 +334,8 @@ function PickDetailModal({ pick, open, onClose }: { pick: DailyPick; open: boole
             <span className={`rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${
               pick.status === "won" ? "bg-success/15 text-success" :
               pick.status === "lost" ? "bg-destructive/15 text-destructive" :
-              pick.status === "push" || pick.status === "void" ? "bg-muted text-muted-foreground" :
-              "bg-cyan-600/15 text-cyan-600"
+              pick.status === "push" || pick.status === "void" ? "bg-gray-600 text-gray-300" :
+              "bg-white text-gray-700 border border-gray-300"
             }`}>
               {pick.status?.toUpperCase() || 'PENDING'}
             </span>
