@@ -3,10 +3,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Target, TrendingUp, Wallet, Activity, DollarSign, Shield } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Target, TrendingUp, Wallet, Activity, DollarSign, Shield, Lock, ArrowRight } from "lucide-react";
 import { LocationTimeBadge } from "@/components/site/location-time-badge";
 import { ShufflingStatCard } from "@/components/ui/shuffling-stat-card";
 import { PageLoader } from "@/components/ui/page-loader";
+import { useSubscription, hasActiveSubscription } from "@/lib/hooks/useSubscription";
+import { useNavigate } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/dashboard/")({
   component: DashboardPage,
@@ -61,6 +64,8 @@ function getGreeting() {
 }
 
 function DashboardPage() {
+  const navigate = useNavigate();
+  const { status, isLoading: subscriptionLoading } = useSubscription();
   const [username, setUsername] = useState("");
   const [todaysPick, setTodaysPick] = useState<DailyPick | null>(null);
   const [platformStats, setPlatformStats] = useState<PlatformStats>({
@@ -211,51 +216,83 @@ function DashboardPage() {
         </div>
       </div>
 
-      {/* Today's Pick Detail - Show FIRST with color-coded background */}
+      {/* Today's Pick Detail - Show FIRST with blur for unpaid users */}
       {todaysPick && (
-        <Card className={`mb-6 ${
-          todaysPick.status === 'won' ? 'bg-success/5 border-success/30' :
-          todaysPick.status === 'lost' ? 'bg-destructive/5 border-destructive/30' :
-          'bg-muted/30 border-border'
-        }`}>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle>Today's Pick</CardTitle>
-              <Badge variant="default">{todaysPick.confidence}% Confidence</Badge>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div>
-                <p className="text-sm text-muted-foreground mb-1">{todaysPick.sport_title}</p>
-                <h3 className="text-2xl font-bold">
-                  {todaysPick.home_team} vs {todaysPick.away_team}
-                </h3>
-                <p className="text-sm text-muted-foreground mt-1">
-                  {new Date(todaysPick.commence_time).toLocaleString('en-US', {
-                    month: 'short',
-                    day: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                </p>
+        <div className="relative mb-6">
+          <Card className={`${
+            todaysPick.status === 'won' ? 'bg-success/5 border-success/30' :
+            todaysPick.status === 'lost' ? 'bg-destructive/5 border-destructive/30' :
+            'bg-muted/30 border-border'
+          } ${!hasActiveSubscription(status) ? 'blur-md pointer-events-none select-none' : ''}`}>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle>Today's Pick</CardTitle>
+                <Badge variant="default">{todaysPick.confidence}% Confidence</Badge>
               </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div>
+                  <p className="text-sm text-muted-foreground mb-1">{todaysPick.sport_title}</p>
+                  <h3 className="text-2xl font-bold">
+                    {todaysPick.home_team} vs {todaysPick.away_team}
+                  </h3>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    {new Date(todaysPick.commence_time).toLocaleString('en-US', {
+                      month: 'short',
+                      day: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </p>
+                </div>
 
-              <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground mb-1">Market</p>
-                    <p className="text-xl font-semibold">{todaysPick.selection} {todaysPick.line}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm text-muted-foreground mb-1">Odds</p>
-                    <p className="text-2xl font-bold text-primary">{todaysPick.odds.toFixed(2)}</p>
+                <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-muted-foreground mb-1">Market</p>
+                      <p className="text-xl font-semibold">{todaysPick.selection} {todaysPick.line}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm text-muted-foreground mb-1">Odds</p>
+                      <p className="text-2xl font-bold text-primary">{todaysPick.odds.toFixed(2)}</p>
+                    </div>
                   </div>
                 </div>
               </div>
+            </CardContent>
+          </Card>
+
+          {/* Lock Overlay for unpaid users */}
+          {!hasActiveSubscription(status) && (
+            <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-background/60 via-background/80 to-background/90 backdrop-blur-sm rounded-lg">
+              <div className="max-w-sm p-6 text-center space-y-3">
+                <div className="mx-auto w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                  <Lock className="w-6 h-6 text-primary" />
+                </div>
+                
+                <h3 className="text-lg font-bold">Subscribe to View Pick</h3>
+                
+                <p className="text-sm text-muted-foreground">
+                  Get full access to today's prediction with detailed analysis and odds
+                </p>
+
+                <Button
+                  onClick={() => navigate({ to: "/dashboard/subscription" })}
+                  size="sm"
+                  className="w-full"
+                >
+                  Unlock Now
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
+
+                <p className="text-xs text-muted-foreground">
+                  Starting from ₦4,227 for 2 weeks
+                </p>
+              </div>
             </div>
-          </CardContent>
-        </Card>
+          )}
+        </div>
       )}
 
       {/* Stats Grid - 2 columns on mobile, 3 on desktop */}

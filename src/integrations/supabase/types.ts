@@ -542,6 +542,75 @@ export type Database = {
           }
         ]
       }
+      user_profiles: {
+        Row: {
+          id: string
+          username: string
+          subscription_status: string
+          subscription_plan: string | null
+          subscription_end_date: string | null
+          paystack_customer_code: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id: string
+          username: string
+          subscription_status?: string
+          subscription_plan?: string | null
+          subscription_end_date?: string | null
+          paystack_customer_code?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          username?: string
+          subscription_status?: string
+          subscription_plan?: string | null
+          subscription_end_date?: string | null
+          paystack_customer_code?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      payment_transactions: {
+        Row: {
+          id: string
+          user_id: string
+          paystack_reference: string
+          amount: number
+          currency: string
+          plan: string
+          status: string
+          paid_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          paystack_reference: string
+          amount: number
+          currency?: string
+          plan: string
+          status?: string
+          paid_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          paystack_reference?: string
+          amount?: number
+          currency?: string
+          plan?: string
+          status?: string
+          paid_at?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
       handicap_accumulators: {
         Row: {
           id: string

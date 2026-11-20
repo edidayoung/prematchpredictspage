@@ -18,6 +18,8 @@ import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardEdidangleRouteImport } from './routes/dashboard/edidangle'
 import { Route as DashboardResultsRouteImport } from './routes/dashboard/results'
+import { Route as DashboardSubscriptionRouteImport } from './routes/dashboard/subscription'
+import { Route as PaymentCallbackRouteImport } from './routes/payment/callback'
 import { Route as DashboardEdidangleIndexRouteImport } from './routes/dashboard/edidangle/index'
 import { Route as DashboardEdidangleTrackerIdRouteImport } from './routes/dashboard/edidangle/$trackerId'
 
@@ -66,6 +68,16 @@ const DashboardResultsRoute = DashboardResultsRouteImport.update({
   path: '/results',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardSubscriptionRoute = DashboardSubscriptionRouteImport.update({
+  id: '/subscription',
+  path: '/subscription',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const PaymentCallbackRoute = PaymentCallbackRouteImport.update({
+  id: '/payment/callback',
+  path: '/payment/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardEdidangleIndexRoute = DashboardEdidangleIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -87,6 +99,8 @@ export interface FileRoutesByFullPath {
   '/auth/callback': typeof AuthCallbackRoute
   '/dashboard/edidangle': typeof DashboardEdidangleRouteWithChildren
   '/dashboard/results': typeof DashboardResultsRoute
+  '/dashboard/subscription': typeof DashboardSubscriptionRoute
+  '/payment/callback': typeof PaymentCallbackRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/edidangle/$trackerId': typeof DashboardEdidangleTrackerIdRoute
   '/dashboard/edidangle/': typeof DashboardEdidangleIndexRoute
@@ -98,6 +112,8 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/dashboard/results': typeof DashboardResultsRoute
+  '/dashboard/subscription': typeof DashboardSubscriptionRoute
+  '/payment/callback': typeof PaymentCallbackRoute
   '/dashboard': typeof DashboardIndexRoute
   '/dashboard/edidangle/$trackerId': typeof DashboardEdidangleTrackerIdRoute
   '/dashboard/edidangle': typeof DashboardEdidangleIndexRoute
@@ -112,6 +128,8 @@ export interface FileRoutesById {
   '/auth/callback': typeof AuthCallbackRoute
   '/dashboard/edidangle': typeof DashboardEdidangleRouteWithChildren
   '/dashboard/results': typeof DashboardResultsRoute
+  '/dashboard/subscription': typeof DashboardSubscriptionRoute
+  '/payment/callback': typeof PaymentCallbackRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/edidangle/$trackerId': typeof DashboardEdidangleTrackerIdRoute
   '/dashboard/edidangle/': typeof DashboardEdidangleIndexRoute
@@ -127,6 +145,8 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/dashboard/edidangle'
     | '/dashboard/results'
+    | '/dashboard/subscription'
+    | '/payment/callback'
     | '/dashboard/'
     | '/dashboard/edidangle/$trackerId'
     | '/dashboard/edidangle/'
@@ -138,6 +158,8 @@ export interface FileRouteTypes {
     | '/signup'
     | '/auth/callback'
     | '/dashboard/results'
+    | '/dashboard/subscription'
+    | '/payment/callback'
     | '/dashboard'
     | '/dashboard/edidangle/$trackerId'
     | '/dashboard/edidangle'
@@ -151,6 +173,8 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/dashboard/edidangle'
     | '/dashboard/results'
+    | '/dashboard/subscription'
+    | '/payment/callback'
     | '/dashboard/'
     | '/dashboard/edidangle/$trackerId'
     | '/dashboard/edidangle/'
@@ -163,6 +187,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
+  PaymentCallbackRoute: typeof PaymentCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -230,6 +255,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardResultsRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/subscription': {
+      id: '/dashboard/subscription'
+      path: '/subscription'
+      fullPath: '/dashboard/subscription'
+      preLoaderRoute: typeof DashboardSubscriptionRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/payment/callback': {
+      id: '/payment/callback'
+      path: '/payment/callback'
+      fullPath: '/payment/callback'
+      preLoaderRoute: typeof PaymentCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard/edidangle/': {
       id: '/dashboard/edidangle/'
       path: '/'
@@ -263,12 +302,14 @@ const DashboardEdidangleRouteWithChildren =
 interface DashboardRouteChildren {
   DashboardEdidangleRoute: typeof DashboardEdidangleRouteWithChildren
   DashboardResultsRoute: typeof DashboardResultsRoute
+  DashboardSubscriptionRoute: typeof DashboardSubscriptionRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardEdidangleRoute: DashboardEdidangleRouteWithChildren,
   DashboardResultsRoute: DashboardResultsRoute,
+  DashboardSubscriptionRoute: DashboardSubscriptionRoute,
   DashboardIndexRoute: DashboardIndexRoute,
 }
 
@@ -283,6 +324,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
   AuthCallbackRoute: AuthCallbackRoute,
+  PaymentCallbackRoute: PaymentCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

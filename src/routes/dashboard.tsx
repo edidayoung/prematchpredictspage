@@ -97,6 +97,7 @@ function DashboardLayout() {
     { name: "Overview", path: "/dashboard", icon: LayoutDashboard },
     { name: "Edidangle", path: "/dashboard/edidangle", icon: Shield },
     { name: "Results", path: "/dashboard/results", icon: TrendingUp },
+    { name: "Subscription", path: "/dashboard/subscription", icon: User },
   ];
 
   const isActive = (path: string) => {
