@@ -61,9 +61,9 @@ export const Route = createFileRoute('/')({
 
 const faqs = [
  ['How are the predictions created?', 'PrematchPredicts uses a model built on AI and calculations to assess sporting events. Predictions are informed estimates, not guarantees of an outcome.'],
- ['What is included in the 7-day trial?', 'The trial includes all Pro features, including detailed analysis, advanced analytics, alerts, and unlimited trackers, for seven days.'],
- ['What is the difference between Free and Pro?', 'Free includes daily rollover picks and basic stats. Pro includes full dashboard access, detailed analysis, unlimited trackers, advanced analytics, and new-pick alerts.'],
- ['How does lifetime access work?', 'The proposed lifetime option is a one-time payment for access to your chosen plan rather than a recurring monthly or yearly subscription. Final terms and availability will be confirmed before payments open.'],
+ ['What is included in my subscription?', 'All plans include full dashboard access, detailed analysis, advanced analytics, alerts, and unlimited trackers.'],
+ ['What is the difference between 2 weeks and 1 month?', '2 weeks is great for testing the platform. 1 month offers better value with 12% savings compared to two 2-week periods.'],
+ ['Can I cancel anytime?', 'Yes, you can cancel your subscription at any time. Your access will continue until the end of your billing period.'],
  ['Are winning predictions guaranteed?', 'No. Every prediction can lose, and past performance does not ensure future results. Set a budget, never chase losses, and only stake what you can afford to lose.'],
 ];
 
@@ -212,7 +212,7 @@ function Index() {
          animate={{ opacity: 1, y: 0 }}
          transition={{ duration: 0.8, delay: 0.6, ease: "easeOut" }}
        >
-         <Button variant="hero" size="lg" className="h-12 text-xs whitespace-nowrap" asChild><a href="/signup">7 Days Free<ArrowUpRight /></a></Button><Button variant="heroOutline" size="lg" className="h-12 text-xs whitespace-nowrap" asChild><a href="#features" onClick={(e) => handleNavClick(e, '#features')}>Explore<ArrowRight/></a></Button>
+         <Button variant="hero" size="lg" className="h-12 text-xs whitespace-nowrap" asChild><a href="/signup">Get Started<ArrowUpRight /></a></Button><Button variant="heroOutline" size="lg" className="h-12 text-xs whitespace-nowrap" asChild><a href="#features" onClick={(e) => handleNavClick(e, '#features')}>Explore<ArrowRight/></a></Button>
        </motion.div>
        <motion.div 
          className="hero-fine"
@@ -220,7 +220,7 @@ function Index() {
          animate={{ opacity: 1 }}
          transition={{ duration: 0.8, delay: 0.8, ease: "easeOut" }}
        >
-         <span><Check/>7-day full-access trial</span><span><Check/>All sports. One platform.</span>
+         <span><Check/>2 weeks or 1 month plans</span><span><Check/>All sports. One platform.</span>
        </motion.div>
      </motion.div>
      <div className="hero-caption"><Activity size={13}/> POWERED BY DATA. BUILT FOR THE GAME.</div>
