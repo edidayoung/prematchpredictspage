@@ -36,3 +36,6 @@ ARCHITECTURE.md
 FIXES-APPLIED.md
 GOOGLE-OAUTH-SETUP.md
 QUICK-START.md
+
+# Admin commands (contains sensitive data)
+ADMIN_COMMANDS.md

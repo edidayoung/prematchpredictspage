@@ -20,8 +20,12 @@ import {
   Zap,
   Target,
   Calendar,
-  PlayCircle
+  PlayCircle,
+  Lock,
+  CreditCard
 } from "lucide-react";
+import { useSubscription, hasActiveSubscription } from "@/lib/hooks/useSubscription";
+import { useNavigate } from "@tanstack/react-router";
 
 interface HowToMakeMoneyModalProps {
   open: boolean;
@@ -32,6 +36,83 @@ export function HowToMakeMoneyModal({ open, onOpenChange }: HowToMakeMoneyModalP
   const [currentStep, setCurrentStep] = useState(0);
 
   const steps = [
+    {
+      title: "Step 0: Subscribe First!",
+      icon: CreditCard,
+      content: (
+        <div className="space-y-4">
+          <div className="p-6 bg-gradient-to-br from-primary/20 to-primary/10 border-2 border-primary/40 rounded-lg text-center">
+            <CreditCard className="w-16 h-16 text-primary mx-auto mb-4" />
+            <h3 className="text-2xl font-bold mb-2">Subscribe to Get Started</h3>
+            <p className="text-base text-muted-foreground">
+              Before you can start making money, you need an active subscription to unlock full access.
+            </p>
+          </div>
+
+          <div className="p-4 bg-gradient-to-br from-cyan-500/10 to-blue-500/10 border border-cyan-500/30 rounded-lg">
+            <h4 className="font-semibold text-cyan-600 mb-3 flex items-center gap-2">
+              <Lock className="w-4 h-4" />
+              What You'll Unlock:
+            </h4>
+            <div className="space-y-3 text-sm">
+              <div className="flex items-start gap-2">
+                <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-semibold">Daily Picks:</span> Access to all predictions and analysis posted daily at 1:00 AM
+                </div>
+              </div>
+              <div className="flex items-start gap-2">
+                <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-semibold">Edidangle Trackers:</span> Create unlimited profit trackers with progressive staking system
+                </div>
+              </div>
+              <div className="flex items-start gap-2">
+                <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-semibold">Full Results Access:</span> View all historical results and performance data
+                </div>
+              </div>
+              <div className="flex items-start gap-2">
+                <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-semibold">Auto-Settlement:</span> Trackers automatically settle when games finish
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-4 bg-gradient-to-br from-green-500/10 to-emerald-500/10 border border-green-500/30 rounded-lg">
+            <h4 className="font-semibold text-green-600 mb-3">Affordable Plans:</h4>
+            <div className="space-y-2 text-sm">
+              <div className="flex items-center justify-between p-3 bg-background/50 rounded-lg">
+                <div>
+                  <p className="font-semibold">2 Weeks</p>
+                  <p className="text-muted-foreground">Perfect for trying out</p>
+                </div>
+                <span className="font-bold text-lg text-green-600">₦3,504</span>
+              </div>
+              <div className="flex items-center justify-between p-3 bg-background/50 rounded-lg">
+                <div>
+                  <p className="font-semibold">1 Month</p>
+                  <p className="text-muted-foreground">Best value - Save 12%</p>
+                </div>
+                <span className="font-bold text-lg text-green-600">₦6,142</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
+            <p className="text-sm flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+              <span>
+                Go to the <span className="font-semibold">Subscription</span> tab in the sidebar to choose your plan and start making money today!
+              </span>
+            </p>
+          </div>
+        </div>
+      )
+    },
     {
       title: "Welcome to PrematchPredicts!",
       icon: Target,

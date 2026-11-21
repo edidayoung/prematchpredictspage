@@ -158,7 +158,7 @@ function Index() {
  }, []);
  
  return <>
-  <header className={cn("site-header", scrolled && "site-header-scrolled")}><Brand /><nav className="nav-links" aria-label="Main navigation">{nav}</nav><div className="header-actions"><Button variant="ghost" className="header-signin text-xs" asChild><a href="/login">Sign in</a></Button><Button variant="hero" className="text-xs" asChild><a href="/signup">Get started<ArrowUpRight /></a></Button><Button variant="ghost" size="icon" className="mobile-menu" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu(!menu)}>{menu ? <X/> : <Menu/>}</Button></div></header>
+  <header className={cn("site-header", scrolled && "site-header-scrolled")}><Brand /><nav className="nav-links" aria-label="Main navigation">{nav}</nav><div className="header-actions"><Button variant="ghost" className="header-signin text-xs" asChild><a href="/login">Sign in</a></Button><Button variant="hero" className="text-xs" asChild><a href="/signup">Sign Up<ArrowUpRight /></a></Button><Button variant="ghost" size="icon" className="mobile-menu" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu(!menu)}>{menu ? <X/> : <Menu/>}</Button></div></header>
   <AnimatePresence>
     {menu && (
       <motion.nav 

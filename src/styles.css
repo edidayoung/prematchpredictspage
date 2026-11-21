@@ -188,3 +188,18 @@
 .animate-pulse-ring {
   animation:pulse-ring 3s ease-in-out infinite;
 }
+
+
+/* Shimmer animation for unlock button */
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer 2s infinite;
+}

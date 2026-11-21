@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet, useNavigate, useLocation, redirect } from "@tanstack/react-router";
 import { useEffect, useState, useRef } from "react";
 import { getCurrentUser, signOut } from "@/lib/auth";
-import { LayoutDashboard, Shield, LogOut, Menu, X, TrendingUp, Moon, Sun, User, HelpCircle, Loader2 } from "lucide-react";
+import { LayoutDashboard, Shield, LogOut, Menu, X, TrendingUp, Moon, Sun, User, HelpCircle, Loader2, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { HowToMakeMoneyModal } from "@/components/how-to-make-money-modal";
 import { LocationTimeBadge } from "@/components/site/location-time-badge";
+import { useSubscription } from "@/lib/hooks/useSubscription";
 
 export const Route = createFileRoute("/dashboard")({
   component: DashboardLayout,
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/dashboard")({
 function DashboardLayout() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { status } = useSubscription();
   
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [username, setUsername] = useState("");
@@ -175,7 +177,15 @@ function DashboardLayout() {
           <div className="shrink-0 border-t border-border p-4">
             <div className="mb-2.5 rounded-lg bg-secondary/40 px-3 py-2.5">
               <p className="text-[11px] font-medium text-muted-foreground">Logged in as</p>
-              <p className="mt-0.5 text-sm font-semibold text-foreground">@{username}</p>
+              <div className="mt-0.5 flex items-center gap-2">
+                <p className="text-sm font-semibold text-foreground">@{username}</p>
+                {status === "active" && (
+                  <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 text-[10px] font-bold text-white shadow-lg shadow-cyan-500/50">
+                    <Crown className="h-3 w-3" />
+                    PRO
+                  </div>
+                )}
+              </div>
             </div>
             <div className="space-y-2">
               <Button

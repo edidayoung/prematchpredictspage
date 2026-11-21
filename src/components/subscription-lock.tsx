@@ -50,29 +50,36 @@ export function SubscriptionLock({
 
       {/* Lock Overlay */}
       <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-background/80 via-background/90 to-background/95 backdrop-blur-sm">
-        <div className="max-w-md p-8 text-center space-y-4">
-          <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
-            <Lock className="w-8 h-8 text-primary" />
+        <div className="max-w-md p-8 text-center space-y-6">
+          <div className="mx-auto w-20 h-20 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center ring-4 ring-primary/10 shadow-lg shadow-primary/20">
+            <Lock className="w-10 h-10 text-primary" />
           </div>
           
-          <h3 className="text-2xl font-bold">Premium Feature</h3>
-          
-          <p className="text-muted-foreground">
-            {message}
-          </p>
+          <div className="space-y-2">
+            <h3 className="text-3xl font-bold bg-gradient-to-r from-primary via-primary to-primary/80 bg-clip-text text-transparent">
+              Subscribe to View Pick
+            </h3>
+            
+            <p className="text-base text-muted-foreground">
+              Get full access to today's prediction with detailed analysis and odds
+            </p>
+          </div>
 
-          <div className="pt-4 space-y-3">
+          <div className="pt-2">
             <Button
               onClick={() => navigate({ to: "/dashboard/subscription" })}
               size="lg"
-              className="w-full"
+              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-lg h-14 shadow-2xl shadow-primary/50 hover:shadow-primary/70 transition-all duration-300 hover:scale-[1.02] group relative overflow-hidden"
             >
-              Unlock Full Access
-              <ArrowRight className="ml-2 h-4 w-4" />
+              <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer" />
+              <span className="relative flex items-center justify-center gap-2">
+                Unlock Now
+                <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform animate-pulse" />
+              </span>
             </Button>
 
-            <p className="text-xs text-muted-foreground">
-              Starting from ₦4,227 for 2 weeks
+            <p className="text-sm text-muted-foreground mt-4 font-medium">
+              Starting from <span className="text-primary font-bold">₦4,227</span> for 2 weeks
             </p>
           </div>
         </div>

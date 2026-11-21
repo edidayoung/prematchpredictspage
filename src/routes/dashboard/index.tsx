@@ -1,15 +1,54 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useState, useEffect } from "react";
+import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Target, TrendingUp, Wallet, Activity, DollarSign, Shield, Lock, ArrowRight } from "lucide-react";
+import { Target, TrendingUp, Wallet, Activity, DollarSign, Shield, Lock, ArrowRight, Crown } from "lucide-react";
 import { LocationTimeBadge } from "@/components/site/location-time-badge";
 import { ShufflingStatCard } from "@/components/ui/shuffling-stat-card";
 import { PageLoader } from "@/components/ui/page-loader";
 import { useSubscription, hasActiveSubscription } from "@/lib/hooks/useSubscription";
 import { useNavigate } from "@tanstack/react-router";
+
+// Base prices in USD (same as subscription page)
+const BASE_PRICES = {
+  two_week: 2.59,
+};
+
+// Default fallback rate
+const fallbackRate = 1630;
+
+// Fetch live exchange rate
+async function fetchExchangeRate(): Promise<number> {
+  try {
+    const response = await fetch('https://api.exchangerate-api.com/v4/latest/USD');
+    if (!response.ok) throw new Error('Failed to fetch rates');
+    const data = await response.json();
+    return data.rates.NGN;
+  } catch (error) {
+    console.warn('[PRICING] Using fallback rate:', error);
+    return fallbackRate;
+  }
+}
+
+// Pricing display component
+function PricingText() {
+  const [price, setPrice] = React.useState(Math.round(BASE_PRICES.two_week * fallbackRate));
+
+  React.useEffect(() => {
+    fetchExchangeRate().then(rate => {
+      setPrice(Math.round(BASE_PRICES.two_week * rate));
+    });
+  }, []);
+
+  return (
+    <p className="text-sm text-muted-foreground font-medium">
+      Starting from <span className="text-primary font-bold">₦{price.toLocaleString()}</span> for 2 weeks
+    </p>
+  );
+}
 
 export const Route = createFileRoute("/dashboard/")({
   component: DashboardPage,
@@ -202,8 +241,18 @@ function DashboardPage() {
       <div className="mb-6 sm:mb-8">
         <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <h1 className="text-2xl font-bold text-foreground sm:text-3xl">
-              {getGreeting()} 👋 {username}
+            <h1 className="text-2xl font-bold text-foreground sm:text-3xl flex items-center gap-2 flex-wrap">
+              <span className="flex items-center gap-2">
+                {getGreeting()} 👋 {username}
+                {hasActiveSubscription(status) && (
+                  <Crown className="w-6 h-6 text-cyan-500 inline-block" />
+                )}
+              </span>
+              {hasActiveSubscription(status) && (
+                <Badge className="bg-gradient-to-r from-cyan-400 to-blue-500 text-white border-0 shadow-lg shadow-cyan-500/50 px-2 py-0.5 text-xs font-bold">
+                  PRO
+                </Badge>
+              )}
             </h1>
             <p className="mt-2 text-sm text-muted-foreground sm:text-base">
               Here's your prediction overview. Keep winning!
@@ -266,29 +315,34 @@ function DashboardPage() {
           {/* Lock Overlay for unpaid users */}
           {!hasActiveSubscription(status) && (
             <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-background/60 via-background/80 to-background/90 backdrop-blur-sm rounded-lg">
-              <div className="max-w-sm p-6 text-center space-y-3">
-                <div className="mx-auto w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Lock className="w-6 h-6 text-primary" />
+              <div className="max-w-sm p-6 text-center space-y-4">
+                <div className="mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center ring-4 ring-primary/10 shadow-lg shadow-primary/20">
+                  <Lock className="w-8 h-8 text-primary" />
                 </div>
                 
-                <h3 className="text-lg font-bold">Subscribe to View Pick</h3>
-                
-                <p className="text-sm text-muted-foreground">
-                  Get full access to today's prediction with detailed analysis and odds
-                </p>
+                <div className="space-y-1">
+                  <h3 className="text-2xl font-bold bg-gradient-to-r from-primary via-primary to-primary/80 bg-clip-text text-transparent">
+                    Subscribe to View Pick
+                  </h3>
+                  
+                  <p className="text-sm text-muted-foreground">
+                    Get full access to today's prediction with detailed analysis and odds
+                  </p>
+                </div>
 
                 <Button
                   onClick={() => navigate({ to: "/dashboard/subscription" })}
-                  size="sm"
-                  className="w-full"
+                  size="lg"
+                  className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-2xl shadow-primary/50 hover:shadow-primary/70 transition-all duration-300 hover:scale-[1.02] group relative overflow-hidden"
                 >
-                  Unlock Now
-                  <ArrowRight className="ml-2 h-4 w-4" />
+                  <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer" />
+                  <span className="relative flex items-center justify-center gap-2">
+                    Unlock Now
+                    <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform animate-pulse" />
+                  </span>
                 </Button>
 
-                <p className="text-xs text-muted-foreground">
-                  Starting from ₦4,227 for 2 weeks
-                </p>
+                <PricingText />
               </div>
             </div>
           )}

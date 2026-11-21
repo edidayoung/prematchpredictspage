@@ -1,13 +1,55 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Lock, ArrowRight } from "lucide-react";
 import { useState } from "react";
+import * as React from "react";
 import {
   Dialog,
   DialogContent,
 } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
 import { PageLoader } from "@/components/ui/page-loader";
+import { useSubscription, hasActiveSubscription } from "@/lib/hooks/useSubscription";
+import { useNavigate } from "@tanstack/react-router";
+
+// Base prices in USD (same as subscription page)
+const BASE_PRICES = {
+  two_week: 2.59,
+};
+
+// Default fallback rate
+const fallbackRate = 1630;
+
+// Fetch live exchange rate
+async function fetchExchangeRate(): Promise<number> {
+  try {
+    const response = await fetch('https://api.exchangerate-api.com/v4/latest/USD');
+    if (!response.ok) throw new Error('Failed to fetch rates');
+    const data = await response.json();
+    return data.rates.NGN;
+  } catch (error) {
+    console.warn('[PRICING] Using fallback rate:', error);
+    return fallbackRate;
+  }
+}
+
+// Pricing display component
+function PricingText() {
+  const [price, setPrice] = React.useState(Math.round(BASE_PRICES.two_week * fallbackRate));
+
+  React.useEffect(() => {
+    fetchExchangeRate().then(rate => {
+      setPrice(Math.round(BASE_PRICES.two_week * rate));
+    });
+  }, []);
+
+  return (
+    <p className="text-sm text-muted-foreground font-medium">
+      Starting from <span className="text-primary font-bold">₦{price.toLocaleString()}</span> for 2 weeks
+    </p>
+  );
+}
 
 type DailyPick = {
   id: string;
@@ -57,9 +99,24 @@ export const Route = createFileRoute("/dashboard/results")({
 });
 
 function ResultsPage() {
+  const navigate = useNavigate();
+  const { status } = useSubscription();
+  const isPremium = hasActiveSubscription(status);
+  
   const { picks } = Route.useLoaderData();
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedPick, setSelectedPick] = useState<DailyPick | null>(null);
+
+  // Helper function to check if a date string is today
+  const isPickToday = (pickDate: string): boolean => {
+    const today = new Date();
+    const pick = new Date(pickDate);
+    return (
+      pick.getDate() === today.getDate() &&
+      pick.getMonth() === today.getMonth() &&
+      pick.getFullYear() === today.getFullYear()
+    );
+  };
 
   // Create a map of date -> pick for quick lookups
   const picksByDate = picks.reduce((acc, pick) => {
@@ -244,9 +301,11 @@ function ResultsPage() {
                   </div>
                 )}
 
-                {/* Hover Tooltip - Only on hover */}
+                {/* Hover Tooltip - Blur today's pick for unpaid users */}
                 {pick && (
-                  <div className="absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 rounded-lg border border-border bg-card p-3 shadow-lg group-hover:block w-64">
+                  <div className={`absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 rounded-lg border border-border bg-card p-3 shadow-lg group-hover:block w-64 ${
+                    isPickToday(pick.pick_date) && !isPremium ? 'blur-sm' : ''
+                  }`}>
                     <p className="text-xs font-semibold text-foreground">
                       {pick.home_team} vs {pick.away_team}
                     </p>
@@ -307,20 +366,42 @@ function ResultsPage() {
         <PickDetailModal 
           pick={selectedPick} 
           open={!!selectedPick} 
-          onClose={() => setSelectedPick(null)} 
+          onClose={() => setSelectedPick(null)}
+          isPremium={isPremium}
+          onUnlock={() => navigate({ to: "/dashboard/subscription" })}
+          isToday={isPickToday(selectedPick.pick_date)}
         />
       )}
     </div>
   );
 }
 
-function PickDetailModal({ pick, open, onClose }: { pick: DailyPick; open: boolean; onClose: () => void }) {
+function PickDetailModal({ 
+  pick, 
+  open, 
+  onClose,
+  isPremium,
+  onUnlock,
+  isToday
+}: { 
+  pick: DailyPick; 
+  open: boolean; 
+  onClose: () => void;
+  isPremium: boolean;
+  onUnlock: () => void;
+  isToday: boolean;
+}) {
   const profit = pick.profit != null ? Number(pick.profit) : null;
   const finalTotal = pick.final_total != null ? Number(pick.final_total) : null;
+  
+  // Only lock if it's today's pick AND user is not premium
+  const shouldLock = isToday && !isPremium;
   
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="w-[95vw] max-w-lg max-h-[90vh] overflow-y-auto p-4 sm:p-6 [&>button]:hidden">
+        {/* Blurred content for unpaid users viewing today's pick */}
+        <div className={shouldLock ? "blur-md pointer-events-none select-none" : ""}>
         {/* Custom Header - Cleaner Layout */}
         <div className="mb-6">
           {/* Back button and Status badge on top */}
@@ -410,6 +491,42 @@ function PickDetailModal({ pick, open, onClose }: { pick: DailyPick; open: boole
             <p className="text-muted-foreground whitespace-pre-wrap">
               {pick.reasoning.replace(/✅/g, '').trim()}
             </p>
+          </div>
+        )}
+        </div>
+
+        {/* Lock Overlay - only for today's pick for unpaid users */}
+        {shouldLock && (
+          <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-background/80 via-background/90 to-background/95 backdrop-blur-sm rounded-lg z-50">
+            <div className="max-w-sm p-6 text-center space-y-4">
+              <div className="mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center ring-4 ring-primary/10 shadow-lg shadow-primary/20">
+                <Lock className="w-8 h-8 text-primary" />
+              </div>
+              
+              <div className="space-y-1">
+                <h3 className="text-xl font-bold bg-gradient-to-r from-primary via-primary to-primary/80 bg-clip-text text-transparent">
+                  Subscribe to View Today's Pick
+                </h3>
+                
+                <p className="text-sm text-muted-foreground">
+                  Unlock full access to today's analysis, odds, and reasoning
+                </p>
+              </div>
+
+              <Button
+                onClick={onUnlock}
+                size="lg"
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-2xl shadow-primary/50 hover:shadow-primary/70 transition-all duration-300 hover:scale-[1.02] group relative overflow-hidden"
+              >
+                <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer" />
+                <span className="relative flex items-center justify-center gap-2">
+                  Unlock Now
+                  <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform animate-pulse" />
+                </span>
+              </Button>
+
+              <PricingText />
+            </div>
           </div>
         )}
       </DialogContent>

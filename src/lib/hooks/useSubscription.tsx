@@ -24,9 +24,14 @@ export function useSubscription(): UserSubscription {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    let mounted = true;
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+
     async function fetchSubscription() {
       try {
         const user = await getCurrentUser();
+        
+        if (!mounted) return;
         
         if (!user) {
           setStatus("unpaid");
@@ -41,6 +46,8 @@ export function useSubscription(): UserSubscription {
           .eq("id", user.id)
           .single();
 
+        if (!mounted) return;
+
         if (error) {
           console.error("[SUBSCRIPTION] Error fetching profile:", error);
           setStatus("unpaid");
@@ -49,44 +56,77 @@ export function useSubscription(): UserSubscription {
         }
 
         if (profile) {
-          setStatus(profile.subscription_status as SubscriptionStatus);
-          setPlan(profile.subscription_plan as SubscriptionPlan);
-          setEndDate(profile.subscription_end_date);
+          // Check if subscription has expired
+          if (
+            profile.subscription_status === "active" &&
+            profile.subscription_end_date &&
+            new Date(profile.subscription_end_date) < new Date()
+          ) {
+            // Subscription expired - update database
+            await supabase
+              .from("user_profiles")
+              .update({ subscription_status: "expired" })
+              .eq("id", user.id);
+            
+            if (mounted) setStatus("expired");
+          } else {
+            if (mounted) setStatus(profile.subscription_status as SubscriptionStatus);
+          }
+          
+          if (mounted) {
+            setPlan(profile.subscription_plan as SubscriptionPlan);
+            setEndDate(profile.subscription_end_date);
+          }
         }
 
-        setIsLoading(false);
+        if (mounted) setIsLoading(false);
+
+        // Set up real-time subscription to profile changes
+        // Use a unique channel name to prevent conflicts
+        const channelName = `user_profile_changes_${user.id}_${Date.now()}`;
+        
+        channel = supabase
+          .channel(channelName)
+          .on(
+            "postgres_changes",
+            {
+              event: "UPDATE",
+              schema: "public",
+              table: "user_profiles",
+              filter: `id=eq.${user.id}`,
+            },
+            (payload) => {
+              // Update subscription state when payment comes through
+              if (mounted && payload.new) {
+                console.log("[SUBSCRIPTION] Real-time update received:", payload.new);
+                setStatus(payload.new.subscription_status as SubscriptionStatus);
+                setPlan(payload.new.subscription_plan as SubscriptionPlan);
+                setEndDate(payload.new.subscription_end_date);
+              }
+            }
+          )
+          .subscribe((status) => {
+            if (status === 'SUBSCRIBED') {
+              console.log("[SUBSCRIPTION] Real-time listener active");
+            }
+          });
       } catch (error) {
         console.error("[SUBSCRIPTION] Fatal error:", error);
-        setStatus("unpaid");
-        setIsLoading(false);
+        if (mounted) {
+          setStatus("unpaid");
+          setIsLoading(false);
+        }
       }
     }
 
     fetchSubscription();
 
-    // Set up real-time subscription to profile changes
-    const channel = supabase
-      .channel("user_profile_changes")
-      .on(
-        "postgres_changes",
-        {
-          event: "UPDATE",
-          schema: "public",
-          table: "user_profiles",
-        },
-        (payload) => {
-          // Update subscription state when payment comes through
-          if (payload.new) {
-            setStatus(payload.new.subscription_status as SubscriptionStatus);
-            setPlan(payload.new.subscription_plan as SubscriptionPlan);
-            setEndDate(payload.new.subscription_end_date);
-          }
-        }
-      )
-      .subscribe();
-
     return () => {
-      supabase.removeChannel(channel);
+      mounted = false;
+      if (channel) {
+        console.log("[SUBSCRIPTION] Cleaning up channel");
+        supabase.removeChannel(channel);
+      }
     };
   }, []);
 

@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { AlertCircle, Plus, TrendingUp, Trash2 } from "lucide-react";
+import { AlertCircle, Plus, TrendingUp, Trash2, Lock, ArrowRight, Sparkles } from "lucide-react";
 import { PageLoader } from "@/components/ui/page-loader";
 import {
   AlertDialog,
@@ -20,6 +20,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useSubscription, hasActiveSubscription } from "@/lib/hooks/useSubscription";
+import { useNavigate } from "@tanstack/react-router";
 
 type EdidangleTracker = {
   id: string;
@@ -60,6 +62,8 @@ function formatCurrency(value: number): string {
 
 function EdidanglePage() {
   const navigate = Route.useNavigate();
+  const { status } = useSubscription();
+  const isPremium = hasActiveSubscription(status);
 
   const [trackers, setTrackers] = useState<EdidangleTracker[]>([]);
   const [userId, setUserId] = useState<string>("");
@@ -290,13 +294,26 @@ function EdidanglePage() {
               <Badge variant="outline" className="text-xs sm:text-sm px-2 sm:px-3 py-1 whitespace-nowrap">
                 {trackerCount}/{MAX_TRACKERS} trackers
               </Badge>
-              <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button disabled={!canCreateMore} size="sm" className="whitespace-nowrap">
-                    <Plus className="w-4 h-4 mr-1 sm:mr-2" />
-                    <span className="text-xs sm:text-sm">New Tracker</span>
-                  </Button>
-                </DialogTrigger>
+              
+              {/* Show Unlock button for unpaid users, New Tracker for premium */}
+              {!isPremium ? (
+                <Button
+                  onClick={() => navigate({ to: "/dashboard/subscription" })}
+                  size="sm"
+                  className="whitespace-nowrap bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-lg shadow-primary/30 hover:shadow-primary/50 transition-all group"
+                >
+                  <Lock className="w-4 h-4 mr-1 sm:mr-2" />
+                  <span className="text-xs sm:text-sm">Unlock Trackers</span>
+                  <Sparkles className="w-3 h-3 ml-1 sm:ml-2 group-hover:scale-110 transition-transform" />
+                </Button>
+              ) : (
+                <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button disabled={!canCreateMore} size="sm" className="whitespace-nowrap">
+                      <Plus className="w-4 h-4 mr-1 sm:mr-2" />
+                      <span className="text-xs sm:text-sm">New Tracker</span>
+                    </Button>
+                  </DialogTrigger>
             <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Create Edidangle Tracker</DialogTitle>
@@ -411,6 +428,7 @@ function EdidanglePage() {
               </div>
             </DialogContent>
           </Dialog>
+              )}
             </div>
           </div>
 
@@ -424,10 +442,27 @@ function EdidanglePage() {
               <p className="text-muted-foreground mb-4 text-center">
                 Create your first Edidangle tracker to start tracking your progressive betting strategy
               </p>
-              <Button onClick={() => setIsDialogOpen(true)}>
-                <Plus className="w-4 h-4 mr-2" />
+              
+              {/* Show different button based on subscription */}
+              {!isPremium ? (
+                <Button
+                  onClick={() => navigate({ to: "/dashboard/subscription" })}
+                  size="lg"
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-xl shadow-primary/40 hover:shadow-primary/60 transition-all hover:scale-[1.02] group relative overflow-hidden"
+                >
+                  <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer" />
+                  <span className="relative flex items-center gap-2">
+                    <Lock className="w-5 h-5" />
+                    Unlock Trackers
+                    <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform animate-pulse" />
+                  </span>
+                </Button>
+              ) : (
+                <Button onClick={() => setIsDialogOpen(true)}>
+                  <Plus className="w-4 h-4 mr-2" />
                 Create First Tracker
               </Button>
+              )}
             </CardContent>
           </Card>
         ) : (

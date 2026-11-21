@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Loader2, CreditCard, Check, AlertCircle, Calendar, Clock } from "lucide-react";
+import { Loader2, CreditCard, Check, AlertCircle, Calendar, Clock, Sparkles } from "lucide-react";
 import { useSubscription, formatEndDate } from "@/lib/hooks/useSubscription";
 import { getCurrentUser } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -16,23 +16,36 @@ export const Route = createFileRoute("/dashboard/subscription")({
 // Paystack public key from environment
 const PAYSTACK_PUBLIC_KEY = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY;
 
-// Plan pricing (in Naira)
-const PLANS = {
-  two_week: {
-    name: "2 Weeks",
-    price: 4227, // $2.59 * 1633 NGN/USD
-    description: "Perfect for trying out",
-    duration: 14,
-  },
-  one_month: {
-    name: "1 Month",
-    price: 7414, // $4.54 * 1633 NGN/USD
-    description: "Best value - 12% savings",
-    duration: 30,
-  },
+// Base prices in USD (same as landing page)
+const BASE_PRICES = {
+  two_week: 2.59,
+  one_month: 4.54, // Already includes 12% discount
 };
 
-type Plan = keyof typeof PLANS;
+// Default fallback rates (used if API fails)
+const fallbackRates: Record<string, number> = {
+  USD: 1,
+  NGN: 1630,
+};
+
+// Fetch live exchange rates (same as landing page)
+async function fetchExchangeRates(): Promise<Record<string, number>> {
+  try {
+    const response = await fetch('https://api.exchangerate-api.com/v4/latest/USD');
+    if (!response.ok) throw new Error('Failed to fetch rates');
+    
+    const data = await response.json();
+    return {
+      USD: 1,
+      NGN: data.rates.NGN,
+    };
+  } catch (error) {
+    console.warn('[SUBSCRIPTION] Using fallback exchange rates:', error);
+    return fallbackRates;
+  }
+}
+
+type Plan = keyof typeof BASE_PRICES;
 
 function SubscriptionPage() {
   const navigate = useNavigate();
@@ -40,6 +53,12 @@ function SubscriptionPage() {
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState("");
   const [userEmail, setUserEmail] = useState("");
+  const [exchangeRates, setExchangeRates] = useState(fallbackRates);
+
+  // Fetch exchange rates on mount (same as landing page)
+  useEffect(() => {
+    fetchExchangeRates().then(rates => setExchangeRates(rates));
+  }, []);
 
   useEffect(() => {
     async function fetchUser() {
@@ -50,6 +69,23 @@ function SubscriptionPage() {
     }
     fetchUser();
   }, []);
+
+  // Calculate prices in NGN using current exchange rate
+  const PLANS = {
+    two_week: {
+      name: "2 Weeks",
+      priceNGN: Math.round(BASE_PRICES.two_week * exchangeRates.NGN),
+      description: "Perfect for trying out",
+      duration: 14,
+    },
+    one_month: {
+      name: "1 Month",
+      priceNGN: Math.round(BASE_PRICES.one_month * exchangeRates.NGN),
+      description: "Best value",
+      duration: 30,
+      discount: 12,
+    },
+  };
 
   const handlePayment = async (selectedPlan: Plan) => {
     setError("");
@@ -64,7 +100,7 @@ function SubscriptionPage() {
       }
 
       const planDetails = PLANS[selectedPlan];
-      const amount = planDetails.price * 100; // Convert to kobo
+      const amount = planDetails.priceNGN * 100; // Convert to kobo
 
       // Initialize Paystack
       // @ts-ignore - PaystackPop is loaded via script
@@ -122,25 +158,31 @@ function SubscriptionPage() {
     amount: number
   ) {
     try {
-      // Save transaction to database
-      const { error } = await supabase.from("payment_transactions").insert({
-        user_id: userId,
-        paystack_reference: reference,
-        amount: amount,
-        currency: "NGN",
-        plan: selectedPlan,
-        status: "success",
-        paid_at: new Date().toISOString(),
-      });
+      console.log("[PAYMENT] Saving transaction and activating subscription...");
 
-      if (error) {
-        console.error("[PAYMENT] Failed to save transaction:", error);
-      }
-
-      // ✅ IMMEDIATELY activate subscription (since webhooks don't work on localhost)
+      // Calculate end date
       const endDate = new Date();
       endDate.setDate(endDate.getDate() + PLANS[selectedPlan].duration);
 
+      // Save transaction record
+      const { error: txError } = await supabase
+        .from("payment_transactions")
+        .insert({
+          user_id: userId,
+          paystack_reference: reference,
+          amount: amount,
+          currency: "NGN",
+          plan: selectedPlan,
+          status: "success",
+          paid_at: new Date().toISOString(),
+        });
+
+      if (txError) {
+        console.error("[PAYMENT] Transaction insert error:", txError);
+        throw new Error("Failed to save transaction");
+      }
+
+      // Update user profile subscription
       const { error: profileError } = await supabase
         .from("user_profiles")
         .update({
@@ -151,8 +193,8 @@ function SubscriptionPage() {
         .eq("id", userId);
 
       if (profileError) {
-        console.error("[PAYMENT] Failed to update profile:", profileError);
-        throw new Error("Subscription activation failed");
+        console.error("[PAYMENT] Profile update error:", profileError);
+        throw new Error("Failed to activate subscription");
       }
 
       console.log("[PAYMENT] ✅ Subscription activated successfully!");
@@ -164,7 +206,7 @@ function SubscriptionPage() {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
+      <div className="min-h-screen bg-background p-4 sm:p-6 lg:p-8">
         <div className="flex items-center justify-center py-20">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
@@ -173,7 +215,7 @@ function SubscriptionPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl">
+    <div className="min-h-screen bg-background p-4 sm:p-6 lg:p-8 max-w-7xl">
       <div className="mb-8">
         <h1 className="text-3xl font-bold">Subscription</h1>
         <p className="text-muted-foreground">Manage your subscription and billing</p>
@@ -237,76 +279,98 @@ function SubscriptionPage() {
           </Alert>
         )}
 
-        <div className="grid gap-6 md:grid-cols-2">
-          {(Object.entries(PLANS) as [Plan, typeof PLANS[Plan]][]).map(([key, planInfo]) => (
-            <Card
-              key={key}
-              className={`relative ${
-                plan === key ? "border-primary border-2" : ""
-              }`}
-            >
-              {plan === key && status === "active" && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <Badge className="bg-primary">Current Plan</Badge>
-                </div>
-              )}
+        <div className="grid gap-6 md:grid-cols-2 mt-8">
+          {(Object.entries(PLANS) as [Plan, typeof PLANS[Plan]][]).map(([key, planInfo]) => {
+            const isCurrentPlan = plan === key && status === "active";
 
-              <CardHeader>
-                <CardTitle className="text-xl">{planInfo.name}</CardTitle>
-                <CardDescription>{planInfo.description}</CardDescription>
-              </CardHeader>
-
-              <CardContent className="space-y-4">
-                <div className="text-3xl font-bold">
-                  ₦{planInfo.price.toLocaleString()}
-                  <span className="text-sm font-normal text-muted-foreground">
-                    /{planInfo.duration} days
-                  </span>
-                </div>
-
-                <div className="space-y-2 text-sm">
-                  <div className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-primary" />
-                    <span>Full dashboard access</span>
+            return (
+              <div key={key} className="relative">
+                {isCurrentPlan && (
+                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 z-20">
+                    <Badge className="bg-primary text-primary-foreground shadow-lg px-3 py-1.5 text-sm font-semibold whitespace-nowrap">
+                      <Sparkles className="w-4 h-4 mr-1.5" />
+                      Current Plan
+                    </Badge>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-primary" />
-                    <span>All predictions & analysis</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-primary" />
-                    <span>Unlimited trackers</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-primary" />
-                    <span>Advanced analytics</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-primary" />
-                    <span>Priority support</span>
-                  </div>
-                </div>
-
-                <Button
-                  onClick={() => handlePayment(key)}
-                  disabled={paying || (status === "active" && plan === key)}
-                  className="w-full"
-                  variant={plan === key && status === "active" ? "outline" : "default"}
+                )}
+                
+                <Card
+                  className={`relative h-full ${
+                    isCurrentPlan ? "border-2 border-primary shadow-lg shadow-primary/20" : "border-2 border-border"
+                  }`}
                 >
-                  {paying ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Processing...
-                    </>
-                  ) : status === "active" && plan === key ? (
-                    "Current Plan"
-                  ) : (
-                    `Subscribe - ₦${planInfo.price.toLocaleString()}`
-                  )}
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
+                  <CardHeader className={isCurrentPlan ? "pt-8" : ""}>
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <CardTitle className="text-xl mb-1">{planInfo.name}</CardTitle>
+                        <CardDescription className="text-sm">
+                          {planInfo.description}
+                          {planInfo.discount && (
+                            <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary">
+                              {planInfo.discount}% OFF
+                            </span>
+                          )}
+                        </CardDescription>
+                      </div>
+                    </div>
+                  </CardHeader>
+
+                  <CardContent className="space-y-4">
+                    <div className="text-3xl font-bold">
+                      ₦{planInfo.priceNGN.toLocaleString()}
+                      <span className="text-sm font-normal text-muted-foreground ml-1">
+                        /{planInfo.duration} days
+                      </span>
+                    </div>
+
+                    <div className="space-y-2 text-sm">
+                      <div className="flex items-center gap-2">
+                        <Check className="h-4 w-4 text-primary flex-shrink-0" />
+                        <span>Full dashboard access</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Check className="h-4 w-4 text-primary flex-shrink-0" />
+                        <span>All predictions & analysis</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Check className="h-4 w-4 text-primary flex-shrink-0" />
+                        <span>Unlimited trackers</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Check className="h-4 w-4 text-primary flex-shrink-0" />
+                        <span>Advanced analytics</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Check className="h-4 w-4 text-primary flex-shrink-0" />
+                        <span>Priority support</span>
+                      </div>
+                    </div>
+
+                    <Button
+                      onClick={() => handlePayment(key)}
+                      disabled={paying || isCurrentPlan}
+                      className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-lg hover:shadow-xl transition-all"
+                      size="lg"
+                    >
+                      {paying ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Processing...
+                        </>
+                      ) : isCurrentPlan ? (
+                        <>
+                          <Sparkles className="mr-2 h-4 w-4" />
+                          Active
+                        </>
+                      ) : (
+                        `Subscribe - ₦${planInfo.priceNGN.toLocaleString()}`
+                      )}
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
+            );
+          })}
         </div>
       </div>
 
