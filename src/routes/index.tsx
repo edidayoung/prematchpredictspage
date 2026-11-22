@@ -210,7 +210,7 @@ const faqs = [
  ['How will I make money with PrematchPredicts?', 'With our Pro plan, you will be guided step-by-step through the entire process. We do not leave anything untouched - from bankroll management to prediction strategies to profit tracking. Our transparent performance data and expert analysis give you the tools to make informed decisions and maximize your potential earnings.'],
  ['What is the difference between 2 weeks and 1 month?', '2 weeks is great for testing the platform. 1 month offers better value with 12% savings compared to two 2-week periods.'],
  ['Can I cancel anytime?', 'Yes, you can cancel your subscription at any time. Your access will continue until the end of your billing period.'],
- ['Are winning predictions guaranteed?', 'No. Every prediction can lose, and past performance does not ensure future results. Set a budget, never chase losses, and only stake what you can afford to lose.'],
+ ['Are winning predictions guaranteed?', 'No. Every prediction can lose. Thats why we built Edidangle, our smart staking system designed to help you manage losses and maintain long-term profitability. Set your budget, follow your trackers, and stay disciplined'],
 ];
 
 const sports = [
