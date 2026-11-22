@@ -236,7 +236,7 @@ function Index() {
  const [openFaq, setOpenFaq] = useState<number | null>(null);
  const [scrolled, setScrolled] = useState(false);
  
- const [pickTab, setPickTab] = useState<'daily' | 'acc' | 'expert'>('daily');
+ const [pickTab, setPickTab] = useState<'daily' | 'acc' | 'expert'>('expert');
  const [openTooltip, setOpenTooltip] = useState<number | null>(null);
  
  // Get today's date for comparison
@@ -515,7 +515,28 @@ function Index() {
                </div>
                <h4 className="team-names-locked">
                  <LockKeyhole className="lock-icon" />
-                 <span className="blurred-teams">{accSlate.picks[0].home_team} vs {accSlate.picks[0].away_team} — {accSlate.picks[0].selection}</span>
+                 <span className="blurred-teams flex items-center gap-2">
+                   {accSlate.picks[0].home_team_logo && (
+                     <img 
+                       src={accSlate.picks[0].home_team_logo} 
+                       alt={accSlate.picks[0].home_team}
+                       className="w-5 h-5 object-contain"
+                       style={{ filter: 'blur(3px)' }}
+                     />
+                   )}
+                   <span>{accSlate.picks[0].home_team}</span>
+                   <span>vs</span>
+                   {accSlate.picks[0].away_team_logo && (
+                     <img 
+                       src={accSlate.picks[0].away_team_logo} 
+                       alt={accSlate.picks[0].away_team}
+                       className="w-5 h-5 object-contain"
+                       style={{ filter: 'blur(3px)' }}
+                     />
+                   )}
+                   <span>{accSlate.picks[0].away_team}</span>
+                   <span>— {accSlate.picks[0].selection}</span>
+                 </span>
                </h4>
                <p>{formatPickTime(accSlate.picks[0].commence_time)}</p>
                <div className="pick-metrics">
@@ -559,7 +580,26 @@ function Index() {
                </div>
                <h4 className="team-names-locked">
                  <LockKeyhole className="lock-icon" />
-                 <span>{expertPick.picks[0].home_team} vs {expertPick.picks[0].away_team} — {expertPick.picks[0].selection}</span>
+                 <span className="flex items-center gap-2">
+                   {expertPick.picks[0].home_team_logo && (
+                     <img 
+                       src={expertPick.picks[0].home_team_logo} 
+                       alt={expertPick.picks[0].home_team}
+                       className="w-5 h-5 object-contain"
+                     />
+                   )}
+                   <span>{expertPick.picks[0].home_team}</span>
+                   <span>vs</span>
+                   {expertPick.picks[0].away_team_logo && (
+                     <img 
+                       src={expertPick.picks[0].away_team_logo} 
+                       alt={expertPick.picks[0].away_team}
+                       className="w-5 h-5 object-contain"
+                     />
+                   )}
+                   <span>{expertPick.picks[0].away_team}</span>
+                   <span>— {expertPick.picks[0].selection}</span>
+                 </span>
                </h4>
                <p>{formatPickTime(expertPick.picks[0].commence_time)}</p>
                <div className="pick-metrics">

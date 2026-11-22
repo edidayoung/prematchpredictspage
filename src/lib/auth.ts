@@ -1,5 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 
+const INACTIVITY_TIMEOUT = 6 * 60 * 60 * 1000;
+
 export interface SignUpData {
   email: string;
   password: string;
@@ -9,6 +11,33 @@ export interface SignUpData {
 export interface SignInData {
   email: string;
   password: string;
+}
+
+// Track last activity time
+export function updateLastActivity() {
+  if (typeof window !== "undefined") {
+    localStorage.setItem("last_activity", Date.now().toString());
+  }
+}
+
+// Check if session expired due to inactivity
+export function isSessionExpired(): boolean {
+  if (typeof window === "undefined") return false;
+  
+  const lastActivity = localStorage.getItem("last_activity");
+  if (!lastActivity) return false;
+  
+  const now = Date.now();
+  const timeSinceActivity = now - parseInt(lastActivity, 10);
+  
+  return timeSinceActivity > INACTIVITY_TIMEOUT;
+}
+
+// Clear activity tracking on logout
+function clearActivityTracking() {
+  if (typeof window !== "undefined") {
+    localStorage.removeItem("last_activity");
+  }
 }
 
 export async function signUp({ email, password, username }: SignUpData) {
@@ -51,10 +80,16 @@ export async function signIn({ email, password }: SignInData) {
     password,
   });
 
+  // Initialize activity tracking on successful login
+  if (data.session) {
+    updateLastActivity();
+  }
+
   return { data, error };
 }
 
 export async function signOut() {
+  clearActivityTracking();
   const { error } = await supabase.auth.signOut();
   return { error };
 }
@@ -88,5 +123,6 @@ export async function signInWithGoogle() {
     },
   });
 
+  // Activity tracking will be initialized after redirect callback
   return { data, error };
 }

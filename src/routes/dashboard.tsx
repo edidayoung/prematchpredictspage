@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, useNavigate, useLocation, redirect } from "@tanstack/react-router";
 import { useEffect, useState, useRef } from "react";
-import { getCurrentUser, signOut } from "@/lib/auth";
+import { getCurrentUser, signOut, isSessionExpired, updateLastActivity } from "@/lib/auth";
 import { LayoutDashboard, Shield, LogOut, Menu, X, TrendingUp, Moon, Sun, User, HelpCircle, Loader2, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -37,15 +37,25 @@ function DashboardLayout() {
   // Track if we've already checked for the guide (prevent re-checking on navigation)
   const hasCheckedGuide = useRef(false);
 
-  // Check auth on mount
+  // Check auth on mount and check for inactivity
   useEffect(() => {
     async function checkAuth() {
       try {
+        // Check if session expired due to inactivity
+        if (isSessionExpired()) {
+          await signOut();
+          navigate({ to: "/login" });
+          return;
+        }
+
         const user = await getCurrentUser();
         if (!user) {
           navigate({ to: "/login" });
           return;
         }
+        
+        // Update activity on load
+        updateLastActivity();
         
         const emailUsername = user.email?.split('@')[0] || 'user';
         setUsername(emailUsername);
@@ -67,6 +77,40 @@ function DashboardLayout() {
     }
 
     checkAuth();
+  }, [navigate]);
+
+  // Track user activity (mouse movement, clicks, keyboard)
+  useEffect(() => {
+    const handleActivity = () => {
+      updateLastActivity();
+    };
+
+    // Update activity on any user interaction
+    window.addEventListener('mousemove', handleActivity);
+    window.addEventListener('mousedown', handleActivity);
+    window.addEventListener('keypress', handleActivity);
+    window.addEventListener('scroll', handleActivity);
+    window.addEventListener('touchstart', handleActivity);
+
+    return () => {
+      window.removeEventListener('mousemove', handleActivity);
+      window.removeEventListener('mousedown', handleActivity);
+      window.removeEventListener('keypress', handleActivity);
+      window.removeEventListener('scroll', handleActivity);
+      window.removeEventListener('touchstart', handleActivity);
+    };
+  }, []);
+
+  // Check for inactivity every minute
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      if (isSessionExpired()) {
+        await signOut();
+        navigate({ to: "/login" });
+      }
+    }, 60 * 1000); // Check every minute
+
+    return () => clearInterval(interval);
   }, [navigate]);
 
   // Check if mobile - only runs once on mount

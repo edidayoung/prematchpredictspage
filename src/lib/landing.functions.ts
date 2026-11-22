@@ -254,6 +254,8 @@ export const getLast14Days = createServerFn({ method: "GET" }).handler(async ():
 export type AccPick = {
   home_team: string;
   away_team: string;
+  home_team_logo: string | null;
+  away_team_logo: string | null;
   league: string;
   commence_time: string;
   selection: string;
@@ -299,7 +301,7 @@ export const getAccSlatePreview = createServerFn({ method: "GET" }).handler(asyn
     // Fetch picks for this slate using slate_id (not slate_date!)
     const { data: picks, error: picksError } = await supabaseAdmin
       .from("acc_picks")
-      .select("home_team, away_team, league, kickoff, selection, odds, market")
+      .select("home_team, away_team, home_team_logo, away_team_logo, league, kickoff, selection, odds, market")
       .eq("slate_id", slate.id)
       .order("kickoff", { ascending: true });
 
@@ -312,6 +314,8 @@ export const getAccSlatePreview = createServerFn({ method: "GET" }).handler(asyn
       picks: picks.map(p => ({
         home_team: p.home_team,
         away_team: p.away_team,
+        home_team_logo: p.home_team_logo,
+        away_team_logo: p.away_team_logo,
         league: p.league,
         commence_time: p.kickoff,
         selection: p.selection,
@@ -457,7 +461,7 @@ export const getExpertPickPreview = createServerFn({ method: "GET" }).handler(as
     // Fetch picks for this slate using slate_id
     const { data: picks, error: picksError } = await supabaseAdmin
       .from("ten_odds_picks")
-      .select("home_team, away_team, league, kickoff, selection, odds, market")
+      .select("home_team, away_team, home_team_logo, away_team_logo, league, kickoff, selection, odds, market")
       .eq("slate_id", slate.id)
       .order("kickoff", { ascending: true });
 
@@ -470,6 +474,8 @@ export const getExpertPickPreview = createServerFn({ method: "GET" }).handler(as
       picks: picks.map(p => ({
         home_team: p.home_team,
         away_team: p.away_team,
+        home_team_logo: p.home_team_logo,
+        away_team_logo: p.away_team_logo,
         league: p.league,
         commence_time: p.kickoff,
         selection: p.selection,
