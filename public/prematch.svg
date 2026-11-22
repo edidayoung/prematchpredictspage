@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1535 1024" role="img" aria-labelledby="title desc">
+  <title id="title">PrematchPredicts</title>
+  <desc id="desc">Neon green and midnight navy speed-shaped letter P with a silver football emblem.</desc>
+  <defs>
+    <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071b29"/>
+      <stop offset=".46" stop-color="#03111d"/>
+      <stop offset="1" stop-color="#020912"/>
+    </linearGradient>
+    <linearGradient id="navyTop" x1="0" y1="0" x2=".95" y2=".8">
+      <stop offset="0" stop-color="#061724"/>
+      <stop offset=".55" stop-color="#071a28"/>
+      <stop offset="1" stop-color="#020b14"/>
+    </linearGradient>
+    <linearGradient id="greenBar" x1="0" y1="0" x2="1" y2=".35">
+      <stop offset="0" stop-color="#00b96a"/>
+      <stop offset=".42" stop-color="#00f477"/>
+      <stop offset=".72" stop-color="#00dc70"/>
+      <stop offset="1" stop-color="#00975b"/>
+    </linearGradient>
+    <linearGradient id="greenBlade" x1=".05" y1=".05" x2=".8" y2="1">
+      <stop offset="0" stop-color="#00e978"/>
+      <stop offset=".38" stop-color="#00c96c"/>
+      <stop offset=".72" stop-color="#00a961"/>
+      <stop offset="1" stop-color="#006b4b"/>
+    </linearGradient>
+    <linearGradient id="greenBladeShade" x1="0" y1="0" x2=".85" y2="1">
+      <stop offset="0" stop-color="#00e878"/>
+      <stop offset=".55" stop-color="#00b965"/>
+      <stop offset="1" stop-color="#005a43"/>
+    </linearGradient>
+    <linearGradient id="chrome" x1=".05" y1="0" x2=".95" y2="1">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".18" stop-color="#b9c3cd"/>
+      <stop offset=".38" stop-color="#f9fbff"/>
+      <stop offset=".62" stop-color="#8e9aa7"/>
+      <stop offset=".82" stop-color="#fff"/>
+      <stop offset="1" stop-color="#c2cbd4"/>
+    </linearGradient>
+    <radialGradient id="ballWhite" cx=".28" cy=".18" r=".9">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".58" stop-color="#f1f3f6"/>
+      <stop offset="1" stop-color="#aeb8c3"/>
+    </radialGradient>
+    <filter id="greenGlow" x="-35%" y="-40%" width="170%" height="180%">
+      <feGaussianBlur stdDeviation="18" result="blur"/>
+      <feColorMatrix in="blur" type="matrix" values="0 0 0 0 0.0  0 1 0 0 0.9  0 0 0 0 0.38  0 0 0 .78 0" result="greenBlur"/>
+      <feMerge><feMergeNode in="greenBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="softShadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="13"/>
+    </filter>
+    <clipPath id="ballClip"><circle cx="1002" cy="329" r="139"/></clipPath>
+  </defs>
+
+  <!-- Ambient green light behind the mark -->
+  <path d="M335 172 C450 95 650 92 830 145 L1000 260 L805 525 L595 690 L300 945 L385 590 L270 465Z"
+        fill="#00e875" opacity=".16" filter="url(#softShadow)"/>
+
+  <!-- Upper speed streak -->
+  <path d="M381 197 Q393 196 410 196 H730 Q756 196 744 218 L711 253 Q700 269 677 269 H371 Q350 269 362 247 L373 216 Q377 203 381 197Z"
+        fill="url(#greenBar)" filter="url(#greenGlow)"/>
+  <path d="M381 197 Q393 196 410 196 H730 Q756 196 744 218 L711 253 Q700 269 677 269 H371"
+        fill="none" stroke="#19ff91" stroke-width="3" opacity=".48"/>
+
+  <!-- Lower speed streak -->
+  <path d="M265 312 Q281 311 300 311 H614 Q645 311 629 337 L590 382 Q578 396 554 396 H251 Q225 396 241 367 L253 331 Q257 319 265 312Z"
+        fill="url(#greenBar)" filter="url(#greenGlow)"/>
+  <path d="M265 312 Q281 311 300 311 H614 Q645 311 629 337 L590 382 Q578 396 554 396 H251"
+        fill="none" stroke="#19ff91" stroke-width="3" opacity=".42"/>
+
+  <!-- Lower forward blade, behind the P body -->
+  <path d="M697 493
+           C761 477 839 475 925 488
+           C844 555 747 626 657 696
+           C551 779 449 871 337 958
+           C311 979 286 970 298 941
+           C348 814 407 683 469 570
+           C514 509 591 495 697 493Z"
+        fill="url(#greenBlade)" filter="url(#greenGlow)"/>
+  <path d="M697 493 C761 477 839 475 925 488 C844 555 747 626 657 696 C551 779 449 871 337 958 C311 979 286 970 298 941"
+        fill="none" stroke="#19ff91" stroke-width="5" opacity=".58"/>
+  <path d="M694 502 C627 565 549 638 465 714 C397 777 343 849 306 931"
+        fill="none" stroke="#006e4d" stroke-width="4" opacity=".35"/>
+
+  <!-- Main dark P silhouette -->
+  <path d="M548 45
+           C694 43 947 43 1059 55
+           C1194 70 1291 159 1306 286
+           C1322 422 1262 540 1153 602
+           C1096 634 1034 646 951 647
+           L704 647
+           C681 647 685 631 706 613
+           C792 544 884 489 982 489
+           L1036 489
+           C1125 489 1178 426 1178 337
+           C1178 248 1124 193 1031 193
+           L573 193
+           C522 193 493 176 500 143
+           C508 111 527 73 548 45Z"
+        fill="url(#navy)"/>
+
+  <!-- Green/chrome shoulder transition along upper inner edge -->
+  <path d="M500 143
+           C507 112 527 73 548 45
+           C696 43 947 43 1059 55
+           C1125 62 1184 88 1227 129
+           C1168 102 1098 88 1015 88
+           L576 88
+           C548 88 529 105 516 133
+           C511 144 504 150 500 143Z"
+        fill="url(#navyTop)" opacity=".96"/>
+  <path d="M500 143 C510 151 532 153 558 153 H957 C1003 153 1038 158 1065 171"
+        fill="none" stroke="url(#chrome)" stroke-width="5" opacity=".82"/>
+
+  <!-- Inner negative space / dark inset of the P -->
+  <path d="M571 194
+           L1028 194
+           C1121 194 1178 248 1178 337
+           C1178 426 1125 489 1036 489
+           L558 489
+           C535 489 547 463 563 445
+           L748 232
+           C764 214 785 202 811 198Z"
+        fill="#020c15" opacity=".94"/>
+
+  <!-- Subtle green reflection on the left shoulder -->
+  <path d="M498 145 C515 152 538 153 566 153 H748
+           C710 165 680 184 652 211 L548 322
+           C506 368 456 416 408 459
+           C370 493 336 516 300 529
+           C352 446 394 377 431 306
+           C461 249 486 190 498 145Z"
+        fill="url(#greenBladeShade)" opacity=".45"/>
+
+  <!-- Reassert crisp speed bars above the reflection -->
+  <path d="M381 197 Q393 196 410 196 H730 Q756 196 744 218 L711 253 Q700 269 677 269 H371 Q350 269 362 247 L373 216 Q377 203 381 197Z"
+        fill="url(#greenBar)"/>
+  <path d="M265 312 Q281 311 300 311 H614 Q645 311 629 337 L590 382 Q578 396 554 396 H251 Q225 396 241 367 L253 331 Q257 319 265 312Z"
+        fill="url(#greenBar)"/>
+
+  <!-- Chrome football bezel -->
+  <circle cx="1002" cy="329" r="174" fill="#020a12" opacity=".8"/>
+  <circle cx="1002" cy="329" r="166" fill="none" stroke="url(#chrome)" stroke-width="15"/>
+  <circle cx="1002" cy="329" r="151" fill="#06131e" stroke="#f5f7fa" stroke-width="4"/>
+  <circle cx="1002" cy="329" r="140" fill="url(#ballWhite)" stroke="#7e8a98" stroke-width="3"/>
+
+  <!-- Football panels -->
+  <g clip-path="url(#ballClip)" stroke="#aab4c0" stroke-width="3" stroke-linejoin="round">
+    <circle cx="1002" cy="329" r="139" fill="url(#ballWhite)"/>
+    <path d="M1002 267 L1055 305 L1035 369 H969 L949 305Z"
+          fill="#06131e" stroke="#020a12" stroke-width="5"/>
+    <path d="M1002 267 L1002 178 L1068 165 L1120 222 L1055 305Z" fill="url(#ballWhite)"/>
+    <path d="M949 305 L884 267 L892 204 L956 178 L1002 178 L1002 267Z" fill="url(#ballWhite)"/>
+    <path d="M949 305 L969 369 L930 426 L864 405 L844 340 L884 267Z" fill="url(#ballWhite)"/>
+    <path d="M1055 305 L1120 222 L1179 260 L1193 340 L1160 405 L1074 426 L1035 369Z" fill="url(#ballWhite)"/>
+    <path d="M969 369 H1035 L1074 426 L1041 489 H963 L930 426Z" fill="url(#ballWhite)"/>
+    <path d="M1002 178 L1002 267 M884 267 L949 305 M1120 222 L1055 305 M930 426 L969 369 M1074 426 L1035 369"
+          fill="none" stroke="#c6ced7" stroke-width="2" opacity=".95"/>
+  </g>
+  <circle cx="1002" cy="329" r="140" fill="none" stroke="#f8fafc" stroke-width="3" opacity=".9"/>
+  <path d="M882 224 C908 186 951 166 1002 166" fill="none" stroke="#fff" stroke-width="5" opacity=".65"/>
+</svg>

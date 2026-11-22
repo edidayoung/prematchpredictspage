@@ -79,22 +79,81 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
+      // Basic Meta Tags
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "PrematchPredicts — Your edge before the game" },
-      { name: "description", content: "AI-powered sports predictions and transparent performance tracking." },
-      { property: "og:title", content: "PrematchPredicts — Your edge before the game" },
-      { property: "og:description", content: "AI-powered sports predictions and transparent performance tracking." },
+      { title: "PrematchPredicts — Your Edge Before The Game" },
+      { name: "description", content: "Data-driven sports predictions powered by AI. Get transparent performance tracking, bankroll management, and expert insights across football, basketball, hockey, and more." },
+      { name: "keywords", content: "sports predictions, AI sports predictions, football predictions, basketball predictions, hockey predictions, betting tips, sports analytics, bankroll management, ROI tracking, data-driven predictions" },
+      { name: "author", content: "PrematchPredicts" },
+      { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" },
+      { name: "language", content: "English" },
+      
+      // Open Graph / Facebook / WhatsApp / LinkedIn / Discord
+      { property: "og:title", content: "PrematchPredicts — Your Edge Before The Game" },
+      { property: "og:site_name", content: "PrematchPredicts" },
+      { property: "og:description", content: "Data-driven sports predictions powered by AI. Transparent performance tracking, bankroll management, and expert insights across all major sports." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://prematchpredictspage.vercel.app" },
+      { property: "og:image", content: "https://prematchpredictspage.vercel.app/og-image.png" },
+      { property: "og:image:secure_url", content: "https://prematchpredictspage.vercel.app/og-image.png" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: "PrematchPredicts - AI Sports Predictions Platform" },
+      { property: "og:locale", content: "en_US" },
+      
+      // Twitter Card
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "PrematchPredicts — Data-Driven Sports Predictions" },
+      { name: "twitter:description", content: "AI-powered sports predictions with transparent performance tracking. Daily picks, rollover slates, and expert analysis." },
+      { name: "twitter:image", content: "https://prematchpredictspage.vercel.app/twitter-card.png" },
+      { name: "twitter:image:alt", content: "PrematchPredicts - Sports Prediction Platform" },
+      { name: "twitter:creator", content: "@prematchpredicts" }, // Add your Twitter handle when created
+      { name: "twitter:site", content: "@prematchpredicts" },
+      
+      // Additional Social Media Tags
+      { property: "fb:app_id", content: "YOUR_FACEBOOK_APP_ID" }, // Add when you create Facebook app
+      { name: "instagram:site", content: "@prematchpredicts" }, // Add your Instagram handle when created
+      { name: "pinterest:description", content: "Data-driven sports predictions powered by AI" },
+      
+      // PWA / Mobile App Tags
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+      { name: "apple-mobile-web-app-title", content: "PrematchPredicts" },
+      { name: "application-name", content: "PrematchPredicts" },
+      { name: "theme-color", content: "#10b981" },
+      { name: "msapplication-TileColor", content: "#10b981" },
+      { name: "msapplication-navbutton-color", content: "#10b981" },
+      
+      // Additional SEO
+      { name: "format-detection", content: "telephone=no" },
+      { name: "color-scheme", content: "dark light" },
     ],
     links: [
+      // Stylesheets
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700&display=swap" },
+      
+      // Favicon Links (Multiple Sizes for Compatibility)
+      { rel: "icon", type: "image/svg+xml", href: "/prematch.svg" },
+      { rel: "icon", type: "image/png", sizes: "16x16", href: "/icons/favicon-16x16.png" },
+      { rel: "icon", type: "image/png", sizes: "32x32", href: "/icons/favicon-32x32.png" },
+      { rel: "icon", type: "image/png", sizes: "48x48", href: "/icons/favicon-48x48.png" },
+      { rel: "icon", type: "image/png", sizes: "192x192", href: "/icons/icon-192.png" },
+      { rel: "icon", type: "image/png", sizes: "512x512", href: "/icons/icon-512.png" },
+      
+      // Apple Touch Icons
+      { rel: "apple-touch-icon", sizes: "180x180", href: "/icons/apple-touch-icon.png" },
+      
+      // PWA Manifest
+      { rel: "manifest", href: "/manifest.json" },
+      
+      // Canonical URL (prevents duplicate content issues)
+      { rel: "canonical", href: "https://prematchpredictspage.vercel.app" },
     ],
   }),
   shellComponent: RootShell,

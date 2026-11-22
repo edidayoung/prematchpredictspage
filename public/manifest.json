@@ -1,0 +1,31 @@
+{
+  "name": "PrematchPredicts — Your Edge Before The Game",
+  "short_name": "PrematchPredicts",
+  "description": "Data-driven sports predictions powered by AI. Transparent performance tracking, bankroll management, and expert insights across all major sports",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#10b981",
+  "orientation": "portrait-primary",
+  "categories": ["sports", "analytics", "entertainment"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

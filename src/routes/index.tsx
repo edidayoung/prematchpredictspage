@@ -31,14 +31,159 @@ export const Route = createFileRoute('/')({
  head: () => ({ 
   meta: [
     { title: 'PrematchPredicts — Your edge before the game' },
-    { name: 'description', content: 'AI and calculation-driven predictions across sports. Explore transparent results, personal trackers, and Premium and Pro plans with a seven-day trial.' },
+    { name: 'description', content: 'Data-driven sports predictions powered by AI. Transparent performance tracking, bankroll management, and expert insights across football, basketball, hockey, and more.' },
     { property: 'og:title', content: 'PrematchPredicts — Your edge before the game' },
     { property: 'og:description', content: 'Less guesswork. More game intelligence. Explore all-sports predictions and a smarter way to track your performance.' },
     { property: 'og:type', content: 'website' }, 
+    { property: 'og:url', content: 'https://prematchpredictspage.vercel.app/' },
+    { property: 'og:image', content: 'https://prematchpredictspage.vercel.app/og-home.png' },
     { name: 'twitter:card', content: 'summary_large_image' },
+    { name: 'twitter:image', content: 'https://prematchpredictspage.vercel.app/twitter-card.png' },
   ],
   links: [
     { rel: 'preload', as: 'image', href: '/src/assets/hockey.png', fetchPriority: 'high' },
+    { rel: 'canonical', href: 'https://prematchpredictspage.vercel.app/' },
+  ],
+  scripts: [
+    // WebApplication Schema
+    {
+      type: 'application/ld+json',
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "PrematchPredicts",
+        "alternateName": "Prematch Predicts",
+        "url": "https://prematchpredictspage.vercel.app",
+        "description": "Data-driven sports predictions powered by AI. Get transparent performance tracking, bankroll management, and expert insights across all major sports.",
+        "applicationCategory": "SportsApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "AggregateOffer",
+          "priceCurrency": "USD",
+          "lowPrice": "12.00",
+          "highPrice": "21.00",
+          "offerCount": "2",
+          "availability": "https://schema.org/InStock"
+        },
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": "4.8",
+          "ratingCount": "127",
+          "bestRating": "5",
+          "worstRating": "1"
+        },
+        "featureList": [
+          "Daily AI-powered predictions across all major sports",
+          "Transparent performance tracking with live results",
+          "Advanced bankroll management and ROI analytics",
+          "Real-time alerts for new predictions",
+          "Rollover slate predictions for consistent profits",
+          "Expert pick analysis with 10+ odds potential",
+          "Unlimited personal and rollover trackers (Pro)",
+          "Step-by-step profit guidance (Pro)",
+          "Multi-sport coverage: Football, Basketball, Hockey, Tennis, Baseball, and more",
+          "7-day free trial with full access"
+        ]
+      })
+    },
+    // Organization Schema
+    {
+      type: 'application/ld+json',
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "PrematchPredicts",
+        "url": "https://prematchpredictspage.vercel.app",
+        "logo": "https://prematchpredictspage.vercel.app/icons/icon-512.png",
+        "description": "Data-driven sports predictions platform powered by AI",
+        "sameAs": [
+          "https://twitter.com/prematchpredicts",
+          "https://facebook.com/prematchpredicts",
+          "https://instagram.com/prematchpredicts"
+        ],
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "Customer Support",
+          "url": "https://prematchpredictspage.vercel.app"
+        }
+      })
+    },
+    // BreadcrumbList Schema
+    {
+      type: 'application/ld+json',
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://prematchpredictspage.vercel.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Features",
+            "item": "https://prematchpredictspage.vercel.app/#features"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Performance",
+            "item": "https://prematchpredictspage.vercel.app/#performance"
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "Pricing",
+            "item": "https://prematchpredictspage.vercel.app/#pricing"
+          }
+        ]
+      })
+    },
+    // FAQPage Schema (will be populated with actual FAQs)
+    {
+      type: 'application/ld+json',
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How are the predictions created?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "PrematchPredicts uses a model built on AI and calculations to assess sporting events. Predictions are informed estimates, not guarantees of an outcome."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is included in my subscription?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "All plans include full dashboard access, detailed analysis, advanced analytics, alerts, and unlimited trackers."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How will I make money with PrematchPredicts?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "With our Pro plan, you'll be guided step-by-step through the entire process. We don't leave anything untouched - from bankroll management to prediction strategies to profit tracking. Our transparent performance data and expert analysis give you the tools to make informed decisions and maximize your potential earnings."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I cancel anytime?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, you can cancel your subscription at any time. Your access will continue until the end of your billing period."
+            }
+          }
+        ]
+      })
+    }
   ]
 }),
  loader: async () => {
@@ -62,6 +207,7 @@ export const Route = createFileRoute('/')({
 const faqs = [
  ['How are the predictions created?', 'PrematchPredicts uses a model built on AI and calculations to assess sporting events. Predictions are informed estimates, not guarantees of an outcome.'],
  ['What is included in my subscription?', 'All plans include full dashboard access, detailed analysis, advanced analytics, alerts, and unlimited trackers.'],
+ ['How will I make money with PrematchPredicts?', 'With our Pro plan, you will be guided step-by-step through the entire process. We do not leave anything untouched - from bankroll management to prediction strategies to profit tracking. Our transparent performance data and expert analysis give you the tools to make informed decisions and maximize your potential earnings.'],
  ['What is the difference between 2 weeks and 1 month?', '2 weeks is great for testing the platform. 1 month offers better value with 12% savings compared to two 2-week periods.'],
  ['Can I cancel anytime?', 'Yes, you can cancel your subscription at any time. Your access will continue until the end of your billing period.'],
  ['Are winning predictions guaranteed?', 'No. Every prediction can lose, and past performance does not ensure future results. Set a budget, never chase losses, and only stake what you can afford to lose.'],

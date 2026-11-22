@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  
+  <!-- Homepage -->
+  <url>
+    <loc>https://prematchpredictspage.vercel.app/</loc>
+    <lastmod>2025-01-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://prematchpredictspage.vercel.app/og-image.png</image:loc>
+      <image:title>PrematchPredicts - Your Edge Before The Game</image:title>
+    </image:image>
+  </url>
+  
+  <!-- Signup Page (High Priority - Conversion Page) -->
+  <url>
+    <loc>https://prematchpredictspage.vercel.app/signup</loc>
+    <lastmod>2025-01-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  
+  <!-- Dashboard Preview (Public Access - Shows Value) -->
+  <url>
+    <loc>https://prematchpredictspage.vercel.app/dashboard</loc>
+    <lastmod>2025-01-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  
+  <!-- Login Page -->
+  <url>
+    <loc>https://prematchpredictspage.vercel.app/login</loc>
+    <lastmod>2025-01-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  
+  <!-- Forgot Password -->
+  <url>
+    <loc>https://prematchpredictspage.vercel.app/forgot-password</loc>
+    <lastmod>2025-01-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  
+</urlset>
