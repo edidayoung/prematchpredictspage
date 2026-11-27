@@ -10,6 +10,21 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/signup")({
+  head: () => ({
+    meta: [
+      { title: 'Sign Up | PrematchPredicts — Create Your Account' },
+      { name: 'description', content: 'Join PrematchPredicts today. Create your free account and get access to AI-powered sports predictions, transparent performance tracking, and expert insights.' },
+      { property: 'og:title', content: 'Sign Up | PrematchPredicts' },
+      { property: 'og:description', content: 'Create your free account and start tracking your predictions with AI-powered insights.' },
+      { property: 'og:type', content: 'website' },
+      { property: 'og:url', content: 'https://prematchpredictspage.vercel.app/signup' },
+      { name: 'twitter:card', content: 'summary' },
+      { name: 'robots', content: 'index, follow' },
+    ],
+    links: [
+      { rel: 'canonical', href: 'https://prematchpredictspage.vercel.app/signup' },
+    ],
+  }),
   component: SignupPage,
 });
 

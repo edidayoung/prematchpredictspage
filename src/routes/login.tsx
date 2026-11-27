@@ -8,6 +8,21 @@ import { signIn, signInWithGoogle } from "@/lib/auth";
 import { Loader2, Eye, EyeOff } from "lucide-react";
 
 export const Route = createFileRoute("/login")({
+  head: () => ({
+    meta: [
+      { title: 'Sign In | PrematchPredicts — Access Your Dashboard' },
+      { name: 'description', content: 'Sign in to your PrematchPredicts account. Access your personalized dashboard, view predictions, track performance, and manage your sports betting strategy.' },
+      { property: 'og:title', content: 'Sign In | PrematchPredicts' },
+      { property: 'og:description', content: 'Sign in to access your personalized sports prediction dashboard.' },
+      { property: 'og:type', content: 'website' },
+      { property: 'og:url', content: 'https://prematchpredictspage.vercel.app/login' },
+      { name: 'twitter:card', content: 'summary' },
+      { name: 'robots', content: 'index, follow' },
+    ],
+    links: [
+      { rel: 'canonical', href: 'https://prematchpredictspage.vercel.app/login' },
+    ],
+  }),
   component: LoginPage,
 });
 

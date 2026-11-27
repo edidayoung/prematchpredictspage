@@ -108,12 +108,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:description", content: "AI-powered sports predictions with transparent performance tracking. Daily picks, rollover slates, and expert analysis." },
       { name: "twitter:image", content: "https://prematchpredictspage.vercel.app/twitter-card.png" },
       { name: "twitter:image:alt", content: "PrematchPredicts - Sports Prediction Platform" },
-      { name: "twitter:creator", content: "@prematchpredicts" }, // Add your Twitter handle when created
-      { name: "twitter:site", content: "@prematchpredicts" },
+      { name: "twitter:creator", content: "@pmpredicts" },
+      { name: "twitter:site", content: "@pmpredicts" },
       
       // Additional Social Media Tags
-      { property: "fb:app_id", content: "YOUR_FACEBOOK_APP_ID" }, // Add when you create Facebook app
-      { name: "instagram:site", content: "@prematchpredicts" }, // Add your Instagram handle when created
+      { name: "instagram:site", content: "@pmpredicts" },
       { name: "pinterest:description", content: "Data-driven sports predictions powered by AI" },
       
       // PWA / Mobile App Tags

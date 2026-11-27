@@ -97,9 +97,8 @@ export const Route = createFileRoute('/')({
         "logo": "https://prematchpredictspage.vercel.app/icons/icon-512.png",
         "description": "Data-driven sports predictions platform powered by AI",
         "sameAs": [
-          "https://twitter.com/prematchpredicts",
-          "https://facebook.com/prematchpredicts",
-          "https://instagram.com/prematchpredicts"
+          "https://x.com/pmpredicts",
+          "https://www.instagram.com/pmpredicts"
         ],
         "contactPoint": {
           "@type": "ContactPoint",

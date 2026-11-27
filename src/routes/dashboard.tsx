@@ -15,6 +15,21 @@ import { LocationTimeBadge } from "@/components/site/location-time-badge";
 import { useSubscription } from "@/lib/hooks/useSubscription";
 
 export const Route = createFileRoute("/dashboard")({
+  head: () => ({
+    meta: [
+      { title: 'Dashboard | PrematchPredicts — Your Predictions Hub' },
+      { name: 'description', content: 'Access your PrematchPredicts dashboard. View today\'s predictions, track your performance, manage subscriptions, and use the Edidangle bankroll tracker.' },
+      { property: 'og:title', content: 'Dashboard | PrematchPredicts' },
+      { property: 'og:description', content: 'Your personalized sports prediction dashboard with AI-powered insights.' },
+      { property: 'og:type', content: 'website' },
+      { property: 'og:url', content: 'https://prematchpredictspage.vercel.app/dashboard' },
+      { name: 'twitter:card', content: 'summary' },
+      { name: 'robots', content: 'noindex, nofollow' }, // Dashboard should not be indexed
+    ],
+    links: [
+      { rel: 'canonical', href: 'https://prematchpredictspage.vercel.app/dashboard' },
+    ],
+  }),
   component: DashboardLayout,
   // Keep layout data cached
   staleTime: Infinity,
