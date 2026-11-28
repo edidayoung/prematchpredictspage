@@ -2,6 +2,7 @@ import { createFileRoute, Outlet, useNavigate, useLocation, redirect } from "@ta
 import { useEffect, useState, useRef } from "react";
 import { getCurrentUser, signOut, isSessionExpired, updateLastActivity } from "@/lib/auth";
 import { LayoutDashboard, Shield, LogOut, Menu, X, TrendingUp, Moon, Sun, User, HelpCircle, Loader2, Crown } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -58,8 +59,25 @@ function DashboardLayout() {
       try {
         // Check if session expired due to inactivity
         if (isSessionExpired()) {
-          await signOut();
-          navigate({ to: "/login" });
+          // Show toast notification with red background
+          toast.error("Session Expired", {
+            description: "Please login again",
+            duration: 3000,
+            style: {
+              background: '#ef4444',
+              color: '#ffffff',
+              border: 'none',
+              fontSize: '18px',
+              fontWeight: '900',
+            },
+            className: '[&_[data-description]]:!text-white [&_[data-description]]:!opacity-100',
+          });
+          
+          // Wait 3 seconds then redirect
+          setTimeout(async () => {
+            await signOut();
+            navigate({ to: "/login" });
+          }, 3000);
           return;
         }
 
@@ -120,8 +138,25 @@ function DashboardLayout() {
   useEffect(() => {
     const interval = setInterval(async () => {
       if (isSessionExpired()) {
-        await signOut();
-        navigate({ to: "/login" });
+        // Show toast notification with red background
+        toast.error("Session Expired", {
+          description: "Please login again",
+          duration: 3000,
+          style: {
+            background: '#ef4444',
+            color: '#ffffff',
+            border: 'none',
+            fontSize: '18px',
+            fontWeight: '900',
+          },
+          className: '[&_[data-description]]:!text-white [&_[data-description]]:!opacity-100',
+        });
+        
+        // Wait 3 seconds then redirect
+        setTimeout(async () => {
+          await signOut();
+          navigate({ to: "/login" });
+        }, 3000);
       }
     }, 60 * 1000); // Check every minute
 

@@ -3,7 +3,6 @@ import { useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, ArrowRight, Check, ChevronDown, Target, Activity, ShieldCheck, Bell, ChartNoAxesCombined, Layers, LockKeyhole, LockOpen, Menu, X, CircleDot, Dribbble, Trophy, Plus, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { Brand } from '@/components/brand';
@@ -231,7 +230,6 @@ const heroImage = { src: hockey, alt: 'Ice hockey rink' };
 function Index() {
  const { stats, todayPick, last14Days, accSlate, last14DaysAcc, expertPick, last14DaysExpert } = Route.useLoaderData();
  const [menu, setMenu] = useState(false);
- const [legal, setLegal] = useState<string|null>(null);
  const [openFaq, setOpenFaq] = useState<number | null>(null);
  const [scrolled, setScrolled] = useState(false);
  
@@ -847,73 +845,6 @@ function Index() {
      </div>
    </section>
   </main>
-  <footer className="footer"><div className="footer-top"><Brand/><div className="footer-links"><a href="#features">Platform</a><a href="#pricing">Pricing</a><a href="#faq">FAQs</a></div></div><div className="footer-bottom"><span>© 2026 PrematchPredicts. All rights reserved.</span><div className="flex gap-5"><a href="#privacy" onClick={e => {e.preventDefault();setLegal('Privacy');}}>Privacy</a><a href="#terms" onClick={e => {e.preventDefault();setLegal('Terms');}}>Terms</a><span>18+ · Play responsibly</span></div></div><p className="footer-disclaimer">Predictions are informational, not guarantees. Past results do not guarantee future performance. Betting involves risk; only stake what you can afford to lose. PrematchPredicts is not a bookmaker and does not accept wagers.</p></footer>
-  <Dialog open={legal !== null} onOpenChange={open => {if(!open)setLegal(null);}}><DialogContent className="w-[calc(100%-32px)] max-h-[80vh] overflow-y-auto"><DialogTitle>{legal === 'Privacy' ? 'Privacy Policy' : 'Terms of Service'}</DialogTitle><DialogDescription className="space-y-4 text-left">
-    {legal === 'Privacy' ? (
-      <>
-        <div>
-          <h4 className="font-semibold text-foreground mb-2">Information We Collect</h4>
-          <p className="text-sm leading-relaxed">We collect information you provide when creating an account, including your name, email address, and payment details. We also collect usage data such as prediction views, tracker activity, and subscription interactions to improve our services.</p>
-        </div>
-        <div>
-          <h4 className="font-semibold text-foreground mb-2">How We Use Your Information</h4>
-          <p className="text-sm leading-relaxed">Your information is used to provide prediction services, process subscriptions, send pick alerts, and analyze platform performance. We use secure payment processors and do not store complete payment card details on our servers.</p>
-        </div>
-        <div>
-          <h4 className="font-semibold text-foreground mb-2">Data Security & Retention</h4>
-          <p className="text-sm leading-relaxed">We implement industry-standard security measures to protect your data. Personal information is retained while your account is active and for a reasonable period afterward to comply with legal obligations. You may request account deletion at any time.</p>
-        </div>
-        <div>
-          <h4 className="font-semibold text-foreground mb-2">Third-Party Services</h4>
-          <p className="text-sm leading-relaxed">We use third-party services for payment processing, analytics, and email notifications. These providers are bound by their own privacy policies and data protection agreements.</p>
-        </div>
-        <div>
-          <h4 className="font-semibold text-foreground mb-2">Your Rights</h4>
-          <p className="text-sm leading-relaxed">You have the right to access, correct, or delete your personal data. You can manage notification preferences, export your tracker data, and request a copy of information we hold about you by contacting support.</p>
-        </div>
-        <div>
-          <h4 className="font-semibold text-foreground mb-2">Cookies & Tracking</h4>
-          <p className="text-sm leading-relaxed">We use cookies to maintain your session, remember preferences, and analyze site usage. You can control cookie settings through your browser, though some features may not function properly if cookies are disabled.</p>
-        </div>
-        <p className="text-xs text-muted-foreground pt-2">Last updated: October 2026. We reserve the right to update this policy with notice to users.</p>
-      </>
-    ) : (
-      <>
-        <div>
-          <h4 className="font-semibold text-foreground mb-2">Acceptance of Terms</h4>
-          <p className="text-sm leading-relaxed">By accessing PrematchPredicts, you agree to these terms. Our service provides sports betting predictions for informational and entertainment purposes. You must be 18+ and legally permitted to access betting-related content in your jurisdiction.</p>
-        </div>
-        <div>
-          <h4 className="font-semibold text-foreground mb-2">Service Description</h4>
-          <p className="text-sm leading-relaxed">PrematchPredicts offers AI-generated sports predictions, performance tracking tools, and analytics. We are NOT a bookmaker and do not accept bets. All predictions are estimates based on data analysis and carry inherent uncertainty.</p>
-        </div>
-        <div>
-          <h4 className="font-semibold text-foreground mb-2">No Guarantees</h4>
-          <p className="text-sm leading-relaxed font-semibold text-foreground">Predictions are not guarantees. Past performance does not indicate future results. All betting involves risk of loss. You are solely responsible for any betting decisions and their consequences.</p>
-        </div>
-        <div>
-          <h4 className="font-semibold text-foreground mb-2">Subscriptions & Billing</h4>
-          <p className="text-sm leading-relaxed">Premium and Pro plans require subscription. The 7-day trial provides full access; you may cancel anytime before trial ends to avoid charges. Subscriptions auto-renew unless canceled. Lifetime plans are one-time payments with perpetual access to the purchased tier.</p>
-        </div>
-        <div>
-          <h4 className="font-semibold text-foreground mb-2">Responsible Betting</h4>
-          <p className="text-sm leading-relaxed">Only bet what you can afford to lose. Never chase losses. Set limits and take breaks. If you have a gambling problem, seek help from organizations like the National Council on Problem Gambling (1-800-522-4700).</p>
-        </div>
-        <div>
-          <h4 className="font-semibold text-foreground mb-2">Account Usage</h4>
-          <p className="text-sm leading-relaxed">You are responsible for maintaining account security. Sharing login credentials is prohibited. We reserve the right to suspend accounts that violate terms, engage in abuse, or attempt to manipulate our systems.</p>
-        </div>
-        <div>
-          <h4 className="font-semibold text-foreground mb-2">Limitation of Liability</h4>
-          <p className="text-sm leading-relaxed">PrematchPredicts is provided "as is" without warranties. We are not liable for losses resulting from predictions, service interruptions, or third-party actions. Maximum liability is limited to subscription fees paid in the past 12 months.</p>
-        </div>
-        <div>
-          <h4 className="font-semibold text-foreground mb-2">Intellectual Property</h4>
-          <p className="text-sm leading-relaxed">All content, predictions, analytics, and platform design are proprietary to PrematchPredicts. You may use predictions for personal betting decisions but may not resell, redistribute, or commercially exploit our content.</p>
-        </div>
-        <p className="text-xs text-muted-foreground pt-2">Last updated: October 2026. These terms may be updated with advance notice to users.</p>
-      </>
-    )}
-  </DialogDescription></DialogContent></Dialog>
+  <footer className="footer"><div className="footer-top"><Brand/><div className="footer-links"><a href="#features">Platform</a><a href="#pricing">Pricing</a><a href="#faq">FAQs</a></div></div><div className="footer-bottom"><span>© 2026 PrematchPredicts. All rights reserved.</span><div className="flex gap-5"><a href="/legal#privacy" className="text-primary hover:underline font-medium">Privacy</a><a href="/legal#terms" className="text-primary hover:underline font-medium">Terms</a><span className="text-primary font-semibold">18+ · Play responsibly</span></div></div><p className="footer-disclaimer">Predictions are informational, not guarantees. Past results do not guarantee future performance. Betting involves risk; only stake what you can afford to lose. PrematchPredicts is not a bookmaker and does not accept wagers.</p></footer>
  </>;
 }
