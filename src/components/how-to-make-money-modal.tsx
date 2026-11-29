@@ -37,89 +37,97 @@ export function HowToMakeMoneyModal({ open, onOpenChange }: HowToMakeMoneyModalP
 
   const steps = [
     {
-      title: "Step 0: Subscribe First!",
-      icon: CreditCard,
+      title: "Welcome to PrematchPredicts! 👋",
+      icon: Target,
       content: (
-        <div className="space-y-4">
-          <div className="p-6 bg-gradient-to-br from-primary/20 to-primary/10 border-2 border-primary/40 rounded-lg text-center">
-            <CreditCard className="w-16 h-16 text-primary mx-auto mb-4" />
-            <h3 className="text-2xl font-bold mb-2">Subscribe to Get Started</h3>
-            <p className="text-base text-muted-foreground">
-              Before you can start making money, you need an active subscription to unlock full access.
+        <div className="space-y-6">
+          {/* Hero Section */}
+          <div className="text-center space-y-3">
+            <div className="inline-flex p-4 bg-gradient-to-br from-green-500/20 to-emerald-500/20 rounded-full mb-2">
+              <Wallet className="w-12 h-12 text-green-600" />
+            </div>
+            <h3 className="text-3xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
+              Ready to Make Consistent Money?
+            </h3>
+            <p className="text-lg text-muted-foreground max-w-xl mx-auto">
+              You're about to learn our proven system for building steady income through smart sports predictions
             </p>
           </div>
 
-          <div className="p-4 bg-gradient-to-br from-cyan-500/10 to-blue-500/10 border border-cyan-500/30 rounded-lg">
-            <h4 className="font-semibold text-cyan-600 mb-3 flex items-center gap-2">
-              <Lock className="w-4 h-4" />
-              What You'll Unlock:
-            </h4>
-            <div className="space-y-3 text-sm">
-              <div className="flex items-start gap-2">
-                <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
+          {/* Value Proposition Cards */}
+          <div className="grid gap-3">
+            <div className="p-4 bg-gradient-to-br from-green-500/10 to-emerald-500/10 border border-green-500/30 rounded-lg">
+              <div className="flex items-start gap-3">
+                <div className="p-2 bg-green-500/20 rounded-lg shrink-0">
+                  <TrendingUp className="w-5 h-5 text-green-600" />
+                </div>
                 <div>
-                  <span className="font-semibold">Daily Picks:</span> Access to all predictions and analysis posted daily at 1:00 AM
+                  <h4 className="font-semibold text-green-700 mb-1">Daily Predictions</h4>
+                  <p className="text-sm text-muted-foreground">
+                    Expert picks posted every day at 1:00 AM with detailed analysis
+                  </p>
                 </div>
               </div>
-              <div className="flex items-start gap-2">
-                <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
+            </div>
+
+            <div className="p-4 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 border border-blue-500/30 rounded-lg">
+              <div className="flex items-start gap-3">
+                <div className="p-2 bg-blue-500/20 rounded-lg shrink-0">
+                  <Shield className="w-5 h-5 text-blue-600" />
+                </div>
                 <div>
-                  <span className="font-semibold">Edidangle Trackers:</span> Create unlimited profit trackers with progressive staking system
+                  <h4 className="font-semibold text-blue-700 mb-1">Edidangle System</h4>
+                  <p className="text-sm text-muted-foreground">
+                    Progressive staking that protects your capital and maximizes profits
+                  </p>
                 </div>
               </div>
-              <div className="flex items-start gap-2">
-                <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-semibold">Full Results Access:</span> View all historical results and performance data
+            </div>
+
+            <div className="p-4 bg-gradient-to-br from-purple-500/10 to-pink-500/10 border border-purple-500/30 rounded-lg">
+              <div className="flex items-start gap-3">
+                <div className="p-2 bg-purple-500/20 rounded-lg shrink-0">
+                  <Zap className="w-5 h-5 text-purple-600" />
                 </div>
-              </div>
-              <div className="flex items-start gap-2">
-                <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-semibold">Auto-Settlement:</span> Trackers automatically settle when games finish
+                  <h4 className="font-semibold text-purple-700 mb-1">Auto-Settlement</h4>
+                  <p className="text-sm text-muted-foreground">
+                    Sit back and relax - results are tracked and settled automatically
+                  </p>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="p-4 bg-gradient-to-br from-green-500/10 to-emerald-500/10 border border-green-500/30 rounded-lg">
-            <h4 className="font-semibold text-green-600 mb-3">Affordable Plans:</h4>
-            <div className="space-y-2 text-sm">
-              <div className="flex items-center justify-between p-3 bg-background/50 rounded-lg">
-                <div>
-                  <p className="font-semibold">2 Weeks</p>
-                  <p className="text-muted-foreground">Perfect for trying out</p>
-                </div>
-                <span className="font-bold text-lg text-green-600">₦3,504</span>
-              </div>
-              <div className="flex items-center justify-between p-3 bg-background/50 rounded-lg">
-                <div>
-                  <p className="font-semibold">1 Month</p>
-                  <p className="text-muted-foreground">Best value - Save 12%</p>
-                </div>
-                <span className="font-bold text-lg text-green-600">₦6,142</span>
+          {/* Quick Note about Subscription */}
+          <div className="p-4 bg-gradient-to-br from-amber-500/10 to-orange-500/10 border border-amber-500/30 rounded-lg">
+            <div className="flex items-start gap-3">
+              <Lock className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+              <div className="flex-1">
+                <h4 className="font-semibold text-amber-700 mb-1">Quick Note</h4>
+                <p className="text-sm text-muted-foreground">
+                  This guide will walk you through everything. If you haven't subscribed yet, you'll need an active plan to unlock all features. Check the <span className="font-semibold">Subscription</span> tab when you're ready!
+                </p>
               </div>
             </div>
           </div>
 
-          <div className="p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
-            <p className="text-sm flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-              <span>
-                Go to the <span className="font-semibold">Subscription</span> tab in the sidebar to choose your plan and start making money today!
-              </span>
+          {/* CTA */}
+          <div className="text-center pt-2">
+            <p className="text-sm text-muted-foreground">
+              Let's get started on your journey to consistent profits 🚀
             </p>
           </div>
         </div>
       )
     },
     {
-      title: "Welcome to PrematchPredicts!",
-      icon: Target,
+      title: "How You'll Make Money",
+      icon: TrendingUp,
       content: (
         <div className="space-y-4">
           <p className="text-base leading-relaxed">
-            You're about to learn how to make consistent profits using our platform. This is a proven system designed to build steady income.
+            Here's an overview of the platform and how everything works together to help you build steady income.
           </p>
           
           <div className="p-4 bg-gradient-to-br from-green-500/10 to-emerald-500/10 border border-green-500/30 rounded-lg">

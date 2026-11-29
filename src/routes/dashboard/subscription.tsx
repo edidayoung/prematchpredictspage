@@ -70,6 +70,20 @@ function SubscriptionPage() {
     fetchUser();
   }, []);
 
+  // Calculate days remaining for subscription
+  const getDaysRemaining = () => {
+    if (!endDate) return 0;
+    const now = new Date();
+    const end = new Date(endDate);
+    const diffTime = end.getTime() - now.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return Math.max(0, diffDays);
+  };
+
+  const daysRemaining = getDaysRemaining();
+  const totalDays = plan === "two_week" ? 14 : 30;
+  const progressPercentage = totalDays > 0 ? (daysRemaining / totalDays) * 100 : 0;
+
   // Calculate prices in NGN using current exchange rate
   const PLANS = {
     two_week: {
@@ -242,7 +256,7 @@ function SubscriptionPage() {
         </CardHeader>
         <CardContent>
           {status === "active" && plan && endDate ? (
-            <div className="space-y-3">
+            <div className="space-y-4">
               <div className="flex items-center gap-2 text-sm">
                 <CreditCard className="h-4 w-4 text-muted-foreground" />
                 <span className="text-muted-foreground">Plan:</span>
@@ -252,6 +266,20 @@ function SubscriptionPage() {
                 <Calendar className="h-4 w-4 text-muted-foreground" />
                 <span className="text-muted-foreground">Expires:</span>
                 <span className="font-semibold">{formatEndDate(endDate)}</span>
+              </div>
+
+              {/* Days Remaining Progress Bar */}
+              <div className="pt-2">
+                <div className="flex items-center justify-between text-sm mb-2">
+                  <span className="text-muted-foreground">Time remaining</span>
+                  <span className="font-semibold text-foreground">{daysRemaining} days left</span>
+                </div>
+                <div className="w-full h-2.5 bg-muted rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-gradient-to-r from-green-500 to-primary transition-all duration-500"
+                    style={{ width: `${progressPercentage}%` }}
+                  />
+                </div>
               </div>
             </div>
           ) : (

@@ -140,3 +140,33 @@ export async function updatePassword(newPassword: string) {
   });
   return { data, error };
 }
+
+export async function checkUsernameAvailability(username: string, currentUserId: string) {
+  const { data, error } = await supabase
+    .from("user_profiles")
+    .select("id")
+    .eq("username", username.toLowerCase())
+    .neq("id", currentUserId)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Error checking username:", error);
+    return { available: false, error };
+  }
+
+  return { available: !data, error: null };
+}
+
+export async function updateUsername(userId: string, newUsername: string) {
+  const { data, error } = await supabase
+    .from("user_profiles")
+    .update({ 
+      username: newUsername.toLowerCase(),
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", userId)
+    .select()
+    .single();
+
+  return { data, error };
+}

@@ -49,7 +49,6 @@ function AuthCallback() {
             .insert({
               id: userId,
               username: username || data.session.user.email?.split('@')[0] || 'user',
-              email: data.session.user.email,
             });
 
           if (insertError) {
@@ -65,7 +64,6 @@ function AuthCallback() {
                 .insert({
                   id: userId,
                   username: fallbackUsername,
-                  email: data.session.user.email,
                 });
 
               if (retryError) {

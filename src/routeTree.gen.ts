@@ -19,6 +19,7 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardEdidangleRouteImport } from './routes/dashboard/edidangle'
+import { Route as DashboardProfileRouteImport } from './routes/dashboard/profile'
 import { Route as DashboardResultsRouteImport } from './routes/dashboard/results'
 import { Route as DashboardSubscriptionRouteImport } from './routes/dashboard/subscription'
 import { Route as PaymentCallbackRouteImport } from './routes/payment/callback'
@@ -75,6 +76,11 @@ const DashboardEdidangleRoute = DashboardEdidangleRouteImport.update({
   path: '/edidangle',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardProfileRoute = DashboardProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardResultsRoute = DashboardResultsRouteImport.update({
   id: '/results',
   path: '/results',
@@ -112,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/dashboard/edidangle': typeof DashboardEdidangleRouteWithChildren
+  '/dashboard/profile': typeof DashboardProfileRoute
   '/dashboard/results': typeof DashboardResultsRoute
   '/dashboard/subscription': typeof DashboardSubscriptionRoute
   '/payment/callback': typeof PaymentCallbackRoute
@@ -127,6 +134,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/dashboard/profile': typeof DashboardProfileRoute
   '/dashboard/results': typeof DashboardResultsRoute
   '/dashboard/subscription': typeof DashboardSubscriptionRoute
   '/payment/callback': typeof PaymentCallbackRoute
@@ -145,6 +153,7 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/dashboard/edidangle': typeof DashboardEdidangleRouteWithChildren
+  '/dashboard/profile': typeof DashboardProfileRoute
   '/dashboard/results': typeof DashboardResultsRoute
   '/dashboard/subscription': typeof DashboardSubscriptionRoute
   '/payment/callback': typeof PaymentCallbackRoute
@@ -164,6 +173,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/auth/callback'
     | '/dashboard/edidangle'
+    | '/dashboard/profile'
     | '/dashboard/results'
     | '/dashboard/subscription'
     | '/payment/callback'
@@ -179,6 +189,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/auth/callback'
+    | '/dashboard/profile'
     | '/dashboard/results'
     | '/dashboard/subscription'
     | '/payment/callback'
@@ -196,6 +207,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/auth/callback'
     | '/dashboard/edidangle'
+    | '/dashboard/profile'
     | '/dashboard/results'
     | '/dashboard/subscription'
     | '/payment/callback'
@@ -288,6 +300,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardEdidangleRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/profile': {
+      id: '/dashboard/profile'
+      path: '/profile'
+      fullPath: '/dashboard/profile'
+      preLoaderRoute: typeof DashboardProfileRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/results': {
       id: '/dashboard/results'
       path: '/results'
@@ -341,6 +360,7 @@ const DashboardEdidangleRouteWithChildren =
 
 interface DashboardRouteChildren {
   DashboardEdidangleRoute: typeof DashboardEdidangleRouteWithChildren
+  DashboardProfileRoute: typeof DashboardProfileRoute
   DashboardResultsRoute: typeof DashboardResultsRoute
   DashboardSubscriptionRoute: typeof DashboardSubscriptionRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
@@ -348,6 +368,7 @@ interface DashboardRouteChildren {
 
 const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardEdidangleRoute: DashboardEdidangleRouteWithChildren,
+  DashboardProfileRoute: DashboardProfileRoute,
   DashboardResultsRoute: DashboardResultsRoute,
   DashboardSubscriptionRoute: DashboardSubscriptionRoute,
   DashboardIndexRoute: DashboardIndexRoute,

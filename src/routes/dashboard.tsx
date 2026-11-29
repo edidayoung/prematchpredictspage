@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet, useNavigate, useLocation, redirect } from "@tanstack/react-router";
 import { useEffect, useState, useRef } from "react";
 import { getCurrentUser, signOut, isSessionExpired, updateLastActivity } from "@/lib/auth";
+import { supabase } from "@/integrations/supabase/client";
 import { LayoutDashboard, Shield, LogOut, Menu, X, TrendingUp, Moon, Sun, User, HelpCircle, Loader2, Crown } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -90,8 +91,16 @@ function DashboardLayout() {
         // Update activity on load
         updateLastActivity();
         
-        const emailUsername = user.email?.split('@')[0] || 'user';
-        setUsername(emailUsername);
+        // Fetch username from user_profiles table
+        const { data: profile } = await supabase
+          .from("user_profiles")
+          .select("username")
+          .eq("id", user.id)
+          .single();
+        
+        // Fallback to email prefix if profile doesn't exist
+        const displayUsername = profile?.username || user.email?.split('@')[0] || 'user';
+        setUsername(displayUsername);
 
         // Check if user has seen the guide (only once per session)
         const hasSeenGuide = localStorage.getItem('hasSeenMoneyGuide');
@@ -193,7 +202,8 @@ function DashboardLayout() {
     { name: "Overview", path: "/dashboard", icon: LayoutDashboard },
     { name: "Edidangle", path: "/dashboard/edidangle", icon: Shield },
     { name: "Results", path: "/dashboard/results", icon: TrendingUp },
-    { name: "Subscription", path: "/dashboard/subscription", icon: User },
+    { name: "Profile", path: "/dashboard/profile", icon: User },
+    { name: "Subscription", path: "/dashboard/subscription", icon: Crown },
   ];
 
   const isActive = (path: string) => {
@@ -230,18 +240,10 @@ function DashboardLayout() {
       >
         <div className="flex h-full flex-col overflow-hidden">
           {/* Header with logo */}
-          <div className="flex h-20 shrink-0 items-center justify-between border-b border-border px-6">
-            <div className="flex-1 flex justify-center">
+          <div className="flex h-20 shrink-0 items-center border-b border-border px-6">
+            <div className="flex-1 flex justify-start">
               <img src="/Logo.png" alt="PrematchPredicts" className="h-14 w-auto" />
             </div>
-            {isMobile && (
-              <button
-                onClick={() => setSidebarOpen(false)}
-                className="lg:hidden absolute right-6"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            )}
           </div>
 
           {/* Navigation */}
@@ -308,19 +310,17 @@ function DashboardLayout() {
       {/* Main Content */}
       <main className="flex flex-1 flex-col overflow-hidden">
         {/* Mobile header with hamburger */}
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-card p-4 lg:hidden">
-          <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border bg-card px-3 py-2.5 lg:hidden">
+          <div className="flex items-center gap-2 min-w-0">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="rounded-lg p-2 hover:bg-secondary"
+              className="rounded-lg p-2 hover:bg-secondary flex-shrink-0"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <img src="/Logo.png" alt="PrematchPredicts" className="h-6 w-auto" />
+            <img src="/Logo.png" alt="PrematchPredicts" className="h-12 w-auto flex-shrink-0" />
           </div>
-          <div className="flex-shrink-0">
-            <LocationTimeBadge />
-          </div>
+          <LocationTimeBadge />
         </div>
 
         {/* Page content - Scrollable */}

@@ -140,8 +140,16 @@ function DashboardPage() {
           return;
         }
 
-        const emailUsername = currentUser.email?.split('@')[0] || 'user';
-        setUsername(emailUsername);
+        // Fetch username from user_profiles table
+        const { data: profile } = await supabase
+          .from("user_profiles")
+          .select("username")
+          .eq("id", currentUser.id)
+          .single();
+        
+        // Fallback to email prefix if profile doesn't exist
+        const displayUsername = profile?.username || currentUser.email?.split('@')[0] || 'user';
+        setUsername(displayUsername);
 
         // Fetch all data in parallel
         const [pickResponse, allPicksResponse, trackersResponse] = await Promise.all([
@@ -240,24 +248,27 @@ function DashboardPage() {
       {/* Header */}
       <div className="mb-6 sm:mb-8">
         <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground sm:text-3xl">
-              <span className="inline-flex items-center flex-wrap">
-                <span>{getGreeting()} 👋 </span>
-                <span className="inline-flex items-center gap-1">
-                  {username}
-                  {hasActiveSubscription(status) && (
-                    <>
-                      <Crown className="w-4 h-4 sm:w-5 sm:h-5 text-cyan-500 flex-shrink-0" />
-                      <Badge className="bg-gradient-to-r from-cyan-400 to-blue-500 text-white border-0 shadow-lg shadow-cyan-500/50 px-1.5 py-0.5 text-[9px] sm:text-xs font-bold leading-none flex-shrink-0">
-                        PRO
-                      </Badge>
-                    </>
-                  )}
-                </span>
-              </span>
-            </h1>
-            <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+          <div className="w-full sm:w-auto">
+            {/* Single line greeting with waving hand and PRO badge */}
+            <div className="flex items-center gap-2 flex-wrap mb-2">
+              <h1 className={`font-bold text-foreground flex items-center gap-2 ${
+                username.length > 14 
+                  ? 'text-sm sm:text-xl lg:text-2xl' 
+                  : 'text-base sm:text-2xl lg:text-3xl'
+              }`}>
+                <span>{getGreeting()} 👋</span>
+                <span className="text-primary break-all">@{username}</span>
+              </h1>
+              {hasActiveSubscription(status) && (
+                <div className="flex items-center gap-1 flex-shrink-0">
+                  <Crown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-500" />
+                  <Badge className="bg-gradient-to-r from-cyan-400 to-blue-500 text-white border-0 shadow-lg shadow-cyan-500/50 px-2 py-0.5 text-xs font-bold leading-tight">
+                    PRO
+                  </Badge>
+                </div>
+              )}
+            </div>
+            <p className="text-sm text-muted-foreground sm:text-base">
               Here's your prediction overview. Keep winning!
             </p>
           </div>
