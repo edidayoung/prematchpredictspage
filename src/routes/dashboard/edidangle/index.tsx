@@ -31,6 +31,7 @@ type EdidangleTracker = {
   base_stake: number;
   current_level: number;
   max_level: number;
+  mode?: string;
   total_bets: number;
   wins: number;
   losses: number;
@@ -71,6 +72,7 @@ function EdidanglePage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [name, setName] = useState("");
   const [bankroll, setBankroll] = useState("");
+  const [mode, setMode] = useState<"normal" | "turtle">("normal");
   const [maxLevel, setMaxLevel] = useState<6 | 7 | 8>(6);
   const [error, setError] = useState("");
   const [isCreating, setIsCreating] = useState(false);
@@ -115,13 +117,20 @@ function EdidanglePage() {
     fetchTrackers();
   }, []);
 
-  const LEVEL_MULTIPLIERS: Record<6 | 7 | 8, number[]> = {
-    6: [1, 3, 7, 15, 31, 63],
-    7: [1, 3, 7, 15, 31, 63, 127],
-    8: [1, 3, 7, 15, 31, 63, 127, 255],
+  const LEVEL_MULTIPLIERS = {
+    normal: {
+      6: [1, 3, 7, 15, 31, 63],
+      7: [1, 3, 7, 15, 31, 63, 127],
+      8: [1, 3, 7, 15, 31, 63, 127, 255],
+    },
+    turtle: {
+      6: [1, 1.5, 2.5, 4, 6, 9],
+      7: [1, 1.5, 2.5, 4, 6, 9, 13],
+      8: [1, 1.5, 2.5, 4, 6, 9, 13, 18],
+    },
   };
 
-  const multipliers = LEVEL_MULTIPLIERS[maxLevel];
+  const multipliers = LEVEL_MULTIPLIERS[mode][maxLevel];
   const multiplierSum = multipliers.reduce((a, b) => a + b, 0);
   const minBankroll = multiplierSum * 100; // Min base stake is ₦100
   
@@ -178,6 +187,7 @@ function EdidanglePage() {
           name: name.trim(),
           startingBankroll: bankrollNum,
           maxLevel: maxLevel,
+          mode: mode,
         }),
       });
 
@@ -318,11 +328,72 @@ function EdidanglePage() {
               <DialogHeader>
                 <DialogTitle>Create Edidangle Tracker</DialogTitle>
                 <DialogDescription>
-                  Progressive stake system for daily picks. Doubles down on losses, resets on wins.
+                  Progressive stake system for daily picks. Choose your strategy.
                 </DialogDescription>
               </DialogHeader>
 
-              <div className="space-y-4">
+              <div className="space-y-6">
+                {/* Mode Selection */}
+                <div className="space-y-3">
+                  <Label className="text-base font-semibold">Strategy Mode</Label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setMode("normal")}
+                      className={`relative p-4 rounded-xl border-2 transition-all ${
+                        mode === "normal"
+                          ? "border-primary bg-primary/10 shadow-md"
+                          : "border-border hover:border-primary/50"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-2xl">🔥</span>
+                        <span className="font-bold text-lg">Normal</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground text-left">
+                        Aggressive doubling. Higher profit potential.
+                      </p>
+                      {mode === "normal" && (
+                        <div className="absolute top-2 right-2">
+                          <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                            <svg className="w-3 h-3 text-primary-foreground" fill="currentColor" viewBox="0 0 20 20">
+                              <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                            </svg>
+                          </div>
+                        </div>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setMode("turtle")}
+                      className={`relative p-4 rounded-xl border-2 transition-all ${
+                        mode === "turtle"
+                          ? "border-primary bg-primary/10 shadow-md"
+                          : "border-border hover:border-primary/50"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-2xl">🐢</span>
+                        <span className="font-bold text-lg">Turtle</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground text-left">
+                        Smooth progression. Much safer.
+                      </p>
+                      {mode === "turtle" && (
+                        <div className="absolute top-2 right-2">
+                          <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                            <svg className="w-3 h-3 text-primary-foreground" fill="currentColor" viewBox="0 0 20 20">
+                              <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                            </svg>
+                          </div>
+                        </div>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Tracker Name */}
                 <div className="space-y-2">
                   <Label htmlFor="name">Tracker Name</Label>
                   <Input
@@ -330,14 +401,16 @@ function EdidanglePage() {
                     placeholder="e.g., Main Edidangle"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
+                    className="h-12"
                   />
                 </div>
 
+                {/* Maximum Level */}
                 <div className="space-y-2">
                   <Label htmlFor="maxLevel">Maximum Level</Label>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-3 gap-3">
                     {([6, 7, 8] as const).map((level) => {
-                      const levelMultipliers = LEVEL_MULTIPLIERS[level];
+                      const levelMultipliers = LEVEL_MULTIPLIERS[mode][level];
                       const levelSum = levelMultipliers.reduce((a, b) => a + b, 0);
                       const levelMin = levelSum * 100;
                       
@@ -346,16 +419,17 @@ function EdidanglePage() {
                           key={level}
                           type="button"
                           onClick={() => setMaxLevel(level)}
-                          className={`p-3 rounded-lg border-2 transition-all ${
+                          className={`p-3 sm:p-4 rounded-xl border-2 transition-all ${
                             maxLevel === level
-                              ? "border-primary bg-primary/10"
+                              ? "border-primary bg-primary/10 shadow-md"
                               : "border-border hover:border-primary/50"
                           }`}
                         >
                           <div className="text-center">
-                            <div className="text-xl font-bold">{level} Levels</div>
-                            <div className="text-xs text-muted-foreground mt-1">
-                              Min: ₦{(levelMin / 1000).toFixed(0)}k
+                            <div className="text-xl sm:text-2xl font-bold mb-1">{level}</div>
+                            <div className="text-xs text-muted-foreground">Levels</div>
+                            <div className="text-xs font-medium text-primary mt-2">
+                              Min: ₦{(levelMin / 1000).toFixed(1)}k
                             </div>
                           </div>
                         </button>
@@ -363,10 +437,13 @@ function EdidanglePage() {
                     })}
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    Choose how many progressive levels you want. More levels = Lower risk, higher minimum bankroll.
+                    {mode === "normal" 
+                      ? "More levels = Lower risk per level, but higher minimum bankroll needed." 
+                      : "Turtle mode uses smooth multipliers for safer progression."}
                   </p>
                 </div>
 
+                {/* Starting Bankroll */}
                 <div className="space-y-2">
                   <Label htmlFor="bankroll">Starting Bankroll (₦)</Label>
                   <Input
@@ -377,35 +454,56 @@ function EdidanglePage() {
                     placeholder={`Minimum ₦${minBankroll.toLocaleString()}`}
                     value={bankroll}
                     onChange={(e) => setBankroll(e.target.value)}
+                    className="h-12 text-lg"
                   />
-                  <p className="text-sm text-muted-foreground">
-                    Minimum: ₦{minBankroll.toLocaleString()} • Your bankroll must support {maxLevel} betting levels
-                  </p>
+                  <div className="flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 text-muted-foreground" />
+                    <p className="text-sm text-muted-foreground">
+                      Minimum: ₦{minBankroll.toLocaleString()} for {maxLevel} levels in {mode} mode
+                    </p>
+                  </div>
                 </div>
 
+                {/* Stake Breakdown Preview */}
                 {calculatedBase > 0 && (
-                  <div className="space-y-3 p-4 bg-muted rounded-lg">
-                    <div className="flex justify-between items-center">
-                      <span className="font-medium">Calculated Base Stake:</span>
+                  <div className="space-y-3 p-4 sm:p-5 bg-muted/50 rounded-xl border">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold flex items-center gap-2">
+                        <span className="text-2xl">{mode === "normal" ? "🔥" : "🐢"}</span>
+                        <span>Your {mode === "normal" ? "Normal" : "Turtle"} Strategy</span>
+                      </span>
                       <span className="text-xl font-bold">{formatCurrency(calculatedBase)}</span>
                     </div>
+                    <div className="text-sm text-muted-foreground">
+                      Base stake per level
+                    </div>
 
-                    <div className="space-y-2">
-                      <p className="text-sm font-medium">Your {maxLevel} Betting Levels:</p>
-                      <div className="grid grid-cols-2 gap-2">
+                    <div className="space-y-2 mt-4">
+                      <p className="text-sm font-semibold">Your {maxLevel} Betting Levels:</p>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         {levels.map((level) => (
-                          <div key={level.level} className="flex justify-between p-2 bg-background rounded border">
-                            <span className="text-sm">Level {level.level}:</span>
-                            <span className="font-mono font-semibold">{formatCurrency(level.stake)}</span>
+                          <div 
+                            key={level.level} 
+                            className="flex flex-col p-3 bg-background rounded-lg border hover:border-primary/50 transition-colors"
+                          >
+                            <span className="text-xs text-muted-foreground mb-1">Level {level.level}</span>
+                            <span className="font-mono font-bold text-sm sm:text-base">{formatCurrency(level.stake)}</span>
+                            <span className="text-xs text-muted-foreground mt-1">×{level.multiplier}</span>
                           </div>
                         ))}
                       </div>
                     </div>
 
-                    <div className="text-sm text-muted-foreground mt-2">
-                      <p>• Win at any level → Reset to Level 1</p>
-                      <p>• Lose → Move to next level (max Level {maxLevel})</p>
-                      <p>• Void/Push → Stay at same level</p>
+                    <div className="text-xs text-muted-foreground mt-4 space-y-1 pt-3 border-t">
+                      <p className="flex items-center gap-1">
+                        <span className="text-green-500">✓</span> Win → Reset to Level 1
+                      </p>
+                      <p className="flex items-center gap-1">
+                        <span className="text-red-500">✗</span> Lose → Move to next level (max Level {maxLevel})
+                      </p>
+                      <p className="flex items-center gap-1">
+                        <span className="text-gray-500">↻</span> Void/Push → Stay at same level
+                      </p>
                     </div>
                   </div>
                 )}
@@ -417,11 +515,20 @@ function EdidanglePage() {
                   </Alert>
                 )}
 
-                <div className="flex justify-end gap-2 pt-4">
-                  <Button variant="outline" onClick={() => setIsDialogOpen(false)} disabled={isCreating}>
+                <div className="flex flex-col sm:flex-row justify-end gap-3 pt-4">
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setIsDialogOpen(false)} 
+                    disabled={isCreating}
+                    className="h-12"
+                  >
                     Cancel
                   </Button>
-                  <Button onClick={handleCreate} disabled={isCreating || !name.trim() || !bankroll}>
+                  <Button 
+                    onClick={handleCreate} 
+                    disabled={isCreating || !name.trim() || !bankroll}
+                    className="h-12"
+                  >
                     {isCreating ? "Creating..." : "Lock In & Start Tracking"}
                   </Button>
                 </div>
@@ -475,7 +582,15 @@ function EdidanglePage() {
               >
                 <CardHeader>
                   <div className="flex justify-between items-start">
-                    <CardTitle className="text-xl">{tracker.name}</CardTitle>
+                    <div className="flex items-center gap-2">
+                      <CardTitle className="text-xl">{tracker.name}</CardTitle>
+                      {tracker.mode === "turtle" && (
+                        <span className="text-xl" title="Turtle Mode">🐢</span>
+                      )}
+                      {tracker.mode === "normal" && (
+                        <span className="text-xl" title="Normal Mode">🔥</span>
+                      )}
+                    </div>
                     {tracker.is_active && (
                       <Badge variant="default" className="bg-green-500">
                         Active
@@ -484,6 +599,9 @@ function EdidanglePage() {
                   </div>
                   <CardDescription>
                     Level {tracker.current_level} • {tracker.total_bets} bets
+                    {tracker.mode && tracker.max_level && (
+                      <span className="text-muted-foreground"> • {tracker.mode === "turtle" ? "Turtle" : "Normal"} {tracker.max_level}L</span>
+                    )}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3">
