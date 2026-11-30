@@ -64,7 +64,7 @@ export function LocationTimeBadge() {
       <div className="flex lg:hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-card/50 backdrop-blur-sm shadow-sm">
         <Clock className="h-3.5 w-3.5 text-primary flex-shrink-0" />
         <span className="text-[11px] font-medium text-foreground whitespace-nowrap">
-          {dateTime.short}
+          {dateTime.short} WAT
         </span>
       </div>
 

@@ -496,7 +496,7 @@ function Index() {
                  <span>CHECK BACK SOON</span>
                </div>
                <h4>Waiting for high-confidence pick</h4>
-               <p>Our AI only selects 80%+ confidence games</p>
+               <p>Our AI model is working to get the best pick for today</p>
                <div className="pick-metrics">
                  <div><span>STATUS</span><strong>Pending</strong></div>
                </div>
@@ -512,13 +512,12 @@ function Index() {
                </div>
                <h4 className="team-names-locked">
                  <LockKeyhole className="lock-icon" />
-                 <span className="blurred-teams flex items-center gap-2">
+                 <span className="flex items-center gap-2">
                    {accSlate.picks[0].home_team_logo && (
                      <img 
                        src={accSlate.picks[0].home_team_logo} 
                        alt={accSlate.picks[0].home_team}
                        className="w-5 h-5 object-contain"
-                       style={{ filter: 'blur(3px)' }}
                      />
                    )}
                    <span>{accSlate.picks[0].home_team}</span>
@@ -528,29 +527,21 @@ function Index() {
                        src={accSlate.picks[0].away_team_logo} 
                        alt={accSlate.picks[0].away_team}
                        className="w-5 h-5 object-contain"
-                       style={{ filter: 'blur(3px)' }}
                      />
                    )}
                    <span>{accSlate.picks[0].away_team}</span>
-                   <span>— {accSlate.picks[0].selection}</span>
                  </span>
                </h4>
-               <p>{formatPickTime(accSlate.picks[0].commence_time)}</p>
+               <div className="flex items-center justify-between">
+                 <p>{formatPickTime(accSlate.picks[0].commence_time)}</p>
+                 <p className="font-medium">{accSlate.picks[0].selection}</p>
+               </div>
                <div className="pick-metrics">
                  <div><span>PICKS</span><strong>{accSlate.picks.length} {accSlate.picks.length === 1 ? 'Game' : 'Games'}</strong></div>
                  <div><span>TOTAL ODDS</span><strong className="accent">{accSlate.total_odds.toFixed(2)}</strong></div>
                  <div>
-                   <span>UNLOCK NOW</span>
-                   <strong>
-                     <a 
-                       href="/signup"
-                       className="inline-flex items-center gap-1 underline"
-                     >
-                       <LockKeyhole size={14} />
-                       <ArrowRight size={12} />
-                       <LockOpen size={14} />
-                     </a>
-                   </strong>
+                   <span>ACCESS</span>
+                   <strong className="text-primary"><LockOpen size={18} /></strong>
                  </div>
                </div>
              </>
@@ -595,10 +586,12 @@ function Index() {
                      />
                    )}
                    <span>{expertPick.picks[0].away_team}</span>
-                   <span>— {expertPick.picks[0].selection}</span>
                  </span>
                </h4>
-               <p>{formatPickTime(expertPick.picks[0].commence_time)}</p>
+               <div className="flex items-center justify-between">
+                 <p>{formatPickTime(expertPick.picks[0].commence_time)}</p>
+                 <p className="font-medium">{expertPick.picks[0].selection}</p>
+               </div>
                <div className="pick-metrics">
                  <div><span>PICKS</span><strong>{expertPick.picks.length} Games</strong></div>
                  <div><span>TOTAL ODDS</span><strong className="accent">{expertPick.total_odds.toFixed(2)}</strong></div>
@@ -695,8 +688,8 @@ function Index() {
                      )}
                      sideOffset={8}
                    >
-                     {/* Blur today's pick for Daily Pick and Rollover, show Expert Pick normally */}
-                     {(pickTab === 'daily' || pickTab === 'acc') && day.date === todayStr ? (
+                     {/* Blur today's pick for Daily Pick only, show Rollover and Expert Pick normally */}
+                     {pickTab === 'daily' && day.date === todayStr ? (
                        <div className="text-xs space-y-1.5">
                          <div className="flex items-center gap-2">
                            <LockKeyhole className="w-3 h-3 opacity-60" />
