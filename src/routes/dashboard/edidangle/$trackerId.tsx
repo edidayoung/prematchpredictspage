@@ -5,8 +5,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { TrendingUp, TrendingDown, ArrowLeft } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Info, TrendingUp, TrendingDown, ArrowLeft, Calculator } from "lucide-react";
 import { PageLoader } from "@/components/ui/page-loader";
+import { useState, useMemo } from "react";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 type EdidangleTracker = {
   id: string;
@@ -16,6 +19,7 @@ type EdidangleTracker = {
   base_stake: number;
   current_level: number;
   max_level: number;
+  mode?: string;
   total_bets: number;
   wins: number;
   losses: number;
@@ -37,6 +41,13 @@ type EdidangleBet = {
   bankroll_after: number;
   created_at: string;
   settled_at: string | null;
+  pick?: {
+    home_team: string;
+    away_team: string;
+    selection: string;
+    odds: number;
+    pick_date: string;
+  };
 };
 
 export const Route = createFileRoute("/dashboard/edidangle/$trackerId")({
@@ -63,7 +74,10 @@ export const Route = createFileRoute("/dashboard/edidangle/$trackerId")({
     // Get bets for this tracker
     const { data: bets, error: betsError } = await supabase
       .from("edidangle_bets")
-      .select("*")
+      .select(`
+        *,
+        pick:daily_picks(home_team, away_team, selection, odds, pick_date)
+      `)
       .eq("tracker_id", params.trackerId)
       .order("created_at", { ascending: false });
 
@@ -92,10 +106,28 @@ function formatDate(dateString: string): string {
 function EdidangleDetailPage() {
   const { tracker, bets } = Route.useLoaderData();
   const navigate = useNavigate();
+  const [projectionDays, setProjectionDays] = useState<string>("30");
 
-  // Dynamic levels based on max_level (6, 7, or 8)
-  const LEVEL_MULTIPLIERS = [1, 3, 7, 15, 31, 63, 127, 255];
-  const levels = LEVEL_MULTIPLIERS.slice(0, tracker.max_level).map((mult, idx) => ({
+  // Dynamic levels based on mode and max_level
+  const LEVEL_MULTIPLIERS: Record<string, Record<number, number[]>> = {
+    normal: {
+      6: [1, 3, 7, 15, 31, 63],
+      7: [1, 3, 7, 15, 31, 63, 127],
+      8: [1, 3, 7, 15, 31, 63, 127, 255],
+    },
+    turtle: {
+      8: [1, 1.5, 2.5, 4, 6, 9, 13, 18],
+      9: [1, 1.5, 2.5, 4, 6, 9, 13, 18, 25],
+      10: [1, 1.5, 2.5, 4, 6, 9, 13, 18, 25, 35],
+    },
+  };
+
+  // Default to normal mode with 6 levels for old trackers
+  const mode = tracker.mode || "normal";
+  const maxLevel = tracker.max_level || 6;
+  const multipliers = LEVEL_MULTIPLIERS[mode]?.[maxLevel] || LEVEL_MULTIPLIERS.normal[6];
+  
+  const levels = multipliers.map((mult, idx) => ({
     level: idx + 1,
     multiplier: mult,
     stake: Math.round(tracker.base_stake * mult),
@@ -110,6 +142,59 @@ function EdidangleDetailPage() {
     if (tracker.starting_bankroll === 0) return "0%";
     return `${((tracker.total_profit / tracker.starting_bankroll) * 100).toFixed(1)}%`;
   };
+
+  // Calculate ROI projection based on historical performance
+  const roiProjection = useMemo(() => {
+    const days = parseInt(projectionDays);
+    const totalSettledBets = tracker.wins + tracker.losses; // Don't count voids
+    
+    if (totalSettledBets === 0) {
+      return {
+        days,
+        expectedBets: days,
+        expectedBankroll: tracker.current_bankroll,
+        expectedProfit: 0,
+        expectedROI: 0,
+        winRate: 0,
+        avgOdds: 2.0,
+        avgStake: 0,
+        isLowSample: true,
+      };
+    }
+
+    // Historical win rate (excluding voids)
+    const winRate = tracker.wins / totalSettledBets;
+
+    // Calculate average odds from bet history
+    const wonBets = bets.filter(b => b.result === "won");
+    const avgOdds = wonBets.length > 0
+      ? wonBets.reduce((sum, bet) => sum + (bet.pick?.odds || 2.0), 0) / wonBets.length
+      : 2.0; // Default fallback
+
+    const totalStakeAcrossLevels = levels.reduce((sum, level) => sum + level.stake, 0);
+    const avgStake = Math.round(totalStakeAcrossLevels / levels.length);
+    const expectedBets = days;
+
+    // Expected profit per bet
+    const expectedProfitPerBet = (winRate * avgStake * (avgOdds - 1)) - ((1 - winRate) * avgStake);
+
+    // Total expected profit over period
+    const expectedProfit = expectedProfitPerBet * expectedBets;
+    const expectedBankroll = tracker.current_bankroll + expectedProfit;
+    const expectedROI = (expectedProfit / tracker.current_bankroll) * 100;
+
+    return {
+      days,
+      expectedBets,
+      expectedBankroll,
+      expectedProfit,
+      expectedROI,
+      winRate: winRate * 100,
+      avgOdds,
+      avgStake,
+      isLowSample: totalSettledBets < 10,
+    };
+  }, [projectionDays, tracker, bets, levels]);
 
   const getBetResultBadge = (result: string) => {
     switch (result) {
@@ -128,22 +213,41 @@ function EdidangleDetailPage() {
 
   return (
     <div className="container mx-auto px-4 py-6 sm:py-8 max-w-7xl space-y-6">
-      <div className="flex items-center gap-4 mb-6">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => navigate({ to: "/dashboard/edidangle" })}
-          className="gap-2"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back
-        </Button>
-        <div className="flex-1">
-          <h1 className="text-2xl sm:text-3xl font-bold">{tracker.name}</h1>
-          <p className="text-sm text-muted-foreground">
-            Created {formatDate(tracker.created_at)}
-          </p>
+      {/* Header - Mobile Optimized */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          {/* Left: Back + Title */}
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate({ to: "/dashboard/edidangle" })}
+              className="gap-2 flex-shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Back
+            </Button>
+            <div className="flex items-center gap-2 min-w-0">
+              <h1 className="text-xl sm:text-2xl md:text-3xl font-bold truncate">{tracker.name}</h1>
+              {tracker.mode === "turtle" && (
+                <span className="text-xl sm:text-2xl flex-shrink-0" title="Turtle Mode">🐢</span>
+              )}
+              {tracker.mode === "normal" && (
+                <span className="text-xl sm:text-2xl flex-shrink-0" title="Normal Mode">🔥</span>
+              )}
+            </div>
+          </div>
+          
+          {/* Right: Mode Badge */}
+          <Badge variant="outline" className="flex-shrink-0">
+            {tracker.mode === "turtle" ? "Turtle" : "Normal"}
+          </Badge>
         </div>
+        
+        {/* Meta info below */}
+        <p className="text-sm text-muted-foreground">
+          Created {formatDate(tracker.created_at)} • {tracker.max_level} Levels
+        </p>
       </div>
         {/* Stats Grid */}
         <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
@@ -211,13 +315,99 @@ function EdidangleDetailPage() {
           </Card>
         </div>
 
+        {/* ROI Projection */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <Calculator className="w-5 h-5" />
+                  ROI Projection
+                </CardTitle>
+                <CardDescription>
+                  Expected returns based on your historical performance
+                </CardDescription>
+              </div>
+              <ToggleGroup 
+                type="single" 
+                value={projectionDays} 
+                onValueChange={(value) => value && setProjectionDays(value)}
+                className="gap-1"
+              >
+                <ToggleGroupItem value="14" size="sm">14d</ToggleGroupItem>
+                <ToggleGroupItem value="30" size="sm">30d</ToggleGroupItem>
+                <ToggleGroupItem value="90" size="sm">90d</ToggleGroupItem>
+                <ToggleGroupItem value="183" size="sm">183d</ToggleGroupItem>
+              </ToggleGroup>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {roiProjection.isLowSample && (
+              <Alert>
+                <Info className="h-4 w-4" />
+                <AlertDescription>
+                  Projection accuracy improves with more historical data. Currently based on {tracker.wins + tracker.losses} settled bets.
+                </AlertDescription>
+              </Alert>
+            )}
+
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+              <div className="space-y-1">
+                <p className="text-sm text-muted-foreground">Expected Bets</p>
+                <p className="text-2xl font-bold">{roiProjection.expectedBets}</p>
+                <p className="text-xs text-muted-foreground">Over {roiProjection.days} days</p>
+              </div>
+
+              <div className="space-y-1">
+                <p className="text-sm text-muted-foreground">Expected Bankroll</p>
+                <p className="text-2xl font-bold">{formatCurrency(roiProjection.expectedBankroll)}</p>
+                <p className={`text-xs ${roiProjection.expectedProfit >= 0 ? "text-green-600" : "text-red-600"}`}>
+                  {roiProjection.expectedProfit > 0 ? "+" : ""}{formatCurrency(roiProjection.expectedProfit)}
+                </p>
+              </div>
+
+              <div className="space-y-1">
+                <p className="text-sm text-muted-foreground">Expected ROI</p>
+                <p className={`text-2xl font-bold ${roiProjection.expectedROI >= 0 ? "text-green-600" : "text-red-600"}`}>
+                  {roiProjection.expectedROI > 0 ? "+" : ""}{roiProjection.expectedROI.toFixed(1)}%
+                </p>
+                <p className="text-xs text-muted-foreground">Based on current bankroll</p>
+              </div>
+
+              <div className="space-y-1">
+                <p className="text-sm text-muted-foreground">Assumptions</p>
+                <p className="text-sm font-medium">{roiProjection.winRate.toFixed(1)}% win rate</p>
+                <p className="text-xs text-muted-foreground">Avg odds: {roiProjection.avgOdds.toFixed(2)}</p>
+              </div>
+            </div>
+
+            <div className="pt-2 border-t">
+              <p className="text-xs text-muted-foreground">
+                <strong>Note:</strong> Projections assume 1 bet per day at average stake across all levels ({formatCurrency(roiProjection.avgStake)}). 
+                Actual results may vary based on winning/losing streaks and level progression.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Betting Levels */}
         <Card>
           <CardHeader>
-            <CardTitle>Betting Levels</CardTitle>
-            <CardDescription>
-              Your {tracker.max_level} progressive stake levels based on ₦{tracker.base_stake.toLocaleString()} base
-            </CardDescription>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  Betting Levels
+                  {tracker.mode === "turtle" && <span className="text-xl">🐢</span>}
+                  {tracker.mode === "normal" && <span className="text-xl">🔥</span>}
+                </CardTitle>
+                <CardDescription>
+                  Your {tracker.max_level} {tracker.mode === "turtle" ? "smooth" : "progressive"} stake levels based on ₦{tracker.base_stake.toLocaleString()} base
+                </CardDescription>
+              </div>
+              <Badge variant="outline">
+                {tracker.mode === "turtle" ? "Turtle Mode" : "Normal Mode"}
+              </Badge>
+            </div>
           </CardHeader>
           <CardContent>
             <div className={`grid grid-cols-2 md:grid-cols-3 gap-3 ${tracker.max_level === 8 ? 'lg:grid-cols-4' : 'lg:grid-cols-6'}`}>
@@ -232,6 +422,7 @@ function EdidangleDetailPage() {
                 >
                   <p className="text-sm font-medium text-muted-foreground mb-1">Level {level.level}</p>
                   <p className="text-lg font-bold">{formatCurrency(level.stake)}</p>
+                  <p className="text-xs text-muted-foreground mt-1">×{level.multiplier}</p>
                   {level.level === tracker.current_level && (
                     <Badge variant="default" className="mt-2 text-xs">Current</Badge>
                   )}
