@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 
-const INACTIVITY_TIMEOUT = 6 * 60 * 60 * 1000;
+const INACTIVITY_TIMEOUT = 12 * 60 * 60 * 1000;
 
 export interface SignUpData {
   email: string;
