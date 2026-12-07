@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, ArrowRight, Check, ChevronDown, Target, Activity, ShieldCheck, Bell, ChartNoAxesCombined, Layers, LockKeyhole, LockOpen, Menu, X, CircleDot, Dribbble, Trophy, Plus, Sparkles } from 'lucide-react';
+import { ArrowUpRight, ArrowRight, Check, ChevronDown, Target, Activity, ShieldCheck, Bell, ChartNoAxesCombined, Layers, LockKeyhole, LockOpen, Menu, X, CircleDot, Dribbble, Trophy, Plus, Sparkles, Instagram, Facebook, Youtube, Linkedin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
@@ -226,6 +226,19 @@ const sports = [
 
 // Single static hero image for best mobile performance
 const heroImage = { src: hockey, alt: 'Ice hockey rink' };
+
+const XIcon = ({ size = 20, className = "" }: { size?: number, className?: string }) => (
+  <svg 
+    width={size} 
+    height={size} 
+    viewBox="0 0 24 24" 
+    fill="currentColor" 
+    className={className}
+    aria-hidden="true"
+  >
+    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+  </svg>
+);
 
 function Index() {
  const { stats, todayPick, last14Days, accSlate, last14DaysAcc, expertPick, last14DaysExpert } = Route.useLoaderData();
@@ -838,6 +851,6 @@ function Index() {
      </div>
    </section>
   </main>
-  <footer className="footer"><div className="footer-top"><Brand/><div className="footer-links"><a href="#features">Platform</a><a href="#pricing">Pricing</a><a href="#faq">FAQs</a></div></div><div className="footer-bottom"><span>© 2026 PrematchPredicts. All rights reserved.</span><div className="flex gap-5"><a href="/legal#privacy" className="text-primary hover:underline font-medium">Privacy</a><a href="/legal#terms" className="text-primary hover:underline font-medium">Terms</a><span className="text-primary font-semibold">18+ · Play responsibly</span></div></div><p className="footer-disclaimer">Predictions are informational, not guarantees. Past results do not guarantee future performance. Betting involves risk; only stake what you can afford to lose. PrematchPredicts is not a bookmaker and does not accept wagers.</p></footer>
+  <footer className="footer"><div className="footer-top"><Brand/><div className="footer-links"><a href="#features">Platform</a><a href="#pricing">Pricing</a><a href="#faq">FAQs</a></div><div className="flex items-center gap-4"><a href="https://x.com/pmpredicts?s=11" target="_blank" rel="noopener noreferrer" aria-label="Follow us on X" className="text-muted-foreground hover:text-primary transition-colors"><XIcon size={20} /></a><a href="https://www.instagram.com/pmpredicts?knvt=czNjMmtjamFobnVx&utm_source=qr" target="_blank" rel="noopener noreferrer" aria-label="Follow us on Instagram" className="text-muted-foreground hover:text-primary transition-colors"><Instagram size={20} /></a><a href="https://facebook.com/pmpredicts" target="_blank" rel="noopener noreferrer" aria-label="Follow us on Facebook" className="text-muted-foreground hover:text-primary transition-colors"><Facebook size={20} /></a><a href="https://youtube.com/@pmpredicts" target="_blank" rel="noopener noreferrer" aria-label="Subscribe on YouTube" className="text-muted-foreground hover:text-primary transition-colors"><Youtube size={20} /></a><a href="https://linkedin.com/company/pmpredicts" target="_blank" rel="noopener noreferrer" aria-label="Connect on LinkedIn" className="text-muted-foreground hover:text-primary transition-colors"><Linkedin size={20} /></a></div></div><div className="footer-bottom"><span>© 2026 PrematchPredicts. All rights reserved.</span><div className="flex gap-5"><a href="/legal#privacy" className="text-primary hover:underline font-medium">Privacy</a><a href="/legal#terms" className="text-primary hover:underline font-medium">Terms</a><span className="text-primary font-semibold">18+ · Play responsibly</span></div></div><p className="footer-disclaimer">Predictions are informational, not guarantees. Past results do not guarantee future performance. Betting involves risk; only stake what you can afford to lose. PrematchPredicts is not a bookmaker and does not accept wagers.</p></footer>
  </>;
 }
