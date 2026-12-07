@@ -45,3 +45,4 @@ docs
 # Admin commands (contains sensitive data)
 ADMIN_COMMANDS.md
 .env
+PRE-PUSH-VERIFICATION.md

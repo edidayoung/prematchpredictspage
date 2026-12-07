@@ -1,51 +1,6 @@
-# PrematchPredicts - Robots.txt
-# Allow all major search engines
-
 User-agent: *
 Allow: /
-
-# Block internal API, callbacks, and protected routes from indexing
 Disallow: /api/
-Disallow: /_server/
-Disallow: /auth/callback
-Disallow: /payment/callback
-Disallow: /dashboard/results
-Disallow: /dashboard/subscription
-Disallow: /dashboard/edidangle
+Disallow: /dashboard/
 
-# Allow all other major routes
-Allow: /login
-Allow: /signup
-Allow: /forgot-password
-
-# Allow specific bots
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Slurp
-Allow: /
-
-User-agent: DuckDuckBot
-Allow: /
-
-User-agent: Baiduspider
-Allow: /
-
-# Social media crawlers
-User-agent: facebookexternalhit
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: LinkedInBot
-Allow: /
-
-User-agent: WhatsApp
-Allow: /
-
-# Sitemap location
-Sitemap: https://prematchpredictspage.vercel.app/sitemap.xml
+Sitemap: https://prematchpredicts.com/sitemap.xml

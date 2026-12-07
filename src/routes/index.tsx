@@ -34,14 +34,14 @@ export const Route = createFileRoute('/')({
     { property: 'og:title', content: 'PrematchPredicts — Your edge before the game' },
     { property: 'og:description', content: 'Less guesswork. More game intelligence. Explore all-sports predictions and a smarter way to track your performance.' },
     { property: 'og:type', content: 'website' }, 
-    { property: 'og:url', content: 'https://prematchpredictspage.vercel.app/' },
-    { property: 'og:image', content: 'https://prematchpredictspage.vercel.app/og-home.png' },
+    { property: 'og:url', content: 'https://prematchpredicts.com/' },
+    { property: 'og:image', content: 'https://prematchpredicts.com/og-home.png' },
     { name: 'twitter:card', content: 'summary_large_image' },
-    { name: 'twitter:image', content: 'https://prematchpredictspage.vercel.app/twitter-card.png' },
+    { name: 'twitter:image', content: 'https://prematchpredicts.com/twitter-card.png' },
   ],
   links: [
     { rel: 'preload', as: 'image', href: '/src/assets/hockey.png', fetchPriority: 'high' },
-    { rel: 'canonical', href: 'https://prematchpredictspage.vercel.app/' },
+    { rel: 'canonical', href: 'https://prematchpredicts.com/' },
   ],
   scripts: [
     // WebApplication Schema
@@ -52,7 +52,7 @@ export const Route = createFileRoute('/')({
         "@type": "WebApplication",
         "name": "PrematchPredicts",
         "alternateName": "Prematch Predicts",
-        "url": "https://prematchpredictspage.vercel.app",
+        "url": "https://prematchpredicts.com",
         "description": "Data-driven sports predictions powered by AI. Get transparent performance tracking, bankroll management, and expert insights across all major sports.",
         "applicationCategory": "SportsApplication",
         "operatingSystem": "Web",
@@ -92,8 +92,8 @@ export const Route = createFileRoute('/')({
         "@context": "https://schema.org",
         "@type": "Organization",
         "name": "PrematchPredicts",
-        "url": "https://prematchpredictspage.vercel.app",
-        "logo": "https://prematchpredictspage.vercel.app/icons/icon-512.png",
+        "url": "https://prematchpredicts.com",
+        "logo": "https://prematchpredicts.com/icons/icon-512.png",
         "description": "Data-driven sports predictions platform powered by AI",
         "sameAs": [
           "https://x.com/pmpredicts",
@@ -102,7 +102,7 @@ export const Route = createFileRoute('/')({
         "contactPoint": {
           "@type": "ContactPoint",
           "contactType": "Customer Support",
-          "url": "https://prematchpredictspage.vercel.app"
+          "url": "https://prematchpredicts.com"
         }
       })
     },
@@ -117,25 +117,25 @@ export const Route = createFileRoute('/')({
             "@type": "ListItem",
             "position": 1,
             "name": "Home",
-            "item": "https://prematchpredictspage.vercel.app/"
+            "item": "https://prematchpredicts.com/"
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "Features",
-            "item": "https://prematchpredictspage.vercel.app/#features"
+            "item": "https://prematchpredicts.com/#features"
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "Performance",
-            "item": "https://prematchpredictspage.vercel.app/#performance"
+            "item": "https://prematchpredicts.com/#performance"
           },
           {
             "@type": "ListItem",
             "position": 4,
             "name": "Pricing",
-            "item": "https://prematchpredictspage.vercel.app/#pricing"
+            "item": "https://prematchpredicts.com/#pricing"
           }
         ]
       })
@@ -854,3 +854,4 @@ function Index() {
   <footer className="footer"><div className="footer-top"><Brand/><div className="footer-links"><a href="#features">Platform</a><a href="#pricing">Pricing</a><a href="#faq">FAQs</a></div><div className="flex items-center gap-4"><a href="https://x.com/pmpredicts?s=11" target="_blank" rel="noopener noreferrer" aria-label="Follow us on X" className="text-muted-foreground hover:text-primary transition-colors"><XIcon size={20} /></a><a href="https://www.instagram.com/pmpredicts?knvt=czNjMmtjamFobnVx&utm_source=qr" target="_blank" rel="noopener noreferrer" aria-label="Follow us on Instagram" className="text-muted-foreground hover:text-primary transition-colors"><Instagram size={20} /></a><a href="https://facebook.com/pmpredicts" target="_blank" rel="noopener noreferrer" aria-label="Follow us on Facebook" className="text-muted-foreground hover:text-primary transition-colors"><Facebook size={20} /></a><a href="https://youtube.com/@pmpredicts" target="_blank" rel="noopener noreferrer" aria-label="Subscribe on YouTube" className="text-muted-foreground hover:text-primary transition-colors"><Youtube size={20} /></a><a href="https://linkedin.com/company/pmpredicts" target="_blank" rel="noopener noreferrer" aria-label="Connect on LinkedIn" className="text-muted-foreground hover:text-primary transition-colors"><Linkedin size={20} /></a></div></div><div className="footer-bottom"><span>© 2026 PrematchPredicts. All rights reserved.</span><div className="flex gap-5"><a href="/legal#privacy" className="text-primary hover:underline font-medium">Privacy</a><a href="/legal#terms" className="text-primary hover:underline font-medium">Terms</a><span className="text-primary font-semibold">18+ · Play responsibly</span></div></div><p className="footer-disclaimer">Predictions are informational, not guarantees. Past results do not guarantee future performance. Betting involves risk; only stake what you can afford to lose. PrematchPredicts is not a bookmaker and does not accept wagers.</p></footer>
  </>;
 }
+

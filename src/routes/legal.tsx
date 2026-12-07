@@ -6,6 +6,21 @@ import { ArrowLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export const Route = createFileRoute('/legal')({
+  head: () => ({
+    meta: [
+      { title: 'Legal | PrematchPredicts — Privacy Policy & Terms of Service' },
+      { name: 'description', content: 'Read PrematchPredicts Privacy Policy and Terms of Service. Learn about data protection, user rights, and platform usage guidelines.' },
+      { property: 'og:title', content: 'Legal | PrematchPredicts' },
+      { property: 'og:description', content: 'Privacy Policy and Terms of Service for PrematchPredicts sports prediction platform.' },
+      { property: 'og:type', content: 'website' },
+      { property: 'og:url', content: 'https://prematchpredicts.com/legal' },
+      { name: 'twitter:card', content: 'summary' },
+      { name: 'robots', content: 'index, follow' },
+    ],
+    links: [
+      { rel: 'canonical', href: 'https://prematchpredicts.com/legal' },
+    ],
+  }),
   component: LegalPage,
 });
 
@@ -210,3 +225,4 @@ function LegalPage() {
     </div>
   );
 }
+

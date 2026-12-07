@@ -24,12 +24,12 @@ export const Route = createFileRoute("/dashboard")({
       { property: 'og:title', content: 'Dashboard | PrematchPredicts' },
       { property: 'og:description', content: 'Your personalized sports prediction dashboard with AI-powered insights.' },
       { property: 'og:type', content: 'website' },
-      { property: 'og:url', content: 'https://prematchpredictspage.vercel.app/dashboard' },
+      { property: 'og:url', content: 'https://prematchpredicts.com/dashboard' },
       { name: 'twitter:card', content: 'summary' },
       { name: 'robots', content: 'noindex, nofollow' }, // Dashboard should not be indexed
     ],
     links: [
-      { rel: 'canonical', href: 'https://prematchpredictspage.vercel.app/dashboard' },
+      { rel: 'canonical', href: 'https://prematchpredicts.com/dashboard' },
     ],
   }),
   component: DashboardLayout,

@@ -79,80 +79,57 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
-      // Basic Meta Tags
+      // Basic Meta
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1.0" },
       { title: "PrematchPredicts — Your Edge Before The Game" },
-      { name: "description", content: "Data-driven sports predictions powered by AI. Get transparent performance tracking, bankroll management, and expert insights across football, basketball, hockey, and more." },
-      { name: "keywords", content: "prematchpredicts, prematch predicts, PreQict AI prediction, PrematchPredicts sports predictions, PrematchPredicts tracker, PrematchPredicts results, PrematchPredicts reviews, sports predictions, AI sports predictions, data-driven predictions, 2 odds prediction today, football predictions, basketball predictions, hockey predictions, daily sports predictions, sports prediction platform, best hockey prediction site, best two odd prediction site, sports betting predictions, betting tips, sports prediction software, AI betting tips, rollover betting strategy, accumulator predictions, edidangle tracker, edidangle predictions today, sports analytics, bankroll management, ROI tracking, free sports predictions, sports prediction tracker, football predictions today, basketball predictions today, hockey predictions today, today match predictions" },
-      { name: "author", content: "PrematchPredicts" },
-      { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" },
-      { name: "language", content: "English" },
       
-      // Open Graph / Facebook / WhatsApp / LinkedIn / Discord
+      // SEO Meta Tags
+      { name: "description", content: "Data-driven sports predictions powered by AI. Get transparent performance tracking, bankroll management, and expert insights across football, basketball, hockey, and more." },
+      { name: "keywords", content: "prematchpredicts, sports predictions, AI sports predictions, football predictions, basketball predictions, hockey predictions, daily sports predictions, sports betting predictions, betting tips, rollover betting strategy, sports analytics, bankroll management, ROI tracking, sports prediction tracker" },
+      { name: "author", content: "PrematchPredicts" },
+      { name: "robots", content: "index, follow" },
+      
+      // Open Graph Meta Tags
       { property: "og:title", content: "PrematchPredicts — Your Edge Before The Game" },
       { property: "og:site_name", content: "PrematchPredicts" },
       { property: "og:description", content: "Data-driven sports predictions powered by AI. Transparent performance tracking, bankroll management, and expert insights across all major sports." },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://prematchpredictspage.vercel.app" },
-      { property: "og:image", content: "https://prematchpredictspage.vercel.app/og-image.png" },
-      { property: "og:image:secure_url", content: "https://prematchpredictspage.vercel.app/og-image.png" },
+      { property: "og:image", content: "https://prematchpredicts.com/og-image.png" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "PrematchPredicts - AI Sports Predictions Platform" },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://prematchpredicts.com" },
       { property: "og:locale", content: "en_US" },
       
-      // Twitter Card
+      // Twitter Card Meta Tags
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "PrematchPredicts — Data-Driven Sports Predictions" },
       { name: "twitter:description", content: "AI-powered sports predictions with transparent performance tracking. Daily picks, rollover slates, and expert analysis." },
-      { name: "twitter:image", content: "https://prematchpredictspage.vercel.app/twitter-card.png" },
-      { name: "twitter:image:alt", content: "PrematchPredicts - Sports Prediction Platform" },
-      { name: "twitter:creator", content: "@pmpredicts" },
-      { name: "twitter:site", content: "@pmpredicts" },
+      { name: "twitter:image", content: "https://prematchpredicts.com/twitter-card.png" },
       
-      // Additional Social Media Tags
-      { name: "instagram:site", content: "@pmpredicts" },
-      { name: "pinterest:description", content: "Data-driven sports predictions powered by AI" },
-      
-      // PWA / Mobile App Tags
-      { name: "mobile-web-app-capable", content: "yes" },
+      // PWA Meta Tags
+      { name: "theme-color", content: "#10b981" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "PrematchPredicts" },
-      { name: "application-name", content: "PrematchPredicts" },
-      { name: "theme-color", content: "#10b981" },
-      { name: "msapplication-TileColor", content: "#10b981" },
-      { name: "msapplication-navbutton-color", content: "#10b981" },
-      
-      // Additional SEO
-      { name: "format-detection", content: "telephone=no" },
-      { name: "color-scheme", content: "dark light" },
     ],
     links: [
       // Stylesheets
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
+      { rel: "stylesheet", href: appCss },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700&display=swap" },
       
-      // Favicon Links (Multiple Sizes for Compatibility)
+      // Favicon
       { rel: "icon", type: "image/svg+xml", href: "/prematch.svg" },
-      { rel: "icon", type: "image/png", sizes: "16x16", href: "/icons/favicon-16x16.png" },
-      { rel: "icon", type: "image/png", sizes: "32x32", href: "/icons/favicon-32x32.png" },
-      { rel: "icon", type: "image/png", sizes: "48x48", href: "/icons/favicon-48x48.png" },
       { rel: "icon", type: "image/png", sizes: "192x192", href: "/icons/icon-192.png" },
       { rel: "icon", type: "image/png", sizes: "512x512", href: "/icons/icon-512.png" },
-      
-      // Apple Touch Icons
-      { rel: "apple-touch-icon", sizes: "180x180", href: "/icons/apple-touch-icon.png" },
+      { rel: "apple-touch-icon", sizes: "180x180", href: "/icons/icon-192.png" },
       
       // PWA Manifest
       { rel: "manifest", href: "/manifest.json" },
       
-      // Canonical URL (prevents duplicate content issues)
-      { rel: "canonical", href: "https://prematchpredictspage.vercel.app" },
+      // Canonical URL
+      { rel: "canonical", href: "https://prematchpredicts.com" },
     ],
   }),
   shellComponent: RootShell,
@@ -166,6 +143,18 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+        {/* Google Analytics */}
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', 'G-XXXXXXXXXX');
+            `,
+          }}
+        />
         <script src="https://js.paystack.co/v1/inline.js" async></script>
       </head>
       <body>
