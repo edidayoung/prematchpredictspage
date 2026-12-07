@@ -95,6 +95,7 @@ export const Route = createFileRoute("/dashboard/edidangle/$trackerId")({
       bets: bets as EdidangleBet[]
     };
   },
+  staleTime: 0,
 });
 
 function formatCurrency(value: number): string {
@@ -111,9 +112,16 @@ function formatDate(dateString: string): string {
 }
 
 function EdidangleDetailPage() {
-  const { tracker, bets } = Route.useLoaderData();
+  const loaderData = Route.useLoaderData();
   const navigate = useNavigate();
   const [projectionDays, setProjectionDays] = useState<string>("30");
+
+  // Local state for optimistic updates
+  const [localTracker, setLocalTracker] = useState(loaderData.tracker);
+  const [bets] = useState(loaderData.bets);
+  
+  // Use local tracker state instead of loader data
+  const tracker = localTracker;
 
   // Compounding state
   const [compoundingProcessing, setCompoundingProcessing] = useState(false);
@@ -242,6 +250,14 @@ function EdidangleDetailPage() {
     }
 
     const newState = !tracker.compounding_enabled;
+    const previousTracker = { ...tracker };
+
+    // OPTIMISTIC UPDATE: Update UI immediately
+    setLocalTracker({
+      ...tracker,
+      compounding_enabled: newState,
+      compounding_enabled_at: newState ? new Date().toISOString() : null,
+    });
 
     setCompoundingProcessing(true);
     try {
@@ -270,8 +286,18 @@ function EdidangleDetailPage() {
         throw new Error(result.error || "Failed to toggle compounding");
       }
 
-      window.location.reload(); // Reload to show updated tracker
+      // Update with actual result from server (may include rebased base stake)
+      if (result.wasRebased && result.newBaseStake) {
+        setLocalTracker({
+          ...tracker,
+          compounding_enabled: newState,
+          compounding_enabled_at: newState ? new Date().toISOString() : null,
+          base_stake: result.newBaseStake,
+        });
+      }
     } catch (err) {
+      // REVERT on error
+      setLocalTracker(previousTracker);
       setCompoundingError(err instanceof Error ? err.message : "Failed to toggle compounding");
     } finally {
       setCompoundingProcessing(false);

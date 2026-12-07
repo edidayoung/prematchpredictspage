@@ -51,9 +51,6 @@ function DashboardLayout() {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [isAuthChecking, setIsAuthChecking] = useState(true);
   
-  // Track if we've already checked for the guide (prevent re-checking on navigation)
-  const hasCheckedGuide = useRef(false);
-
   // Check auth on mount and check for inactivity
   useEffect(() => {
     async function checkAuth() {
@@ -102,13 +99,13 @@ function DashboardLayout() {
         const displayUsername = profile?.username || user.email?.split('@')[0] || 'user';
         setUsername(displayUsername);
 
-        // Check if user has seen the guide (only once per session)
+        // Check if user has seen the guide - only show ONCE EVER for new accounts
         const hasSeenGuide = localStorage.getItem('hasSeenMoneyGuide');
-        if (!hasSeenGuide && !hasCheckedGuide.current) {
+        if (!hasSeenGuide) {
+          // Only show for brand new accounts
           setTimeout(() => {
             setShowHelpModal(true);
           }, 500);
-          hasCheckedGuide.current = true;
         }
       } catch (error) {
         console.error("Auth check error:", error);
