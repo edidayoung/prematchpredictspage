@@ -13,9 +13,6 @@ Disallow: /dashboard/results
 Disallow: /dashboard/subscription
 Disallow: /dashboard/edidangle
 
-# Allow dashboard preview (requires login to see content)
-Allow: /dashboard$
-
 # Allow all other major routes
 Allow: /login
 Allow: /signup
