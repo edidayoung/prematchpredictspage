@@ -10,6 +10,9 @@ import { Info, TrendingUp, TrendingDown, ArrowLeft, Calculator } from "lucide-re
 import { PageLoader } from "@/components/ui/page-loader";
 import { useState, useMemo } from "react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 type EdidangleTracker = {
   id: string;
@@ -25,6 +28,10 @@ type EdidangleTracker = {
   losses: number;
   voids: number;
   total_profit: number;
+  total_deposits: number;
+  total_withdrawals: number;
+  compounding_enabled: boolean;
+  compounding_enabled_at: string | null;
   is_active: boolean;
   created_at: string;
 };
@@ -107,6 +114,10 @@ function EdidangleDetailPage() {
   const { tracker, bets } = Route.useLoaderData();
   const navigate = useNavigate();
   const [projectionDays, setProjectionDays] = useState<string>("30");
+
+  // Compounding state
+  const [compoundingProcessing, setCompoundingProcessing] = useState(false);
+  const [compoundingError, setCompoundingError] = useState("");
 
   // Dynamic levels based on mode and max_level
   const LEVEL_MULTIPLIERS: Record<string, Record<number, number[]>> = {
@@ -195,6 +206,77 @@ function EdidangleDetailPage() {
       isLowSample: totalSettledBets < 10,
     };
   }, [projectionDays, tracker, bets, levels]);
+
+  // Calculate minimum bankroll needed to maintain current base stake
+  const multiplierSum = multipliers.reduce((a, b) => a + b, 0);
+
+  // Calculate what base stake WOULD be if compounding were on
+  const theoreticalBase = Math.floor(tracker.current_bankroll / multiplierSum);
+
+  // Check if compounding is locked
+  const isCompoundingLocked = useMemo(() => {
+    if (!tracker.compounding_enabled || !tracker.compounding_enabled_at) {
+      return false;
+    }
+    const enabledAt = new Date(tracker.compounding_enabled_at);
+    const unlockAt = new Date(enabledAt.getTime() + 7 * 24 * 60 * 60 * 1000); // 7 days
+    return new Date() < unlockAt;
+  }, [tracker.compounding_enabled, tracker.compounding_enabled_at]);
+
+  // Calculate days remaining in lock
+  const daysRemainingInLock = useMemo(() => {
+    if (!isCompoundingLocked || !tracker.compounding_enabled_at) return 0;
+    const enabledAt = new Date(tracker.compounding_enabled_at);
+    const unlockAt = new Date(enabledAt.getTime() + 7 * 24 * 60 * 60 * 1000);
+    const msRemaining = unlockAt.getTime() - new Date().getTime();
+    return Math.ceil(msRemaining / (24 * 60 * 60 * 1000));
+  }, [isCompoundingLocked, tracker.compounding_enabled_at]);
+
+  const handleCompoundingToggle = async () => {
+    setCompoundingError("");
+
+    // If trying to turn OFF and it's locked, block it
+    if (tracker.compounding_enabled && isCompoundingLocked) {
+      setCompoundingError(`Compounding is locked for ${daysRemainingInLock} more day${daysRemainingInLock > 1 ? 's' : ''}. You must keep it enabled for 7 days after turning it on.`);
+      return;
+    }
+
+    const newState = !tracker.compounding_enabled;
+
+    setCompoundingProcessing(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session) {
+        throw new Error("Not authenticated");
+      }
+
+      const response = await fetch("/api/edidangle", {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          action: "toggle_compounding",
+          trackerId: tracker.id,
+          enabled: newState,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Failed to toggle compounding");
+      }
+
+      window.location.reload(); // Reload to show updated tracker
+    } catch (err) {
+      setCompoundingError(err instanceof Error ? err.message : "Failed to toggle compounding");
+    } finally {
+      setCompoundingProcessing(false);
+    }
+  };
 
   const getBetResultBadge = (result: string) => {
     switch (result) {
@@ -386,6 +468,121 @@ function EdidangleDetailPage() {
                 <strong>Note:</strong> Projections assume 1 bet per day at average stake across all levels ({formatCurrency(roiProjection.avgStake)}). 
                 Actual results may vary based on winning/losing streaks and level progression.
               </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Compounding Card */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              Compounding
+            </CardTitle>
+            <CardDescription>
+              Automatically increase your base stake as your bankroll grows
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {compoundingError && (
+              <Alert variant="destructive">
+                <AlertDescription>{compoundingError}</AlertDescription>
+              </Alert>
+            )}
+
+            <div className="flex items-center justify-between">
+              <div className="space-y-0.5">
+                <Label htmlFor="compounding-toggle" className="text-base font-semibold">
+                  Compounding {tracker.compounding_enabled ? "ON" : "OFF"}
+                </Label>
+                <p className="text-sm text-muted-foreground">
+                  {tracker.compounding_enabled 
+                    ? "Base stake increases on wins at Level 1" 
+                    : "Base stake stays fixed at current amount"}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                {isCompoundingLocked && (
+                  <span className="text-xs text-muted-foreground">
+                    🔒 {daysRemainingInLock}d
+                  </span>
+                )}
+                <Switch
+                  id="compounding-toggle"
+                  checked={tracker.compounding_enabled}
+                  onCheckedChange={handleCompoundingToggle}
+                  disabled={compoundingProcessing || (tracker.compounding_enabled && isCompoundingLocked)}
+                />
+              </div>
+            </div>
+
+            {isCompoundingLocked && (
+              <Alert>
+                <Info className="h-4 w-4" />
+                <AlertDescription>
+                  Compounding is locked for {daysRemainingInLock} more day{daysRemainingInLock > 1 ? 's' : ''}. 
+                  You must keep it enabled for 7 days after turning it on.
+                </AlertDescription>
+              </Alert>
+            )}
+
+            <div className="p-4 bg-muted rounded-lg space-y-3 relative">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-xs text-muted-foreground mb-1">Current Base Stake</p>
+                  <p className="text-xl font-bold">{formatCurrency(tracker.base_stake)}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground mb-1">Current Bankroll</p>
+                  <p className="text-xl font-bold">{formatCurrency(tracker.current_bankroll)}</p>
+                </div>
+              </div>
+
+              {!tracker.compounding_enabled && theoreticalBase > tracker.base_stake && (
+                <div className="pt-3 border-t">
+                  <p className="text-sm font-medium mb-2">If compounding were ON:</p>
+                  <div className="space-y-1 text-sm">
+                    <p>Base Stake would be: <strong>{formatCurrency(theoreticalBase)}</strong></p>
+                    <p className="text-green-600">
+                      ↑ +{Math.round(((theoreticalBase - tracker.base_stake) / tracker.base_stake) * 100)}% higher stakes
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {tracker.compounding_enabled && tracker.current_level !== 1 && (
+                <Alert>
+                  <Info className="h-4 w-4" />
+                  <AlertDescription>
+                    Base stake will recalculate on your next win when you return to Level 1.
+                  </AlertDescription>
+                </Alert>
+              )}
+
+              {/* Info Icon - Bottom Right */}
+              <Popover>
+                <PopoverTrigger asChild>
+                  <button className="absolute bottom-2 right-2 p-1.5 rounded-full hover:bg-background transition-colors">
+                    <Info className="h-4 w-4 text-primary" />
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent 
+                  className="w-80 sm:w-96" 
+                  align="end" 
+                  alignOffset={-20}
+                  side="top" 
+                  sideOffset={8}
+                >
+                  <div className="space-y-2">
+                    <h4 className="font-semibold text-sm">How it works:</h4>
+                    <ul className="text-xs space-y-1.5 text-muted-foreground">
+                      <li>• Base only increases, never decreases (protects you on losses)</li>
+                      <li>• All level stakes scale automatically with the new base</li>
+                      <li>• Works with deposits and withdrawals</li>
+                      <li>• Can turn ON anytime, but stays ON for minimum 7 days</li>
+                    </ul>
+                  </div>
+                </PopoverContent>
+              </Popover>
             </div>
           </CardContent>
         </Card>
