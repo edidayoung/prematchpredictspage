@@ -79,8 +79,8 @@ export const Route = createFileRoute("/dashboard/results")({
   pendingComponent: () => (
     <div className="min-h-screen bg-background p-4 sm:p-6 lg:p-8">
       <div className="mb-6 sm:mb-8">
-        <h1 className="text-2xl font-bold text-foreground sm:text-3xl">Results Calendar</h1>
-        <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+        <h1 className="text-3xl font-bold">Results Calendar</h1>
+        <p className="text-muted-foreground">
           Visual history of all daily predictions
         </p>
       </div>
@@ -204,8 +204,8 @@ function ResultsPage() {
     <div className="min-h-screen bg-background p-4 sm:p-6 lg:p-8">
       {/* Header */}
       <div className="mb-6 sm:mb-8">
-        <h1 className="text-2xl font-bold text-foreground sm:text-3xl">Results Calendar</h1>
-        <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+        <h1 className="text-3xl font-bold">Results Calendar</h1>
+        <p className="text-muted-foreground">
           Visual history of all daily predictions
         </p>
       </div>

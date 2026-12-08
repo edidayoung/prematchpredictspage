@@ -253,12 +253,16 @@ function DashboardLayout() {
                 <button
                   key={tab.path}
                   onClick={() => navigate({ to: tab.path })}
-                  className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                  className={`relative flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                     active
-                      ? "bg-[#10B981] text-white"
+                      ? "text-primary"
                       : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                   }`}
                 >
+                  {/* Green Indicator Bar - Only when active */}
+                  {active && (
+                    <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary rounded-r-full" />
+                  )}
                   <Icon className="h-4 w-4 shrink-0" />
                   <span className="flex-1 text-left">{tab.name}</span>
                 </button>

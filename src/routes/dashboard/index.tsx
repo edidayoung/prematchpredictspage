@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +11,7 @@ import { ShufflingStatCard } from "@/components/ui/shuffling-stat-card";
 import { PageLoader } from "@/components/ui/page-loader";
 import { useSubscription, hasActiveSubscription } from "@/lib/hooks/useSubscription";
 import { useNavigate } from "@tanstack/react-router";
+import ShinyText from "@/components/ui/shiny-text";
 
 // Base prices in USD (same as subscription page)
 const BASE_PRICES = {
@@ -279,56 +280,147 @@ function DashboardPage() {
         </div>
       </div>
 
-      {/* Today's Pick Detail - Show FIRST with blur for unpaid users */}
-      {todaysPick && (
-        <div className="relative mb-6">
-          <Card className={`${
-            todaysPick.status === 'won' ? 'bg-success/5 border-success/30' :
-            todaysPick.status === 'lost' ? 'bg-destructive/5 border-destructive/30' :
-            'bg-muted/30 border-border'
-          } ${!hasActiveSubscription(status) ? 'blur-md pointer-events-none select-none' : ''}`}>
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle>Today's Pick</CardTitle>
-                <Badge variant="default">{todaysPick.confidence}% Confidence</Badge>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div>
-                  <p className="text-sm text-muted-foreground mb-1">{todaysPick.sport_title}</p>
-                  <h3 className="text-2xl font-bold">
-                    {todaysPick.home_team} vs {todaysPick.away_team}
-                  </h3>
-                  <p className="text-sm text-muted-foreground mt-1">
+      {/* Today's Pick Detail - Modern Floating Card with Side Padding - ALWAYS SHOW */}
+      <div className="relative mb-8 px-4">
+        <Card className={`
+          shadow-[0_20px_60px_-15px_rgba(0,0,0,0.4)] border border-black/10 overflow-hidden bg-card
+          ${!hasActiveSubscription(status) ? 'blur-md pointer-events-none select-none' : ''}
+        `}
+        style={{
+          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.1)'
+        }}
+        >
+          
+          <CardHeader className="pb-2 pt-3 px-4">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-xs font-semibold text-muted-foreground">Today's Pick</CardTitle>
+              {todaysPick ? (
+                <Badge className="bg-gradient-to-r from-green-500 to-emerald-600 text-white border-0 shadow-md shadow-green-500/20 px-2.5 py-0.5 text-[10px] font-bold">
+                  {todaysPick.confidence}% Confidence
+                </Badge>
+              ) : (
+                <Badge className="bg-gradient-to-r from-orange-500 to-amber-600 text-white border-0 shadow-md shadow-orange-500/20 px-2.5 py-0.5 text-[10px] font-bold">
+                  Investigating Best Pick
+                </Badge>
+              )}
+            </div>
+          </CardHeader>
+          
+          <CardContent className="space-y-2.5 pb-4 px-4">
+            {todaysPick ? (
+              <>
+                {/* Sport Title - Compact */}
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
+                    {todaysPick.sport_title}
+                  </span>
+                  <span className="text-[10px] text-muted-foreground">•</span>
+                  <span className="text-[10px] text-muted-foreground">
                     {new Date(todaysPick.commence_time).toLocaleString('en-US', {
                       month: 'short',
                       day: 'numeric',
                       hour: '2-digit',
                       minute: '2-digit',
                     })}
-                  </p>
+                  </span>
                 </div>
 
-                <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm text-muted-foreground mb-1">Market</p>
-                      <p className="text-xl font-semibold">{todaysPick.selection} {todaysPick.line}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm text-muted-foreground mb-1">Odds</p>
-                      <p className="text-2xl font-bold text-primary">{todaysPick.odds.toFixed(2)}</p>
-                    </div>
+                {/* Match Name - Smaller & Bold with ShinyText - DARKER */}
+                <h3 className="text-base sm:text-lg font-bold leading-tight">
+                  <ShinyText 
+                    text={todaysPick.home_team}
+                    color="#1f2937"
+                    speed={3}
+                    shineWidth={60}
+                    glow={0.2}
+                  /> <span className="text-muted-foreground font-normal text-sm">vs</span> <ShinyText 
+                    text={todaysPick.away_team}
+                    color="#1f2937"
+                    speed={3}
+                    shineWidth={60}
+                    glow={0.2}
+                  />
+                </h3>
+
+                {/* Market & Odds - Clean Layout */}
+                <div className={`
+                  flex items-center justify-between p-2.5 rounded-lg border
+                  ${todaysPick.status === 'won' 
+                    ? 'bg-green-500 border-green-600' 
+                    : todaysPick.status === 'lost'
+                    ? 'bg-red-500 border-red-600'
+                    : 'bg-gradient-to-br from-primary/5 to-primary/10 border-primary/10'
+                  }
+                `}>
+                  <div className="flex-1">
+                    <p className={`text-[9px] font-semibold uppercase tracking-wide mb-0.5 ${
+                      todaysPick.status === 'won' ? 'text-green-100' :
+                      todaysPick.status === 'lost' ? 'text-red-100' :
+                      'text-primary/70'
+                    }`}>Market</p>
+                    <p className={`text-sm sm:text-base font-bold ${
+                      todaysPick.status === 'won' || todaysPick.status === 'lost' ? 'text-white' : 'text-foreground'
+                    }`}>
+                      {todaysPick.selection} {todaysPick.line}
+                    </p>
+                  </div>
+                  <div className={`w-px h-8 mx-2.5 ${
+                    todaysPick.status === 'won' ? 'bg-green-300' :
+                    todaysPick.status === 'lost' ? 'bg-red-300' :
+                    'bg-primary/20'
+                  }`} />
+                  <div className="text-right">
+                    <p className={`text-[9px] font-semibold uppercase tracking-wide mb-0.5 ${
+                      todaysPick.status === 'won' ? 'text-green-100' :
+                      todaysPick.status === 'lost' ? 'text-red-100' :
+                      'text-primary/70'
+                    }`}>Odds</p>
+                    <p className={`text-xl sm:text-2xl font-black ${
+                      todaysPick.status === 'won' || todaysPick.status === 'lost' ? 'text-white' : 'text-primary'
+                    }`}>
+                      {todaysPick.odds.toFixed(2)}
+                    </p>
                   </div>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+              </>
+            ) : (
+              <>
+                {/* No Pick Available - Placeholder */}
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
+                    --- • ---
+                  </span>
+                </div>
 
-          {/* Lock Overlay for unpaid users */}
-          {!hasActiveSubscription(status) && (
-            <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-background/60 via-background/80 to-background/90 backdrop-blur-sm rounded-lg">
+                {/* Placeholder Message with Asterisks */}
+                <h3 className="text-base sm:text-lg font-bold leading-tight text-muted-foreground">
+                  ************* <span className="font-normal text-sm">VS</span> *************
+                </h3>
+
+                {/* Placeholder Market & Odds Box */}
+                <div className="flex items-center justify-between p-2.5 rounded-lg border bg-gradient-to-br from-primary/5 to-primary/10 border-primary/10">
+                  <div className="flex-1">
+                    <p className="text-[9px] font-semibold uppercase tracking-wide mb-0.5 text-primary/70">Market</p>
+                    <p className="text-sm sm:text-base font-bold text-muted-foreground">
+                      ---
+                    </p>
+                  </div>
+                  <div className="w-px h-8 mx-2.5 bg-primary/20" />
+                  <div className="text-right">
+                    <p className="text-[9px] font-semibold uppercase tracking-wide mb-0.5 text-primary/70">Odds</p>
+                    <p className="text-xl sm:text-2xl font-black text-muted-foreground">
+                      ---
+                    </p>
+                  </div>
+                </div>
+              </>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Lock Overlay for unpaid users */}
+        {!hasActiveSubscription(status) && (
+            <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-background/60 via-background/80 to-background/90 backdrop-blur-sm rounded-xl mx-4">
               <div className="max-w-sm p-6 text-center space-y-4">
                 <div className="mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center ring-4 ring-primary/10 shadow-lg shadow-primary/20">
                   <Lock className="w-8 h-8 text-primary" />
@@ -360,8 +452,7 @@ function DashboardPage() {
               </div>
             </div>
           )}
-        </div>
-      )}
+      </div>
 
       {/* Stats Grid - 2 columns on mobile, 3 on desktop */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
