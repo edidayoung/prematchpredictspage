@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -105,7 +105,7 @@ function getGreeting() {
 
 function DashboardPage() {
   const navigate = useNavigate();
-  const { status, isLoading: subscriptionLoading } = useSubscription();
+  const { status } = useSubscription();
   const [username, setUsername] = useState("");
   const [todaysPick, setTodaysPick] = useState<DailyPick | null>(null);
   const [platformStats, setPlatformStats] = useState<PlatformStats>({
@@ -418,80 +418,95 @@ function DashboardPage() {
           </CardContent>
         </Card>
 
-        {/* Lock Overlay for unpaid users */}
+        {/* Lock Overlay for unpaid users - Mobile Optimized & Compact */}
         {!hasActiveSubscription(status) && (
-            <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-background/60 via-background/80 to-background/90 backdrop-blur-sm rounded-xl mx-4">
-              <div className="max-w-sm p-6 text-center space-y-4">
-                <div className="mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center ring-4 ring-primary/10 shadow-lg shadow-primary/20">
-                  <Lock className="w-8 h-8 text-primary" />
-                </div>
-                
-                <div className="space-y-1">
-                  <h3 className="text-2xl font-bold bg-gradient-to-r from-primary via-primary to-primary/80 bg-clip-text text-transparent">
-                    Subscribe to View Pick
-                  </h3>
-                  
-                  <p className="text-sm text-muted-foreground">
-                    Get full access to today's prediction with detailed analysis and odds
-                  </p>
-                </div>
-
-                <Button
-                  onClick={() => navigate({ to: "/dashboard/subscription" })}
-                  size="lg"
-                  className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-2xl shadow-primary/50 hover:shadow-primary/70 transition-all duration-300 hover:scale-[1.02] group relative overflow-hidden"
-                >
-                  <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer" />
-                  <span className="relative flex items-center justify-center gap-2">
-                    Unlock Now
-                    <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform animate-pulse" />
-                  </span>
-                </Button>
-
-                <PricingText />
+          <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-background/60 via-background/80 to-background/90 backdrop-blur-sm rounded-xl mx-4">
+            <div className="max-w-xs sm:max-w-sm w-full px-3 py-4 sm:p-6 text-center space-y-2.5 sm:space-y-4">
+              <div className="mx-auto w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center ring-4 ring-primary/10 shadow-lg shadow-primary/20">
+                <Lock className="w-6 h-6 sm:w-8 sm:h-8 text-primary" />
               </div>
+              
+              <div className="space-y-0.5 sm:space-y-1">
+                <h3 className="text-lg sm:text-2xl font-bold bg-gradient-to-r from-primary via-primary to-primary/80 bg-clip-text text-transparent leading-tight">
+                  Subscribe to View Pick
+                </h3>
+                
+                <p className="text-[11px] sm:text-sm text-muted-foreground px-1 sm:px-0 leading-snug">
+                  Get full access to today's prediction with detailed analysis and odds
+                </p>
+              </div>
+
+              <Button
+                onClick={() => navigate({ to: "/dashboard/subscription" })}
+                size="lg"
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-2xl shadow-primary/50 hover:shadow-primary/70 transition-all duration-300 hover:scale-[1.02] group relative overflow-hidden text-sm sm:text-base h-10 sm:h-12"
+              >
+                <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer" />
+                <span className="relative flex items-center justify-center gap-2">
+                  Unlock Now
+                  <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 group-hover:translate-x-1 transition-transform animate-pulse" />
+                </span>
+              </Button>
             </div>
-          )}
+          </div>
+        )}
       </div>
+
+      {/* Pricing text below the card for non-subscribers */}
+      {!hasActiveSubscription(status) && (
+        <div className="text-center -mt-5 sm:mt-2 mb-8">
+          <PricingText />
+        </div>
+      )}
 
       {/* Stats Grid - 2 columns on mobile, 3 on desktop */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
         {/* Today's Pick Status - Static with color-coded background */}
-        <Card className={`backdrop-blur border-border/50 ${
-          todaysPick?.status === 'won' ? 'bg-success/10 border-success/30' :
-          todaysPick?.status === 'lost' ? 'bg-destructive/10 border-destructive/30' :
-          'bg-muted/50 border-border'
-        }`}>
-          <CardContent className="p-4 sm:p-6">
-            <div className="flex items-center gap-3 sm:gap-4">
-              <div className="hidden sm:block p-3 bg-primary/10 rounded-lg">
-                <Target className="w-6 h-6 text-primary" />
-              </div>
-              <div className="flex-1 relative">
-                <p className="text-xs sm:text-sm text-muted-foreground mb-1">Today's Pick</p>
-                <p className={`text-xl sm:text-2xl font-bold ${
-                  todaysPick?.status === 'won' ? 'text-success' :
-                  todaysPick?.status === 'lost' ? 'text-destructive' :
-                  'text-foreground'
-                }`}>
-                  {todaysPick?.status === 'won' ? 'Won' : 
-                   todaysPick?.status === 'lost' ? 'Lost' : 
-                   'Pending'}
-                </p>
-                {/* Small icon on mobile - bottom right corner */}
-                <div className="sm:hidden absolute -bottom-1 -right-1 p-1.5 bg-primary/10 rounded-md">
-                  <Target className="w-4 h-4 text-primary" />
+        <div className="relative group" style={{ transform: 'skewX(-2deg)' }}>
+          <div className={`absolute inset-0 rounded-lg ${
+            todaysPick?.status === 'won' ? 'bg-success/30' :
+            todaysPick?.status === 'lost' ? 'bg-destructive/30' :
+            'bg-success/30'
+          } blur-sm`} />
+          <Card className={`relative backdrop-blur border-2 ${
+            todaysPick?.status === 'won' ? 'bg-success/10 border-success/40' :
+            todaysPick?.status === 'lost' ? 'bg-destructive/10 border-destructive/40' :
+            'bg-card/50 border-success/40'
+          } shadow-lg`}>
+            <CardContent className="p-4 sm:p-6" style={{ transform: 'skewX(2deg)' }}>
+              <div className="flex items-center gap-3 sm:gap-4">
+                <div className="hidden sm:block p-3 bg-success/10 rounded-lg">
+                  <Target className="w-6 h-6 text-success" />
+                </div>
+                <div className="flex-1 relative">
+                  <p className="text-xs sm:text-sm text-muted-foreground mb-1">Today's Pick</p>
+                  <p className={`text-xl sm:text-2xl font-bold ${
+                    todaysPick?.status === 'won' ? 'text-success' :
+                    todaysPick?.status === 'lost' ? 'text-destructive' :
+                    'text-foreground'
+                  }`}>
+                    {todaysPick?.status === 'won' ? 'Won' : 
+                     todaysPick?.status === 'lost' ? 'Lost' : 
+                     'Pending'}
+                  </p>
+                  <p className="text-[10px] sm:text-xs text-muted-foreground invisible">Placeholder</p>
+                  {/* Small icon on mobile - bottom right corner */}
+                  <div className="sm:hidden absolute -bottom-1 -right-1 p-1.5 bg-success/10 rounded-md">
+                    <Target className="w-4 h-4 text-success" />
+                  </div>
                 </div>
               </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </div>
 
         {/* Win Rate - Shuffling between Platform and User */}
         <ShufflingStatCard
           icon={Activity}
           iconBgColor="bg-success/10"
           iconColor="text-success"
+          borderColor="border-success/40"
+          glowColor="bg-success/30"
           platformStat={{
             label: "Win Rate",
             value: `${platformStats?.winRate.toFixed(1) || '0.0'}%`,
@@ -507,32 +522,37 @@ function DashboardPage() {
         />
 
         {/* User Total Profit - Static */}
-        <Card className="bg-card/50 backdrop-blur border-border/50">
-          <CardContent className="p-4 sm:p-6">
-            <div className="flex items-center gap-3 sm:gap-4">
-              <div className="hidden sm:block p-3 bg-primary/10 rounded-lg">
-                <Wallet className="w-6 h-6 text-primary" />
-              </div>
-              <div className="flex-1 min-w-0 relative">
-                <p className="text-xs sm:text-sm text-muted-foreground mb-1">Your Total Profit</p>
-                <p className={`text-xl sm:text-2xl font-bold truncate ${userTotalProfit >= 0 ? 'text-success' : 'text-destructive'}`}>
-                  ₦{userTotalProfit.toLocaleString()}
-                </p>
-                <p className="text-[10px] sm:text-xs text-success">From all trackers</p>
-                {/* Small icon on mobile - bottom right corner */}
-                <div className="sm:hidden absolute -bottom-1 -right-1 p-1.5 bg-primary/10 rounded-md">
-                  <Wallet className="w-4 h-4 text-primary" />
+        <div className="relative group" style={{ transform: 'skewX(-2deg)' }}>
+          <div className="absolute inset-0 rounded-lg bg-success/30 blur-sm" />
+          <Card className="relative bg-card/50 backdrop-blur border-2 border-success/40 shadow-lg">
+            <CardContent className="p-4 sm:p-6" style={{ transform: 'skewX(2deg)' }}>
+              <div className="flex items-center gap-3 sm:gap-4">
+                <div className="hidden sm:block p-3 bg-success/10 rounded-lg">
+                  <Wallet className="w-6 h-6 text-success" />
+                </div>
+                <div className="flex-1 min-w-0 relative">
+                  <p className="text-xs sm:text-sm text-muted-foreground mb-1">Your Total Profit</p>
+                  <p className={`text-xl sm:text-2xl font-bold truncate ${userTotalProfit >= 0 ? 'text-success' : 'text-destructive'}`}>
+                    ₦{userTotalProfit.toLocaleString()}
+                  </p>
+                  <p className="text-[10px] sm:text-xs text-success">From all trackers</p>
+                  {/* Small icon on mobile - bottom right corner */}
+                  <div className="sm:hidden absolute -bottom-1 -right-1 p-1.5 bg-success/10 rounded-md">
+                    <Wallet className="w-4 h-4 text-success" />
+                  </div>
                 </div>
               </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </div>
 
         {/* Total Predictions - Shuffling between Platform and User */}
         <ShufflingStatCard
           icon={TrendingUp}
           iconBgColor="bg-blue-500/10"
           iconColor="text-blue-500"
+          borderColor="border-blue-500/40"
+          glowColor="bg-blue-500/30"
           platformStat={{
             label: "Total Predictions",
             value: `${platformStats?.totalPredictions || 0}`,
@@ -552,6 +572,8 @@ function DashboardPage() {
           icon={DollarSign}
           iconBgColor="bg-purple-500/10"
           iconColor="text-purple-500"
+          borderColor="border-purple-500/40"
+          glowColor="bg-purple-500/30"
           platformStat={{
             label: "Platform ROI",
             value: `${platformStats?.roi.toFixed(1) || '0.0'}%`,
@@ -567,24 +589,27 @@ function DashboardPage() {
         />
 
         {/* User Tracker Count - Static */}
-        <Card className="bg-card/50 backdrop-blur border-border/50">
-          <CardContent className="p-4 sm:p-6">
-            <div className="flex items-center gap-3 sm:gap-4">
-              <div className="hidden sm:block p-3 bg-orange-500/10 rounded-lg">
-                <Shield className="w-6 h-6 text-orange-500" />
-              </div>
-              <div className="flex-1 relative">
-                <p className="text-xs sm:text-sm text-muted-foreground mb-1">Your Trackers</p>
-                <p className="text-xl sm:text-2xl font-bold">{userTrackerCount}</p>
-                <p className="text-[10px] sm:text-xs text-muted-foreground">Active Edidangle</p>
-                {/* Small icon on mobile - bottom right corner */}
-                <div className="sm:hidden absolute -bottom-1 -right-1 p-1.5 bg-orange-500/10 rounded-md">
-                  <Shield className="w-4 h-4 text-orange-500" />
+        <div className="relative group" style={{ transform: 'skewX(-2deg)' }}>
+          <div className="absolute inset-0 rounded-lg bg-muted/30 blur-sm" />
+          <Card className="relative bg-card/50 backdrop-blur border-2 border-border/40 shadow-lg">
+            <CardContent className="p-4 sm:p-6" style={{ transform: 'skewX(2deg)' }}>
+              <div className="flex items-center gap-3 sm:gap-4">
+                <div className="hidden sm:block p-3 bg-muted/10 rounded-lg">
+                  <Shield className="w-6 h-6 text-muted-foreground" />
+                </div>
+                <div className="flex-1 relative">
+                  <p className="text-xs sm:text-sm text-muted-foreground mb-1">Your Trackers</p>
+                  <p className="text-xl sm:text-2xl font-bold">{userTrackerCount}</p>
+                  <p className="text-[10px] sm:text-xs text-muted-foreground">Active Edidangle</p>
+                  {/* Small icon on mobile - bottom right corner */}
+                  <div className="sm:hidden absolute -bottom-1 -right-1 p-1.5 bg-muted/10 rounded-md">
+                    <Shield className="w-4 h-4 text-muted-foreground" />
+                  </div>
                 </div>
               </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );

@@ -231,8 +231,8 @@ function SubscriptionPage() {
   return (
     <div className="min-h-screen bg-background p-4 sm:p-6 lg:p-8 max-w-7xl">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold">Subscription</h1>
-        <p className="text-muted-foreground">Manage your subscription and billing</p>
+        <h1 className="text-2xl sm:text-3xl font-bold">Subscription</h1>
+        <p className="text-sm text-muted-foreground">Manage your subscription and billing</p>
       </div>
 
       {/* Current Status Card */}

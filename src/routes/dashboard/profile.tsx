@@ -282,8 +282,8 @@ function ProfilePage() {
     <div className="min-h-screen bg-background p-4 sm:p-6 lg:p-8 max-w-7xl">
       {/* Page Header - Consistent with other pages */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold">Profile</h1>
-        <p className="text-muted-foreground">Manage your account information and preferences</p>
+        <h1 className="text-2xl sm:text-3xl font-bold">Profile</h1>
+        <p className="text-sm text-muted-foreground">Manage your account information and preferences</p>
       </div>
 
       {/* Main Content */}
