@@ -354,7 +354,8 @@ function EdidangleDetailPage() {
         
         {/* Meta info below */}
         <p className="text-sm text-muted-foreground">
-          Created {formatDate(tracker.created_at)} • {tracker.max_level} Levels
+          Created {formatDate(tracker.created_at)}
+          {tracker.mode !== "turtle" && ` • ${tracker.max_level} Levels`}
         </p>
       </div>
         {/* Stats Grid */}
@@ -398,12 +399,26 @@ function EdidangleDetailPage() {
 
           <Card>
             <CardHeader className="pb-2">
-              <CardDescription className="text-xs">Current Level</CardDescription>
-              <CardTitle className="text-xl md:text-2xl">Level {tracker.current_level}</CardTitle>
+              <CardDescription className="text-xs">
+                {tracker.mode === "turtle" ? "Next Stake (5%)" : "Current Level"}
+              </CardDescription>
+              <CardTitle className="text-xl md:text-2xl">
+                {tracker.mode === "turtle" 
+                  ? formatCurrency(
+                      tracker.compounding_enabled 
+                        ? Math.round(tracker.current_bankroll * 0.05)
+                        : Math.round(tracker.starting_bankroll * 0.05)
+                    )
+                  : `Level ${tracker.current_level}`
+                }
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-xs text-muted-foreground">
-                Next stake: {formatCurrency(levels[tracker.current_level - 1]?.stake || 0)}
+                {tracker.mode === "turtle"
+                  ? (tracker.compounding_enabled ? "Compounding enabled" : "Fixed 5% stake")
+                  : `Next stake: ${formatCurrency(levels[tracker.current_level - 1]?.stake || 0)}`
+                }
               </p>
             </CardContent>
           </Card>
@@ -613,47 +628,46 @@ function EdidangleDetailPage() {
           </CardContent>
         </Card>
 
-        {/* Betting Levels */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="flex items-center gap-2">
-                  Betting Levels
-                  {tracker.mode === "turtle" && <span className="text-xl">🐢</span>}
-                  {tracker.mode === "normal" && <span className="text-xl">🔥</span>}
-                </CardTitle>
-                <CardDescription>
-                  Your {tracker.max_level} {tracker.mode === "turtle" ? "smooth" : "progressive"} stake levels based on ₦{tracker.base_stake.toLocaleString()} base
-                </CardDescription>
-              </div>
-              <Badge variant="outline">
-                {tracker.mode === "turtle" ? "Turtle Mode" : "Normal Mode"}
-              </Badge>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className={`grid grid-cols-2 md:grid-cols-3 gap-3 ${tracker.max_level === 8 ? 'lg:grid-cols-4' : 'lg:grid-cols-6'}`}>
-              {levels.map((level) => (
-                <div
-                  key={level.level}
-                  className={`p-4 rounded-lg border-2 text-center ${
-                    level.level === tracker.current_level
-                      ? "border-primary bg-primary/5"
-                      : "border-muted"
-                  }`}
-                >
-                  <p className="text-sm font-medium text-muted-foreground mb-1">Level {level.level}</p>
-                  <p className="text-lg font-bold">{formatCurrency(level.stake)}</p>
-                  <p className="text-xs text-muted-foreground mt-1">×{level.multiplier}</p>
-                  {level.level === tracker.current_level && (
-                    <Badge variant="default" className="mt-2 text-xs">Current</Badge>
-                  )}
+        {/* Betting Levels - Hide for Turtle mode */}
+        {tracker.mode !== "turtle" && (
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="flex items-center gap-2">
+                    Betting Levels
+                    <span className="text-xl">🔥</span>
+                  </CardTitle>
+                  <CardDescription>
+                    Your {tracker.max_level} progressive stake levels based on ₦{tracker.base_stake.toLocaleString()} base
+                  </CardDescription>
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+                <Badge variant="outline">Normal Mode</Badge>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className={`grid grid-cols-2 md:grid-cols-3 gap-3 ${tracker.max_level === 8 ? 'lg:grid-cols-4' : 'lg:grid-cols-6'}`}>
+                {levels.map((level) => (
+                  <div
+                    key={level.level}
+                    className={`p-4 rounded-lg border-2 text-center ${
+                      level.level === tracker.current_level
+                        ? "border-primary bg-primary/5"
+                        : "border-muted"
+                    }`}
+                  >
+                    <p className="text-sm font-medium text-muted-foreground mb-1">Level {level.level}</p>
+                    <p className="text-lg font-bold">{formatCurrency(level.stake)}</p>
+                    <p className="text-xs text-muted-foreground mt-1">×{level.multiplier}</p>
+                    {level.level === tracker.current_level && (
+                      <Badge variant="default" className="mt-2 text-xs">Current</Badge>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Bet History */}
         <Card>

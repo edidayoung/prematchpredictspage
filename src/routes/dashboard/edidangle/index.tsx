@@ -127,25 +127,30 @@ function EdidanglePage() {
       7: [1, 3, 7, 15, 31, 63, 127],
       8: [1, 3, 7, 15, 31, 63, 127, 255],
     },
-    turtle: {
-      8: [1, 1.5, 2.5, 4, 6, 9, 13, 18],
-      9: [1, 1.5, 2.5, 4, 6, 9, 13, 18, 25],
-      10: [1, 1.5, 2.5, 4, 6, 9, 13, 18, 25, 35],
-    },
   };
 
-  const multipliers = mode === "normal"
-    ? LEVEL_MULTIPLIERS.normal[maxLevel as 6 | 7 | 8] || LEVEL_MULTIPLIERS.normal[6]
-    : LEVEL_MULTIPLIERS.turtle[maxLevel as 8 | 9 | 10] || LEVEL_MULTIPLIERS.turtle[8];
-  const multiplierSum = multipliers.reduce((a, b) => a + b, 0);
-  const minBankroll = multiplierSum * 100; // Min base stake is ₦100
-  
-  const calculatedBase = bankroll ? Math.round(Number(bankroll) / multiplierSum) : 0;
-  const levels = multipliers.map((mult, idx) => ({
-    level: idx + 1,
-    multiplier: mult,
-    stake: Math.round(calculatedBase * mult),
-  }));
+  const TURTLE_MIN_BANKROLL = 10000;
+
+  // Calculate min bankroll and base stake based on mode
+  let minBankroll: number;
+  let calculatedBase: number;
+  let levels: Array<{ level: number; multiplier: number; stake: number }>;
+
+  if (mode === "turtle") {
+    minBankroll = TURTLE_MIN_BANKROLL;
+    calculatedBase = bankroll ? Math.round(Number(bankroll) * 0.05) : 0; // 5% of bankroll
+    levels = [{ level: 1, multiplier: 1, stake: calculatedBase }]; // Single "level" for display
+  } else {
+    const multipliers = LEVEL_MULTIPLIERS.normal[maxLevel as 6 | 7 | 8] || LEVEL_MULTIPLIERS.normal[6];
+    const multiplierSum = multipliers.reduce((a, b) => a + b, 0);
+    minBankroll = multiplierSum * 100; // Min base stake is ₦100
+    calculatedBase = bankroll ? Math.round(Number(bankroll) / multiplierSum) : 0;
+    levels = multipliers.map((mult, idx) => ({
+      level: idx + 1,
+      multiplier: mult,
+      stake: Math.round(calculatedBase * mult),
+    }));
+  }
 
   const handleCreate = async () => {
     setError("");
@@ -157,11 +162,15 @@ function EdidanglePage() {
     }
 
     if (!bankroll || bankrollNum < minBankroll) {
-      setError(`Minimum bankroll for ${maxLevel} levels is ₦${minBankroll.toLocaleString()}`);
+      setError(
+        mode === "turtle"
+          ? `Minimum bankroll for Turtle mode is ₦${minBankroll.toLocaleString()}`
+          : `Minimum bankroll for ${maxLevel} levels is ₦${minBankroll.toLocaleString()}`
+      );
       return;
     }
 
-    if (calculatedBase < 100) {
+    if (mode !== "turtle" && calculatedBase < 100) {
       setError("Base stake must be at least ₦100. Increase your bankroll.");
       return;
     }
@@ -303,7 +312,7 @@ function EdidanglePage() {
           <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
             <div>
               <h1 className="text-2xl sm:text-3xl font-bold">Edidangle Trackers</h1>
-              <p className="text-sm text-muted-foreground">Progressive doubling stake strategy</p>
+              <p className="text-sm text-muted-foreground">Track your daily betting strategy</p>
             </div>
 
             <div className="flex items-center justify-end gap-2 sm:gap-3">
@@ -390,7 +399,7 @@ function EdidanglePage() {
                         <span className="font-bold text-lg">Turtle</span>
                       </div>
                       <p className="text-xs text-muted-foreground text-left">
-                        Smooth progression. Much safer.
+                        Flat 5% stake. Steady & safe.
                       </p>
                       {mode === "turtle" && (
                         <div className="absolute top-2 right-2">
@@ -417,45 +426,43 @@ function EdidanglePage() {
                   />
                 </div>
 
-                {/* Maximum Level */}
-                <div className="space-y-2">
-                  <Label htmlFor="maxLevel">Maximum Level</Label>
-                  <div className="grid grid-cols-3 gap-3">
-                    {(mode === "normal" ? [6, 7, 8] : [8, 9, 10]).map((level) => {
-                      const levelMultipliers = mode === "normal" 
-                        ? LEVEL_MULTIPLIERS.normal[level as 6 | 7 | 8]
-                        : LEVEL_MULTIPLIERS.turtle[level as 8 | 9 | 10];
-                      const levelSum = levelMultipliers.reduce((a, b) => a + b, 0);
-                      const levelMin = levelSum * 100;
-                      
-                      return (
-                        <button
-                          key={level}
-                          type="button"
-                          onClick={() => setMaxLevel(level)}
-                          className={`p-3 sm:p-4 rounded-xl border-2 transition-all ${
-                            maxLevel === level
-                              ? "border-primary bg-primary/10 shadow-md"
-                              : "border-border hover:border-primary/50"
-                          }`}
-                        >
-                          <div className="text-center">
-                            <div className="text-xl sm:text-2xl font-bold mb-1">{level}</div>
-                            <div className="text-xs text-muted-foreground">Levels</div>
-                            <div className="text-xs font-medium text-primary mt-2">
-                              Min: ₦{(levelMin / 1000).toFixed(1)}k
+                {/* Maximum Level - Only show for Normal mode */}
+                {mode === "normal" && (
+                  <div className="space-y-2">
+                    <Label htmlFor="maxLevel">Maximum Level</Label>
+                    <div className="grid grid-cols-3 gap-3">
+                      {[6, 7, 8].map((level) => {
+                        const levelMultipliers = LEVEL_MULTIPLIERS.normal[level as 6 | 7 | 8];
+                        const levelSum = levelMultipliers.reduce((a, b) => a + b, 0);
+                        const levelMin = levelSum * 100;
+                        
+                        return (
+                          <button
+                            key={level}
+                            type="button"
+                            onClick={() => setMaxLevel(level)}
+                            className={`p-3 sm:p-4 rounded-xl border-2 transition-all ${
+                              maxLevel === level
+                                ? "border-primary bg-primary/10 shadow-md"
+                                : "border-border hover:border-primary/50"
+                            }`}
+                          >
+                            <div className="text-center">
+                              <div className="text-xl sm:text-2xl font-bold mb-1">{level}</div>
+                              <div className="text-xs text-muted-foreground">Levels</div>
+                              <div className="text-xs font-medium text-primary mt-2">
+                                Min: ₦{(levelMin / 1000).toFixed(1)}k
+                              </div>
                             </div>
-                          </div>
-                        </button>
-                      );
-                    })}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      More levels = Lower risk per level, but higher minimum bankroll needed.
+                    </p>
                   </div>
-                  <p className="text-sm text-muted-foreground">
-                    {mode === "normal" 
-                      ? "More levels = Lower risk per level, but higher minimum bankroll needed." 
-                      : "Turtle mode uses smooth multipliers for safer progression."}
-                  </p>
-                </div>
+                )}
 
                 {/* Starting Bankroll */}
                 <div className="space-y-2">
@@ -473,7 +480,10 @@ function EdidanglePage() {
                   <div className="flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 text-muted-foreground" />
                     <p className="text-sm text-muted-foreground">
-                      Minimum: ₦{minBankroll.toLocaleString()} for {maxLevel} levels in {mode} mode
+                      {mode === "turtle" 
+                        ? `Minimum: ₦${minBankroll.toLocaleString()} for Turtle mode`
+                        : `Minimum: ₦${minBankroll.toLocaleString()} for ${maxLevel} levels in Normal mode`
+                      }
                     </p>
                   </div>
                 </div>
@@ -489,36 +499,68 @@ function EdidanglePage() {
                       <span className="text-xl font-bold">{formatCurrency(calculatedBase)}</span>
                     </div>
                     <div className="text-sm text-muted-foreground">
-                      Base stake per level
+                      {mode === "turtle" ? "Flat 5% stake" : "Base stake per level"}
                     </div>
 
-                    <div className="space-y-2 mt-4">
-                      <p className="text-sm font-semibold">Your {maxLevel} Betting Levels:</p>
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                        {levels.map((level) => (
-                          <div 
-                            key={level.level} 
-                            className="flex flex-col p-3 bg-background rounded-lg border hover:border-primary/50 transition-colors"
-                          >
-                            <span className="text-xs text-muted-foreground mb-1">Level {level.level}</span>
-                            <span className="font-mono font-bold text-sm sm:text-base">{formatCurrency(level.stake)}</span>
-                            <span className="text-xs text-muted-foreground mt-1">×{level.multiplier}</span>
+                    {mode === "turtle" ? (
+                      // Turtle Mode: Show flat 5% explanation
+                      <div className="space-y-3 mt-4">
+                        <div className="p-4 bg-background rounded-lg border">
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="text-sm font-medium">Every Bet Stake</span>
+                            <span className="text-2xl font-bold">{formatCurrency(calculatedBase)}</span>
                           </div>
-                        ))}
-                      </div>
-                    </div>
+                          <p className="text-xs text-muted-foreground">
+                            Always 5% of your {bankroll ? "current" : ""} bankroll
+                          </p>
+                        </div>
 
-                    <div className="text-xs text-muted-foreground mt-4 space-y-1 pt-3 border-t">
-                      <p className="flex items-center gap-1">
-                        <span className="text-green-500">✓</span> Win → Reset to Level 1
-                      </p>
-                      <p className="flex items-center gap-1">
-                        <span className="text-red-500">✗</span> Lose → Move to next level (max Level {maxLevel})
-                      </p>
-                      <p className="flex items-center gap-1">
-                        <span className="text-gray-500">↻</span> Void/Push → Stay at same level
-                      </p>
-                    </div>
+                        <div className="text-xs text-muted-foreground space-y-1 pt-3 border-t">
+                          <p className="font-semibold mb-2">How Turtle Mode Works:</p>
+                          <p className="flex items-center gap-1">
+                            <span className="text-green-500">✓</span> <strong>Win:</strong> Bankroll grows → Next stake increases (if compounding on)
+                          </p>
+                          <p className="flex items-center gap-1">
+                            <span className="text-red-500">✗</span> <strong>Lose:</strong> Bankroll drops → Stake stays same until next win
+                          </p>
+                          <p className="flex items-center gap-1">
+                            <span className="text-gray-500">↻</span> <strong>Void/Push:</strong> Money returned → No change
+                          </p>
+                          <p className="mt-2 text-xs italic">
+                            💡 No levels to worry about - just consistent 5% betting every day
+                          </p>
+                        </div>
+                      </div>
+                    ) : (
+                      // Normal Mode: Show all betting levels
+                      <div className="space-y-2 mt-4">
+                        <p className="text-sm font-semibold">Your {maxLevel} Betting Levels:</p>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                          {levels.map((level) => (
+                            <div 
+                              key={level.level} 
+                              className="flex flex-col p-3 bg-background rounded-lg border hover:border-primary/50 transition-colors"
+                            >
+                              <span className="text-xs text-muted-foreground mb-1">Level {level.level}</span>
+                              <span className="font-mono font-bold text-sm sm:text-base">{formatCurrency(level.stake)}</span>
+                              <span className="text-xs text-muted-foreground mt-1">×{level.multiplier}</span>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="text-xs text-muted-foreground mt-4 space-y-1 pt-3 border-t">
+                          <p className="flex items-center gap-1">
+                            <span className="text-green-500">✓</span> Win → Reset to Level 1
+                          </p>
+                          <p className="flex items-center gap-1">
+                            <span className="text-red-500">✗</span> Lose → Move to next level (max Level {maxLevel})
+                          </p>
+                          <p className="flex items-center gap-1">
+                            <span className="text-gray-500">↻</span> Void/Push → Stay at same level
+                          </p>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -612,9 +654,15 @@ function EdidanglePage() {
                     )}
                   </div>
                   <CardDescription>
-                    Level {tracker.current_level} • {tracker.total_bets} bets
-                    {tracker.mode && tracker.max_level && (
-                      <span className="text-muted-foreground"> • {tracker.mode === "turtle" ? "Turtle" : "Normal"} {tracker.max_level}L</span>
+                    {tracker.mode === "turtle" ? (
+                      `${tracker.total_bets} bets • Turtle 5% flat`
+                    ) : (
+                      <>
+                        Level {tracker.current_level} • {tracker.total_bets} bets
+                        {tracker.mode && tracker.max_level && (
+                          <span className="text-muted-foreground"> • Normal {tracker.max_level}L</span>
+                        )}
+                      </>
                     )}
                   </CardDescription>
                 </CardHeader>
