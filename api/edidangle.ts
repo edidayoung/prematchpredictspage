@@ -164,7 +164,7 @@ async function handleCreateTracker(req: VercelRequest, res: VercelResponse, user
       current_bankroll: bankroll,
       base_stake: baseStake,
       current_level: 1,
-      max_level: selectedMode === "turtle" ? 1 : selectedMaxLevel, // Turtle always has 1 "level"
+      max_level: selectedMode === "turtle" ? 8 : selectedMaxLevel,
       mode: selectedMode,
       total_bets: 0,
       wins: 0,
